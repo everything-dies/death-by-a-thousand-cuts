@@ -1108,10 +1108,6 @@ export const verifyTree = async (context: TestContext) => {
   const overview = readFileSync(path.join(options.out, "overview.mdx"), "utf8");
   assert.match(overview, /"localeCount":2,"skinCount":4/);
   const configDir = path.join(options.cwd, ".storybook");
-  symlinkSync(
-    path.resolve("node_modules"),
-    path.join(options.cwd, "node_modules"),
-  );
   put(options.cwd, [
     ".storybook/main.js",
     'export default { framework: "@storybook/react-vite", addons: ["@storybook/addon-docs"], stories: ["../.cache/framework/stories/**/*.stories.tsx", "../.cache/framework/stories/**/*.mdx"] };',

@@ -11,6 +11,7 @@ export const discover = (directory: string) => [
     discoverLayer.bind(undefined, directory),
   ),
   ...folders.listSkins(directory).flatMap(discoverSkin),
+  ...folders.listRenderSkins(directory).flatMap(discoverSkin),
   ...folders.listForms(directory).flatMap(discoverForm),
 ];
 

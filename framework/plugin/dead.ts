@@ -56,10 +56,13 @@ export const create = (
 
 export const isPresent = (file: null | string): file is string => file !== null;
 
+export const readSkinFile = ({ file }: { file: null | string }) => file;
+
 export const readLayers = (directory: string) =>
-  folders.LAYER_NAMES.map(folders.findLayer.bind(undefined, directory)).filter(
-    isPresent,
-  );
+  [
+    ...folders.LAYER_NAMES.map(folders.findLayer.bind(undefined, directory)),
+    ...folders.listRenderSkins(directory).map(readSkinFile),
+  ].filter(isPresent);
 
 export const readBindings = (callable: ESTree.ArrowFunctionExpression) =>
   collect(callable.params[0]);
@@ -312,9 +315,10 @@ export const scanSkins = (
 ) =>
   isMounted(root, mounts, directory)
     ? []
-    : folders
-        .listSkins(directory)
-        .flatMap(describeSkin.bind(undefined, project, mounts, directory));
+    : [
+        ...folders.listSkins(directory),
+        ...folders.listRenderSkins(directory),
+      ].flatMap(describeSkin.bind(undefined, project, mounts, directory));
 
 export const describeSkin = (
   project: string,

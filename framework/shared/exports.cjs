@@ -102,6 +102,9 @@ const locate = (root, file) => {
   )
     return undefined;
 
+  if (/(?:^|\/)render\/skins\/[^/]+(?:\/index)?\.[cm]?[jt]sx?$/.test(relative))
+    return "render";
+
   return relative.match(
     /(?:^|\/)(render|async|state|acl|activity|failure|telemetry|props|handlers|placeholder|error)(?:\/index)?\.[cm]?[jt]sx?$/,
   )?.[1];

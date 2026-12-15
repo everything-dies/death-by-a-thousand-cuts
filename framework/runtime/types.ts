@@ -652,6 +652,23 @@ export type RegisteredSkin = {
   scope: string;
 };
 
+export type RenderSkinModule = {
+  default: ComponentType<Passed>;
+};
+
+export type RenderSkinLoader = () => Promise<RenderSkinModule>;
+
+export type RenderSkinLoaders = Record<string, RenderSkinLoader>;
+
+export type RenderSkinEntry =
+  | { Component?: never; fallback: true }
+  | { Component: ComponentType<Passed>; fallback?: never };
+
+export type RegisteredRenderSkin = {
+  loaders: RenderSkinLoaders;
+  path: string;
+};
+
 export type RouteFailureProps = {
   error: unknown;
   resetErrorBoundary: () => Promise<void> | void;

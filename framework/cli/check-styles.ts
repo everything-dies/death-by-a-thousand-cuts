@@ -15,7 +15,7 @@ import type { Folder, Markup, Violation } from "./types.ts";
 
 export type { Folder, Markup, Violation } from "./types.ts";
 
-const { findLayer, listComponentFolders, listSkins } = folders;
+const { findLayer, listComponentFolders, listRenderSkins, listSkins } = folders;
 const defaultRuntime = path.resolve(import.meta.dirname, "../runtime/index.ts");
 
 // shortcut: Computed class values stay unknown, extend the JSX inventory when selectors depend on those values.
@@ -283,10 +283,16 @@ export const readView = (folder: string, layer: string) => {
   return file ? readMarkup(file) : [];
 };
 
+export const readSkinMarkup = ({ file }: { file: null | string }) =>
+  file ? readMarkup(file) : [];
+
 export const readFolder = (folder: string): Folder => ({
   fallback: ["placeholder", "error"].flatMap(readView.bind(undefined, folder)),
   folder,
-  markup: readView(folder, "render"),
+  markup: [
+    ...readView(folder, "render"),
+    ...listRenderSkins(folder).flatMap(readSkinMarkup),
+  ],
 });
 
 export const readSkin = ({ file }: { file: null | string }) =>

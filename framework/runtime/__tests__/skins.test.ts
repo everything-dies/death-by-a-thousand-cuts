@@ -12,7 +12,15 @@ import {
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { runInNewContext } from "node:vm";
-import { createElement, lazy, memo, Suspense, use, useReducer } from "react";
+import {
+  createElement,
+  lazy,
+  memo,
+  Suspense,
+  use,
+  useReducer,
+  useSyncExternalStore,
+} from "react";
 import type { ComponentType } from "react";
 import { Provider } from "react-redux";
 import { REHYDRATE } from "redux-persist";
@@ -35,11 +43,26 @@ export type Folder = {
 };
 
 export type SkinsRuntime = {
+  followRenderSkins: (
+    path: string,
+    loaders: Record<string, () => Promise<{ default: ComponentType }>>,
+  ) => () => void;
   followSkins: (
     path: string,
     scope: string,
     loaders: SkinLoaders,
   ) => () => void;
+  loadRenderSkinModule: (
+    path: string,
+    loaders: Record<string, () => Promise<{ default: ComponentType }>>,
+    target: string,
+  ) => Promise<{ Component?: ComponentType; fallback?: boolean }>;
+  refreshRenderSkin: (
+    path: string,
+    loaders: Record<string, () => Promise<{ default: ComponentType }>>,
+    name: string,
+    module: { default: ComponentType },
+  ) => void;
   refreshSkin: (
     path: string,
     scope: string,
@@ -48,6 +71,11 @@ export type SkinsRuntime = {
     module: SkinModule,
   ) => void;
   resolveSkin: (loaders: SkinLoaders, state: State) => string | undefined;
+  useRenderSkin: (
+    path: string,
+    loaders: Record<string, () => Promise<{ default: ComponentType }>>,
+    Fallback: ComponentType,
+  ) => ComponentType;
   useSkinReady: (path: string, scope: string, loaders: SkinLoaders) => void;
 };
 
@@ -111,13 +139,21 @@ export const isFolder = <Value>(value: Value): value is Folder & Value =>
 export const isSkinsRuntime = (value: unknown): value is SkinsRuntime =>
   typeof value === "object" &&
   value !== null &&
+  "followRenderSkins" in value &&
   "followSkins" in value &&
+  "loadRenderSkinModule" in value &&
+  "refreshRenderSkin" in value &&
   "refreshSkin" in value &&
   "resolveSkin" in value &&
+  "useRenderSkin" in value &&
   "useSkinReady" in value &&
+  typeof value.followRenderSkins === "function" &&
   typeof value.followSkins === "function" &&
+  typeof value.loadRenderSkinModule === "function" &&
+  typeof value.refreshRenderSkin === "function" &&
   typeof value.refreshSkin === "function" &&
   typeof value.resolveSkin === "function" &&
+  typeof value.useRenderSkin === "function" &&
   typeof value.useSkinReady === "function";
 
 export const prepend = (
@@ -247,6 +283,7 @@ export type Context = {
   listener: ReturnType<typeof createListenerMiddleware<State>>;
   plugin: ReturnType<typeof framework>;
   queries: QueryClient;
+  report?: (...args: unknown[]) => void;
   requested: string[];
   skinsRuntime?: SkinsRuntime;
   store: ReturnType<typeof configureStore<State>>;
@@ -261,11 +298,20 @@ export const read = (context: Context, file: string) => {
   const { directory, listener, plugin, queries, store } = context;
 
   if (file === "react")
-    return { createElement, lazy, memo, Suspense, use, useReducer };
+    return {
+      createElement,
+      lazy,
+      memo,
+      Suspense,
+      use,
+      useReducer,
+      useSyncExternalStore,
+    };
 
   if (file === "@tanstack/react-query") return { queryOptions };
 
-  if (file === "./errors.ts") return { isObject, isText, report: ignore };
+  if (file === "./errors.ts")
+    return { isObject, isText, report: context.report ?? ignore };
 
   if (file === "redux-persist") return { REHYDRATE };
 
@@ -853,4 +899,201 @@ test("a late folder suspends until its skin is installed and route resources inc
     expect(stylesheet()).not.toBeNull();
   });
   expect(screen.getByText("Styled content")).toBeTruthy();
+});
+
+test("CSS skins and render skins switch atomically in the same batch without intermediate fallback flash", async () => {
+  const listener = createListenerMiddleware<State>();
+
+  const store = configureStore({
+    middleware: prepend.bind(undefined, listener),
+    preloadedState: state("default"),
+    reducer: reduce,
+  });
+
+  const context: Context = {
+    directory: "",
+    listener,
+    plugin: framework({
+      cwd: process.cwd(),
+      root: "src",
+      runtime: "runtime/index.ts",
+    }),
+    queries: new QueryClient(),
+    requested: [],
+    store,
+  };
+
+  const skinsRuntime = loadSkinsRuntime(context);
+  let resolveCssAlt: (value: SkinModule) => void = ignore;
+  let resolveJsxAlt: (value: { default: ComponentType }) => void = ignore;
+  let resolveCssDefault: (value: SkinModule) => void = ignore;
+  let cssDefaultCalls = 0;
+
+  const stopCss = skinsRuntime.followSkins("components/css", ".css", {
+    alt: () =>
+      new Promise<SkinModule>((resolve) => {
+        resolveCssAlt = resolve;
+      }),
+    default: () => {
+      cssDefaultCalls += 1;
+
+      return cssDefaultCalls === 1
+        ? Promise.resolve(sheets.default)
+        : new Promise<SkinModule>((resolve) => {
+            resolveCssDefault = resolve;
+          });
+    },
+  });
+
+  const FallbackView = () => createElement("p", null, "Fallback JSX");
+  const AltView = () => createElement("p", null, "Alt JSX");
+
+  const renderLoaders = {
+    alt: () =>
+      new Promise<{ default: ComponentType }>((resolve) => {
+        resolveJsxAlt = resolve;
+      }),
+  };
+
+  const stopRender = skinsRuntime.followRenderSkins(
+    "components/jsx",
+    renderLoaders,
+  );
+
+  const Host = () => {
+    const Active = skinsRuntime.useRenderSkin(
+      "components/jsx",
+      renderLoaders,
+      FallbackView,
+    );
+
+    return createElement(Active);
+  };
+
+  const activeSkin = () =>
+    document.head
+      .querySelector('style[data-component="components/css"][media="all"]')
+      ?.getAttribute("data-skin");
+
+  await act(settle);
+  const rendered = render(
+    createElement(
+      Provider,
+      { children: createElement(Host), store },
+    ),
+  );
+
+  expect(activeSkin()).toBe("default");
+  expect(rendered.getByText("Fallback JSX")).toBeTruthy();
+
+  // Switch to "alt": CSS resolves first, render skin is still pending -> neither commits yet.
+  await act(switchTo.bind(undefined, store, "alt"));
+  resolveCssAlt(sheets.dark);
+  await act(settle);
+  expect(activeSkin()).toBe("default");
+  expect(rendered.getByText("Fallback JSX")).toBeTruthy();
+
+  // Resolve render skin: CSS and JSX commit together in the exact same batch.
+  resolveJsxAlt({ default: AltView });
+  await act(async () => {
+    await awaitSkins();
+  });
+  expect(activeSkin()).toBe("alt");
+  expect(rendered.getByText("Alt JSX")).toBeTruthy();
+
+  // Switch back to "default" while CSS "default" is pending (invalidate cached CSS default first).
+  context.queries.removeQueries({
+    queryKey: ["framework", "skin", "components/css", "default"],
+  });
+  await act(switchTo.bind(undefined, store, "default"));
+  await act(settle);
+  // Render skin stays on "Alt JSX" with zero intermediate flash until CSS "default" finishes!
+  expect(activeSkin()).toBe("alt");
+  expect(rendered.getByText("Alt JSX")).toBeTruthy();
+
+  resolveCssDefault(sheets.default);
+  await act(async () => {
+    await awaitSkins();
+  });
+  expect(activeSkin()).toBe("default");
+  expect(rendered.getByText("Fallback JSX")).toBeTruthy();
+
+  stopCss();
+  stopRender();
+});
+
+test("a failing render skin chunk reports and degrades gracefully to Fallback", async () => {
+  const listener = createListenerMiddleware<State>();
+
+  const store = configureStore({
+    middleware: prepend.bind(undefined, listener),
+    preloadedState: state("alt"),
+    reducer: reduce,
+  });
+
+  const reported: unknown[][] = [];
+
+  const context: Context = {
+    directory: "",
+    listener,
+    plugin: framework({
+      cwd: process.cwd(),
+      root: "src",
+      runtime: "runtime/index.ts",
+    }),
+    queries: new QueryClient(),
+    report: (...args: unknown[]) => reported.push(args),
+    requested: [],
+    store,
+  };
+
+  const skinsRuntime = loadSkinsRuntime(context);
+  const boom = new Error("chunk failed");
+  const loaders = {
+    alt: () => Promise.reject(boom),
+  };
+
+  const result = await skinsRuntime.loadRenderSkinModule(
+    "components/broken",
+    loaders,
+    "alt",
+  );
+
+  expect(result).toEqual({ fallback: true });
+  expect(reported).toEqual([
+    [
+      boom,
+      {
+        folder: "components/broken",
+        handled: true,
+        inline: true,
+        source: "render-skin:alt",
+        surface: "resource",
+      },
+    ],
+  ]);
+
+  const FallbackView = () => createElement("p", null, "Safe fallback");
+
+  const Host = () => {
+    const Active = skinsRuntime.useRenderSkin(
+      "components/broken",
+      loaders,
+      FallbackView,
+    );
+
+    return createElement(Active);
+  };
+
+  await act(async () => {
+    render(
+      createElement(
+        Suspense,
+        { fallback: "Loading" },
+        createElement(Host),
+      ),
+    );
+  });
+  await act(settle);
+  expect(screen.getByText("Safe fallback")).toBeTruthy();
 });

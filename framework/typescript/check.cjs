@@ -190,6 +190,8 @@ function main() {
     files: [
       "**/components/**/{render,props,handlers,shortcuts,state,placeholder,error,async}.{js,jsx,ts,tsx,mjs,mts,cjs,cts}",
       "**/components/**/{render,props,handlers,shortcuts,state,placeholder,error,async}/index.{js,jsx,ts,tsx,mjs,mts,cjs,cts}",
+      "**/components/**/render/skins/*.{js,jsx,ts,tsx,mjs,mts,cjs,cts}",
+      "**/components/**/render/skins/*/index.{js,jsx,ts,tsx,mjs,mts,cjs,cts}",
       "**/{services,clients}/**/index.{js,jsx,ts,tsx,mjs,mts,cjs,cts}",
     ],
     rules: { "framework/no-unnecessary-optional-chain": "error" },

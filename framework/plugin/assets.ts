@@ -4,7 +4,10 @@ import type { Rolldown } from "vite";
 
 import folders from "#framework/shared/folders.cjs";
 
-export const SKIN_ASSET = /\/style\/skins\/([^/]+?)(?:\/index)?\.[jt]sx?$/;
+export const SKIN_ASSET = /\/style\/skins\/([^/]+?)(?:\/index)?\.[cm]?[jt]sx?$/;
+
+export const RENDER_SKIN_ASSET =
+  /\/render\/skins\/([^/]+?)(?:\/index)?\.[cm]?[jt]sx?$/;
 
 export const I18N_ASSET = /\/i18n\/([^/]+)\.json$/;
 
@@ -20,12 +23,14 @@ export const readSkinAsset = (rootPosix: string, id: string) => {
   if (!file.startsWith(rootPosix)) return null;
 
   const relative = file.slice(rootPosix.length);
-  const match = relative.match(SKIN_ASSET);
+  const styleMatch = relative.match(SKIN_ASSET);
+  const match = styleMatch ?? relative.match(RENDER_SKIN_ASSET);
 
   if (!match?.[1]) return null;
 
   return {
     folder: relative.slice(0, relative.length - match[0].length),
+    kind: styleMatch ? ("style" as const) : ("render" as const),
     name: match[1],
   };
 };
@@ -53,7 +58,8 @@ export const folderOfModule = (rootPosix: string, id: string) => {
   if (!file.startsWith(rootPosix)) return null;
 
   const relative = file.slice(rootPosix.length);
-  const skin = relative.match(SKIN_ASSET);
+  const skin =
+    relative.match(SKIN_ASSET) ?? relative.match(RENDER_SKIN_ASSET);
 
   if (skin) return relative.slice(0, relative.length - skin[0].length);
 
@@ -147,10 +153,14 @@ export const effectiveSkinBucket = (
   initialSkin: string,
   folder: string,
   skinName: string,
+  kind: "render" | "style" = "style",
 ) => {
   if (skinName !== "default" || initialSkin === "default") return skinName;
 
-  const available = folders.listSkins(path.join(root, folder));
+  const available =
+    kind === "render"
+      ? folders.listRenderSkins(path.join(root, folder))
+      : folders.listSkins(path.join(root, folder));
 
   return available.some(hasSkinName.bind(undefined, initialSkin))
     ? skinName
@@ -173,6 +183,7 @@ export const nameSkinChunk = (
     initialSkin,
     asset.folder,
     asset.name,
+    asset.kind,
   );
 
   return `skin-${scopeOf(rootPosix, moduleId, context)}-${slugOf(bucket)}`;

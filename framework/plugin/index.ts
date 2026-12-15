@@ -166,6 +166,7 @@ export const {
   isDirectory,
   listClients,
   listComponentFolders,
+  listRenderSkins,
   listServices,
   listSkins,
   listTranslations,
@@ -799,8 +800,119 @@ export const installStyleAst = (
   );
 };
 
-export const readSkinFile = ({ file }: ReturnType<typeof listSkins>[number]) =>
-  file;
+export const readSkinFile = ({ file }: { file: null | string }) => file;
+
+export const readSkinReads = ({ reads }: { reads: readonly string[] }) => reads;
+
+export const readsEverySource = ({ reads }: { reads: readonly string[] }) =>
+  reads.includes("*");
+
+export const readsHandlersOrAll = ({ reads }: { reads: readonly string[] }) =>
+  reads.includes("handlers") || reads.includes("*");
+
+export const readSkinHandlers = (
+  marker: "failed" | "pending",
+  { file, reads }: { file: null | string; reads: readonly string[] },
+) => readTrackedHandlers(file, reads, marker);
+
+export const formWatchFiles = ({
+  defaults,
+  schema,
+}: {
+  defaults: string;
+  schema: string;
+}) => [schema, defaults];
+
+/** Dynamic render skin loaders and the loaded folder's selection listener. */
+export const renderSkinsAst = ({
+  className,
+  compile,
+  renderSkins = [],
+}: Pick<ComponentInputs, "className" | "compile" | "renderSkins">) => {
+  const statements: ts.Statement[] = [];
+  const loaders: ts.ObjectLiteralElementLike[] = [];
+
+  for (const [position, { file, name }] of renderSkins.entries()) {
+    if (!file) continue;
+
+    const loader = `loadRenderSkin${position}`;
+
+    statements.push(
+      functionOf(
+        loader,
+        [],
+        [factory.createReturnStatement(dynamicImport(file))],
+      ),
+    );
+    loaders.push(assignment(string(name), identifier(loader)));
+  }
+
+  if (compile) {
+    statements.push(
+      constant("renderSkins", object(loaders)),
+      statementOf(
+        call(
+          identifier("followRenderSkins"),
+          string(className),
+          identifier("renderSkins"),
+        ),
+      ),
+    );
+
+    return statements;
+  }
+
+  statements.push(
+    constant("renderSkins", object(loaders)),
+    constant(
+      "stopFollowingRenderSkin",
+      call(
+        identifier("followRenderSkins"),
+        string(className),
+        identifier("renderSkins"),
+      ),
+    ),
+    factory.createIfStatement(
+      importMetaHot(),
+      factory.createExpressionStatement(
+        call(
+          property(importMetaHot(), "dispose"),
+          identifier("stopFollowingRenderSkin"),
+        ),
+      ),
+    ),
+  );
+
+  for (const [position, { file, name }] of renderSkins.entries()) {
+    if (!file) continue;
+
+    const refresh = `refreshRenderSkin${position}`;
+
+    statements.push(
+      functionOf(
+        refresh,
+        ["modules"],
+        [
+          factory.createIfStatement(
+            factory.createElementAccessExpression(identifier("modules"), 0),
+            statementOf(
+              call(
+                identifier("refreshRenderSkin"),
+                string(className),
+                identifier("renderSkins"),
+                string(name),
+                factory.createElementAccessExpression(identifier("modules"), 0),
+              ),
+            ),
+          ),
+        ],
+      ),
+      acceptAst(file, refresh),
+    );
+  }
+
+  return statements;
+};
 
 /** Dynamic skin loaders and the loaded folder's selection listener. */
 export const skinsAst = ({
@@ -1222,6 +1334,8 @@ function componentModuleAst(input: ComponentInputs) {
 
   const canInterim = input.canInterim ?? true;
   const lazy = input.lazy;
+  const renderSkins = input.renderSkins ?? [];
+  const hasRenderSkins = renderSkins.length > 0;
   const skinReady = input.compile && skins.length > 0;
   const simpleMessageFolder = isSimpleMessageFolder(input);
 
@@ -1245,7 +1359,10 @@ function componentModuleAst(input: ComponentInputs) {
   const imports: ts.Statement[] = simpleMessageFolder
     ? [
         importStatement("react", {
-          named: ["memo", ...(skinReady ? ["createElement"] : [])],
+          named: [
+            "memo",
+            ...(skinReady || hasRenderSkins ? ["createElement"] : []),
+          ],
         }),
         importStatement(
           path.join(path.dirname(options.runtime), "message-folder.tsx"),
@@ -1271,7 +1388,7 @@ function componentModuleAst(input: ComponentInputs) {
             ],
           }),
         ]
-      : skinReady
+      : skinReady || hasRenderSkins
         ? [importStatement("react", { named: ["createElement"] })]
         : [];
 
@@ -1345,15 +1462,27 @@ function componentModuleAst(input: ComponentInputs) {
       }),
     );
 
-  if (skins.length)
+  if (skins.length || hasRenderSkins)
     imports.push(
       importStatement(path.join(path.dirname(options.runtime), "skins.ts"), {
         named: [
-          "followSkins",
-          ...(input.compile ? ["useSkinReady"] : ["refreshSkin"]),
+          ...(skins.length
+            ? [
+                "followSkins",
+                ...(input.compile ? ["useSkinReady"] : ["refreshSkin"]),
+              ]
+            : []),
+          ...(hasRenderSkins
+            ? [
+                "followRenderSkins",
+                "useRenderSkin",
+                ...(input.compile ? [] : ["refreshRenderSkin"]),
+              ]
+            : []),
         ],
       }),
-      ...skinsAst(input),
+      ...(skins.length ? skinsAst(input) : []),
+      ...(hasRenderSkins ? renderSkinsAst(input) : []),
     );
 
   children.forEach(importChild.bind(undefined, imports));
@@ -1804,11 +1933,42 @@ function boundaryAst(
     placeholder,
     placeholderMessages,
     read,
+    renderSkins,
     skins,
     telemetryListenFile,
   }: BoundaryInputs,
 ) {
   const statements = [...ast.statements];
+
+  const hasRenderSkins = Boolean(renderSkins?.length);
+  const renderedComponent = hasRenderSkins ? "FrameworkRenderSkin" : RENDER;
+
+  if (hasRenderSkins)
+    statements.push(
+      functionOf(
+        "FrameworkRenderSkin",
+        ["props"],
+        [
+          constant(
+            "Component",
+            call(
+              identifier("useRenderSkin"),
+              string(className),
+              identifier("renderSkins"),
+              identifier(RENDER),
+            ),
+          ),
+          factory.createReturnStatement(
+            call(
+              identifier("createElement"),
+              identifier("Component"),
+              identifier("props"),
+            ),
+          ),
+        ],
+        true,
+      ),
+    );
 
   const skinReady = compile && Boolean(skins?.length);
 
@@ -1869,7 +2029,7 @@ function boundaryAst(
             "bind",
           ),
           identifier("undefined"),
-          identifier(RENDER),
+          identifier(renderedComponent),
           identifier("messagesSpec"),
         ),
       ),
@@ -1891,7 +2051,7 @@ function boundaryAst(
   const reads = Boolean(i18n);
 
   // The consumer render stays in this module; suspending queries wait for its internals.
-  const component = reads || lazy ? "Folder" : RENDER;
+  const component = reads || lazy ? "Folder" : renderedComponent;
   const early = lazy && read;
 
   if (reads || lazy) {
@@ -1921,7 +2081,7 @@ function boundaryAst(
 
     const rendered = call(
       identifier("createElement"),
-      identifier(RENDER),
+      identifier(renderedComponent),
       identifier("props"),
     );
 
@@ -1996,7 +2156,7 @@ function boundaryAst(
 
     const mocked = call(
       identifier("createElement"),
-      identifier(interimFallback ? "Placeholder" : RENDER),
+      identifier(interimFallback ? "Placeholder" : renderedComponent),
       identifier("props"),
     );
 
@@ -2850,6 +3010,7 @@ export function transformComponentIdentity(
   identify = true,
   bindings?: LayerInputs,
   effects: readonly string[] = [],
+  skin?: string,
 ) {
   const ast = parseAst(
     code,
@@ -2994,8 +3155,12 @@ export function transformComponentIdentity(
   // React Compiler compiles a function it can tell is a component: one bound to a component's name,
   // or one passed to `memo` under that name. So the layer's function is bound to the folder's name in
   // every build, and the render's memo wraps that name.
+  const identityLabel = skin
+    ? `${layer}_skin_${skin.replaceAll(/[^\w$]/g, "_")}`
+    : layer;
+
   const identity = reserve(
-    `Framework_${componentPathValue.replaceAll(/[^\w$]/g, "_")}_${layer}`,
+    `Framework_${componentPathValue.replaceAll(/[^\w$]/g, "_")}_${identityLabel}`,
   );
 
   const memo = layer === "render" ? reserve("memo") : undefined;
@@ -3003,7 +3168,7 @@ export function transformComponentIdentity(
   if (memo) edits.prepend(`import { memo as ${memo} } from "react";\n`);
 
   const description = identify
-    ? `\n${identity}.displayName = ${JSON.stringify(`${componentPathValue} (${layer})`)};`
+    ? `\n${identity}.displayName = ${JSON.stringify(`${componentPathValue} (${skin ? `render/skins/${skin}` : layer})`)};`
     : "";
 
   edits.overwrite(target.start, declaration.start, `const ${identity} = `);
@@ -3118,6 +3283,7 @@ export const handlerTrackingOf = (
       features.render.reads,
       "failed",
     ),
+    ...features.renderSkins.flatMap(readSkinHandlers.bind(undefined, "failed")),
     ...readTrackedHandlers(
       features.shortcuts.file,
       features.shortcuts.reads,
@@ -3129,6 +3295,9 @@ export const handlerTrackingOf = (
       features.render.file,
       features.render.reads,
       "pending",
+    ),
+    ...features.renderSkins.flatMap(
+      readSkinHandlers.bind(undefined, "pending"),
     ),
     ...readTrackedHandlers(
       features.shortcuts.file,
@@ -3404,6 +3573,7 @@ export const isPlanLayer = (options: Options, id: string) => {
     features.i18n.file,
     features.placeholder.file,
     features.render.file,
+    ...features.renderSkins.map(readSkinFile),
   ].includes(file);
 };
 
@@ -3517,6 +3687,7 @@ export const enhancedFilesOf = (options: Options, directory: string) => {
 
   return [
     features.render.file,
+    ...features.renderSkins.map(readSkinFile),
     features.placeholder.file,
     features.error.file,
     features.i18n.file,
@@ -3553,11 +3724,16 @@ export const readLayoutFiles = (options: Options, directory: string) =>
 export const forgetReads = (server: WatchedServer, dirs: readonly string[]) => {
   for (const environment of Object.values(server.environments))
     for (const dir of dirs) {
-      const generated = environment.moduleGraph.getModuleById(
-        findLayer(dir, "render") ?? "",
-      );
+      const files = [
+        findLayer(dir, "render"),
+        ...listRenderSkins(dir).map(readSkinFile),
+      ].filter(isFile);
 
-      if (generated) environment.moduleGraph.invalidateModule(generated);
+      for (const file of files) {
+        const generated = environment.moduleGraph.getModuleById(file);
+
+        if (generated) environment.moduleGraph.invalidateModule(generated);
+      }
     }
 };
 
@@ -3921,7 +4097,7 @@ export function createFrameworkPlugin(
         return [];
       }
 
-      const { dir } = locate(file);
+      const { dir, skin } = locate(file);
 
       if (!isComponentFolder(options, dir)) return;
 
@@ -3935,11 +4111,23 @@ export function createFrameworkPlugin(
         findLayer(dir, "render") ?? "",
       );
 
-      if (generated) this.environment.moduleGraph.invalidateModule(generated);
+      if (!skin && generated)
+        this.environment.moduleGraph.invalidateModule(generated);
+
+      if (!skin)
+        for (const entry of listRenderSkins(dir)) {
+          const skinModule = entry.file
+            ? this.environment.moduleGraph.getModuleById(entry.file)
+            : undefined;
+
+          if (skinModule)
+            this.environment.moduleGraph.invalidateModule(skinModule);
+        }
 
       if (
         findLayer(dir, "render") === file ||
-        findLayer(dir, "shortcuts") === file
+        findLayer(dir, "shortcuts") === file ||
+        Boolean(skin)
       ) {
         const handlers = this.environment.moduleGraph.getModuleById(
           findLayer(dir, "handlers") ?? "",
@@ -4110,6 +4298,9 @@ export function createFrameworkPlugin(
 
           if (features.render.file) this.addWatchFile(features.render.file);
 
+          for (const skin of features.renderSkins)
+            if (skin.file) this.addWatchFile(skin.file);
+
           if (features.shortcuts.file)
             this.addWatchFile(features.shortcuts.file);
 
@@ -4191,7 +4382,7 @@ export function createFrameworkPlugin(
       }
 
       // Attach dev-only identities to anonymous component layers before React's refresh transform.
-      const { dir, layer } = locate(file);
+      const { dir, layer, skin } = locate(file);
 
       if (TRANSFORMED_LAYERS.has(layer) && isComponentFolder(options, dir)) {
         const program = Effect.gen(
@@ -4204,10 +4395,33 @@ export function createFrameworkPlugin(
             isBuild,
             code,
             file,
+            skin,
           ),
         );
 
         const transformed = runSync(program);
+
+        if (skin) {
+          if (transformed && features) {
+            const watch = [
+              features.props.file,
+              features.async.file,
+              features.handlers.file,
+              features.state.file,
+              features.acl.file,
+              features.shortcuts.file,
+              features.i18n.file,
+              features.telemetry.file,
+              ...features.forms.flatMap(formWatchFiles),
+            ];
+
+            for (const dependency of watch)
+              if (dependency && dependency !== file)
+                this.addWatchFile(dependency);
+          }
+
+          return transformed;
+        }
 
         if (
           !transformed ||
@@ -4540,6 +4754,7 @@ export function* readFolderInputs(
     dir: directory,
     names: [
       ...layers.features.render.reads,
+      ...layers.features.renderSkins.flatMap(readSkinReads),
       ...layers.features.telemetry.reads,
       ...(layers.features.shortcuts.callable
         ? layers.features.shortcuts.reads
@@ -4552,11 +4767,13 @@ export function* readFolderInputs(
     ],
     options,
     // A render that names nothing gets the language only where its folder's i18n file provides it.
-    sources: layers.features.render.reads.includes("*")
-      ? folders.SOURCES.filter(
-          folders.isProvided.bind(undefined, layers.features),
-        )
-      : layers.reads.all,
+    sources:
+      layers.features.render.reads.includes("*") ||
+      layers.features.renderSkins.some(readsEverySource)
+        ? folders.SOURCES.filter(
+            folders.isProvided.bind(undefined, layers.features),
+          )
+        : layers.reads.all,
     telemetryDescribeFile: layers.features.telemetry.hasDescribe
       ? layers.features.telemetry.file
       : null,
@@ -4579,7 +4796,8 @@ export function inspectFolderInputs(
       features.handlers.file &&
       !features.handlers.callable &&
       (features.render.reads.includes("handlers") ||
-        features.render.reads.includes("*")),
+        features.render.reads.includes("*") ||
+        features.renderSkins.some(readsHandlersOrAll)),
     ),
     features,
     handlers: features.handlers.callable ? features.handlers.file : null,
@@ -4592,6 +4810,7 @@ export function inspectFolderInputs(
         : undefined,
     read: features.async.callable,
     reads,
+    renderSkins: features.renderSkins,
     shortcutsFile: features.shortcuts.callable ? features.shortcuts.file : null,
     skins: features.skins,
     state: features.state.file,
@@ -4624,12 +4843,16 @@ export function* buildComponentModule(
 
 export const readsAccessName = (name: string) => name === "acl" || name === "*";
 
+export const readsSkinAcl = ({ reads }: { reads: readonly string[] }) =>
+  reads.some(readsAccessName);
+
 export const folderReadsAcl = (root: string, directory: string) => {
   const folder = featuresOf(root, directory);
 
   return (
     folder.acl.callable ||
     folder.render.reads.some(readsAccessName) ||
+    folder.renderSkins.some(readsSkinAcl) ||
     folder.props.reads.some(readsAccessName) ||
     folder.handlers.reads.some(readsAccessName) ||
     folder.state.reads.some(readsAccessName)
@@ -4722,6 +4945,7 @@ export function inspectComponentModule(
   const ownsStyle = !isError || styleScope !== "global";
 
   const { skins } = bindings;
+  const renderSkins = isError ? [] : bindings.renderSkins;
 
   const style =
     ownsStyle && features.style.declared ? features.style.file : null;
@@ -4773,6 +4997,7 @@ export function inspectComponentModule(
       (interim || (placeholder && reads.byLayer.placeholder?.includes("i18n"))),
     ),
     read: !isError && bindings.read,
+    renderSkins,
     skins,
     style,
     styleScope,
@@ -4797,6 +5022,7 @@ export function inspectComponentModule(
     placeholderFile,
     errorFile,
     ...skins.map(readSkinFile),
+    ...renderSkins.map(readSkinFile),
     features.style.file,
     ...translations.map(readTranslationFile),
   ].filter(isPresent);
@@ -4986,6 +5212,7 @@ export function* transformLayer(
   isBuild: boolean,
   code: string,
   file: string,
+  skin?: string,
 ) {
   const plan = yield* folderInputsEffect(options, directory, features);
 
@@ -5036,6 +5263,7 @@ export function* transformLayer(
       isBuild,
       bindings,
       reads,
+      skin,
     ),
   );
 }
@@ -5052,6 +5280,7 @@ export function transformIdentity(
   isBuild: boolean,
   bindings: LayerInputs | undefined,
   reads: ReturnType<typeof readsOf>,
+  skin?: string,
 ) {
   return transformComponentIdentity(
     code,
@@ -5060,7 +5289,8 @@ export function transformIdentity(
     layer,
     !isBuild,
     bindings,
-    layer === "render" ? reads.effects : [],
+    layer === "render" && !skin ? reads.effects : [],
+    skin,
   );
 }
 

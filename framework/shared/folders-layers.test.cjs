@@ -16,11 +16,14 @@ const {
   declaredEvents,
   declaredProps,
   fileProblems,
+  findRenderSkinOwner,
   listForms,
+  listRenderSkins,
   problems,
   problemsIn,
   readsOf,
 } = require("./folders.cjs");
+const diagnostics = require("./diagnostics.cjs");
 const { about, root, write } = require("./folders.test.helpers.mjs");
 
 const checkEvents = () => {
@@ -866,4 +869,112 @@ module.exports.verifyTelemetryRecognition = verifyTelemetryRecognition;
 test(
   "recognizes telemetry roles and describe inputs",
   verifyTelemetryRecognition,
+);
+
+const verifyRenderSkinDiscoveryAndConventions = (context) => {
+  const directory = createOptions(context);
+  const component = path.join(directory, "components/card");
+  const altFile = path.join(component, "render/skins/alt.tsx");
+  const fancyFile = path.join(component, "render/skins/fancy/index.tsx");
+  const helperFile = path.join(component, "render/skins/fancy/helper.ts");
+
+  mkdirSync(path.dirname(altFile), { recursive: true });
+  mkdirSync(path.dirname(fancyFile), { recursive: true });
+  writeFileSync(
+    path.join(component, "render.tsx"),
+    "export default ({ props }) => <p>{props.label}</p>;\n",
+  );
+  writeFileSync(
+    path.join(component, "i18n.ts"),
+    'export default { title: "Card" };\n',
+  );
+  writeFileSync(
+    altFile,
+    "export default ({ i18n }) => <span>{i18n.title}</span>;\n",
+  );
+  writeFileSync(
+    fancyFile,
+    "export default ({ handlers }) => <button onClick={handlers.save} />;\n",
+  );
+  writeFileSync(helperFile, 'export const helper = () => "helper";\n');
+
+  const { checkNames, featuresOf } = require("./folders.cjs");
+
+  assert.deepEqual(listRenderSkins(component), [
+    { file: altFile, name: "alt" },
+    { file: fancyFile, name: "fancy" },
+  ]);
+  assert.equal(findRenderSkinOwner(directory, altFile), component);
+  assert.equal(findRenderSkinOwner(directory, fancyFile), component);
+  assert.equal(findRenderSkinOwner(directory, helperFile), null);
+  assert.equal(
+    findRenderSkinOwner(
+      directory,
+      path.join(directory, "components/missing/render/skins/alt.tsx"),
+    ),
+    null,
+  );
+
+  const features = featuresOf(directory, component);
+  assert.equal(features.renderSkins.length, 2);
+  assert.deepEqual(features.renderSkins[0].reads, ["i18n"]);
+  assert.deepEqual(features.renderSkins[0].sources, ["i18n"]);
+  assert.equal(features.renderSkins[0].callable, true);
+
+  const reads = readsOf(directory, component, true, features);
+  assert.deepEqual(reads.all, ["i18n"]);
+  assert.deepEqual(reads.byLayer.render, ["i18n"]);
+  assert.deepEqual(reads.names.render, ["handlers", "i18n", "props"]);
+
+  // Valid skin names against options.ts (update options.ts to include alt and fancy).
+  writeFileSync(
+    path.join(directory, "store/slices/settings/style/skin/options.ts"),
+    'export default ["default", "paper", "alt", "fancy"] as const;\n',
+  );
+  assert.deepEqual(checkNames(directory), []);
+
+  // Unlisted render skin folder or file is caught by checkNames.
+  const unlistedFile = path.join(component, "render/skins/unknown.tsx");
+  writeFileSync(unlistedFile, "export default () => <div />;\n");
+  const unlisted = checkNames(directory);
+  assert.equal(unlisted.length, 1);
+  assert.equal(unlisted[0].file, "components/card/render/skins/unknown.tsx");
+  rmSync(unlistedFile);
+
+  // Orphaned component folder check never flags render/skins or render/skins/<name>.
+  assert.deepEqual(
+    problems(directory).filter((problem) =>
+      problem.file.startsWith("components/card/render/skins"),
+    ),
+    [],
+  );
+
+  // fileProblems allows JSX in render/skins/<name>.tsx and enforces render conventions.
+  assert.deepEqual(fileProblems(directory, altFile), []);
+  assert.deepEqual(fileProblems(directory, fancyFile), []);
+
+  const badSkin = path.join(component, "render/skins/bad.tsx");
+  writeFileSync(
+    badSkin,
+    "import { useState } from 'react';\nconst Extra = () => <span />;\nconst View = () => { const [n] = useState(0); return <div onClick={() => n}><Extra /></div>; };\nexport default View;\n",
+  );
+  const badProblems = fileProblems(directory, badSkin);
+  assert.ok(badProblems.some((p) => /export default \(\.\.\.\) =>/.test(p.message)));
+  assert.ok(badProblems.some((p) => /second component/i.test(p.message)));
+  assert.ok(badProblems.some((p) => /inline on/i.test(p.message)));
+
+  const ts = require("typescript");
+  const source = ts.createSourceFile(
+    badSkin,
+    readFileSync(badSkin, "utf8"),
+    ts.ScriptTarget.Latest,
+    true,
+  );
+  const hookIssues = diagnostics.collect(source, directory);
+  assert.ok(hookIssues.some((issue) => /useState/.test(issue.explanation)));
+};
+
+test(
+  "discovers render skins, validates options, unions reads, and enforces render rules without flagging skin folders",
+  verifyRenderSkinDiscoveryAndConventions,
 );

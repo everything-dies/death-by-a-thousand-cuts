@@ -61,7 +61,7 @@ const check = (source, root, create, issues) => {
 
   if (
     !file.startsWith("components/") ||
-    !/(?:^|\/)(?:render|props|handlers|state|placeholder|error)(?:\/index)?\.[cm]?[jt]sx?$/.test(
+    !/(?:^|\/)(?:render(?:\/skins\/[^/]+)?|props|handlers|state|placeholder|error)(?:\/index)?\.[cm]?[jt]sx?$/.test(
       file,
     )
   )

@@ -9,7 +9,7 @@
 
 [Creeping normality](https://en.wikipedia.org/wiki/Creeping_normality) describes how a frontend codebase degrades one ad-hoc hook, effect, and escape hatch at a time. The name also references Naked City’s 1992 album [_Leng Tch'e_](<https://en.wikipedia.org/wiki/Leng_Tch%27e_(album)>).
 
-**[Framework specification](framework/readme.md)** · **[Your first feature (7 walkthroughs)](framework/guide.md)** · **[Live showcase (Stockroom)](https://fernandocamargo.github.io/framework-demo/)** · **[Showcase repo](https://github.com/fernandocamargo/framework-demo)** · **[Storybook workshop](https://fernandocamargo.github.io/framework-demo/storybook/)** · **[Explainer](https://fernandocamargo.github.io/framework-demo/explainer/)** · **[Manifesto](https://fernandocamargo.github.io/framework-demo/manifesto/)**
+**[Framework specification](framework/readme.md)** · **[Your first feature (7 walkthroughs)](framework/guide.md)** · **[Explainer](https://fernandocamargo.github.io/framework-demo/explainer/)** · **[Manifesto](https://fernandocamargo.github.io/framework-demo/manifesto/)** · **[Scorecard](https://github.com/fernandocamargo/framework-demo/blob/main/perf/scorecard.md)** · **[Live showcase (Stockroom)](https://fernandocamargo.github.io/framework-demo/)** · **[Showcase repo](https://github.com/fernandocamargo/framework-demo)** · **[Storybook workshop](https://fernandocamargo.github.io/framework-demo/storybook/)**
 
 ---
 
@@ -189,7 +189,9 @@ npm install @everything-dies/dba1000c
 Configure the compiler plugins against your component source root:
 
 ```ts
-import framework, { core } from "@everything-dies/death-by-a-thousand-cuts/plugin";
+import framework, {
+  core,
+} from "@everything-dies/death-by-a-thousand-cuts/plugin";
 import { defineConfig } from "vite";
 
 export default defineConfig({
@@ -212,10 +214,10 @@ export default defineConfig({
 | `dbatc check-source`              | Verify source conventions across consumer layers                           |
 | `dbatc check-types -p <tsconfig>` | Type-check consumer folders through the framework TypeScript plugin        |
 | `dbatc check-transforms`          | Compile all folders and verify Vite transform output                       |
-| `dbatc check-styles`              | Flag styles and skins that target descendant component markup             |
-| `dbatc check-state-tests`         | Require a colocated test for each callable state layer                    |
-| `dbatc check-route-e2e`           | Check route coverage in browser specs and flag unconditional skips       |
-| `dbatc check-initial-entry`       | Flag calls to injected values on initial state entry and eventless paths  |
+| `dbatc check-styles`              | Flag styles and skins that target descendant component markup              |
+| `dbatc check-state-tests`         | Require a colocated test for each callable state layer                     |
+| `dbatc check-route-e2e`           | Check route coverage in browser specs and flag unconditional skips         |
+| `dbatc check-initial-entry`       | Flag calls to injected values on initial state entry and eventless paths   |
 | `dbatc dead`                      | Run Knip + mount-graph dead-code analysis across folders and skins         |
 | `dbatc scan --root src`           | Report unreferenced framework folders as JSON                              |
 
@@ -252,14 +254,46 @@ Install optional peer dependencies for the integrations you enable: `./testing` 
 
 ---
 
-## Testing, Storybook, and guardrails
+## Testing philosophy: E2E-first, Deterministic Simulation Testing (DST), and local signoff
 
-Because every side effect lives behind a typed boundary:
+Because every side effect lives behind a typed boundary, product UI behavior is verified in **real browsers** rather than jsdom provider soups:
 
-- **Pure, zero-DOM unit tests:** `props.ts`, `state.ts` (XState), `acl.ts`, Effect schemas, and helpers test directly in sub-millisecond Node/Vitest runs without mounting React or mocking providers.
-- **Browser-first E2E & Deterministic Simulation Testing (DST):** Product UI behavior is verified against the real production build in Chromium, Firefox, and WebKit — see [Stockroom’s DST harness](https://github.com/fernandocamargo/framework-demo/tree/main/e2e/dst) for a full implementation.
-- **Zero-boilerplate Storybook:** Component `mocks.ts` files generate Storybook stories automatically via `dbatc stories`, complete with skin/locale/response controls and computed-style parity checks (`./storybook/parity`).
-- **Compile-time & lint guardrails:** `./eslint`, `./oxlint`, `./microdata`, `dbatc check-transforms`, and `dbatc dead` enforce zero consumer hooks, CSS folder ownership, schema contracts, and zero dead layers.
+- **Zero `@testing-library/react` in consumer `src/`:** Consumer unit tests stay pure, zero-DOM, and sub-millisecond — XState statecharts (`state.test.ts`, enforced by `dbatc check-state-tests`), Effect schemas, `props.ts` / `acl.ts` helpers, and service/client protocol logic. Browser E2E stays laser-focused on real UI, cookie, routing, focus, and network behavior.
+- **Deterministic Simulation Testing (DST):** Inspired by TigerBeetle’s DST / VOPR discipline (implemented in [Stockroom’s `e2e/dst/`](https://github.com/fernandocamargo/framework-demo/tree/main/e2e/dst)), DST specs drive the **unmodified production `dist/` bundle** through a worker-scoped loopback HTTP server — zero Playwright `page.route()` IPC tax on `/api/*`, real `HttpOnly` `Set-Cookie` jars across Chromium/Firefox/WebKit, real client retries, and zero live external network calls:
+  - **Exhaustive backend-outcome matrices:** Systematically assert UI behavior on `200`, malformed `200` payloads (Effect Schema rejection), `400`, `401 → refresh → replay`, `401 → 401` guest convergence, blocked cookies, `403`, `429`, `500`, connection aborts, slow double-submit barriers, RBAC enforcement, and deterministic out-of-order responses (`stale` arriving after `newer`).
+  - **Seeded browser explorer:** Driven by a 32-bit `xoshiro128**` PRNG that also pins `Math.random()` inside the page. Any failure emits a one-command deterministic replay (`SEED=<n> ...`) with the full request/fault tape.
+  - **Continuous global invariants:** Asserted automatically after every step — zero uncaught `pageerror` or React invariant errors, zero stuck `aria-busy` / `data-pending` / `inert` locks, zero raw transport leaks in alerts/toasts, and zero privileged controls rendered for unprivileged roles.
+- **Zero-boilerplate Storybook & parity:** Component `mocks.ts` files generate Storybook stories automatically via `dbatc stories`, complete with skin/locale/response controls, axe-core accessibility audits, and 3-browser computed-style parity (`./storybook/parity`) against the production build.
+- **Local signoff first, server-enforced merge gates:** Run a single local signoff command before opening or merging a PR (static gates including `dbatc check-route-e2e`, unit tests, single `dist/` build, DST, and Chromium E2E). Protect `main` with a server-side GitHub Ruleset requiring pull requests and a single `ci-gate` status check (no direct pushes or force-pushes), guard workflows/lint configs/invariants via `CODEOWNERS`, run a lean Chromium gate on PRs, and run the full 3-engine matrix (`chromium`, `webkit`, `firefox`) + render performance gate on `merge_group` / `main`.
+
+---
+
+## Verification toolchain and binary scoring
+
+> [!IMPORTANT]
+> **Binary scoring, zero drift.** Consumer scorecards use strict `0`/`1` pass-fail thresholds across three `0–10` rubrics (no partial credit, no skipped tests, no retries). `Lighthouse` stays on its own `0–100` scale using **applied DevTools throttling** over **HTTP/2 + gzip** (median of 3 runs). ESLint rejects inline disables (`noInlineConfig: true`), and strictness tests fail CI if any disabled rule or `tsconfig` check weakens.
+
+Reference verified ledger on the Stockroom showcase ([`perf/scorecard.md`](https://github.com/fernandocamargo/framework-demo/blob/main/perf/scorecard.md), `main` @ [`cf8ed595`](https://github.com/fernandocamargo/framework-demo/commit/cf8ed595e965d6ff2e8b863e0f04ff25e7b5d947)): **Rendering efficiency `10/10`** · **Browser performance `10/10`** · **Code quality and coverage `10/10`** · **Applied mobile Lighthouse `94/100` (`2,405 ms` LCP)**.
+
+| Area                                   | Tools and Web Platform APIs                                                                                                                                                                                                                                                                                                                                                                       | Enforced signal                                                                                                                          |
+| -------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
+| Web Vitals & loading                   | [`web-vitals`](https://github.com/GoogleChrome/web-vitals) 6 (`onLCP`, `onINP`, `onCLS`) · [Lighthouse](https://developer.chrome.com/docs/lighthouse) 13 (`h2-gzip`, applied DevTools throttling)                                                                                                                                                                                                 | 3-run applied mobile audit (`LCP ≤ 2,500 ms`, `TBT = 0 ms`, low CLS).                                                                    |
+| Web Platform perf APIs & traces        | [Long Animation Frames (LoAF)](https://developer.mozilla.org/en-US/docs/Web/API/PerformanceLongAnimationFrameTiming) · [Event Timing](https://developer.mozilla.org/en-US/docs/Web/API/PerformanceEventTiming) · [Layout Instability](https://developer.mozilla.org/en-US/docs/Web/API/LayoutShift) · [LCP](https://developer.mozilla.org/en-US/docs/Web/API/LargestContentfulPaint) · CDP        | Long frames (`> 50 ms`), forced-layout stacks, and zero React commits during uncontrolled text input.                                    |
+| React diagnostics & render profiling   | [React Doctor](https://github.com/millionco/react-doctor) (telemetry off) · React `<Profiler>` & fiber recorder                                                                                                                                                                                                                                                                                   | Static `--blocking warning` scan + CDP runtime scan; 54-run 3-engine render gate (`0` wasted commits, discards, unmounts).               |
+| Linters, Rust type-aware & format      | [Oxlint](https://oxc.rs/docs/guide/usage/linter) (`@cloudflare/oxlint-config`, [`tsrs`](https://github.com/oxc-project/tsrs), `./oxlint`, `./oxlint/effect`) · [ESLint](https://eslint.org/) 10 (`typescript-eslint`, React Compiler `eslint-plugin-react-hooks`, `perfectionist`, `./eslint`) · [oxfmt](https://oxc.rs/docs/guide/usage/formatter)                                               | Zero warnings across Oxlint + ESLint (`noInlineConfig: true`), pinned by strictness tests.                                               |
+| Compiler, CSS, dead code & lockfile    | [TypeScript](https://www.typescriptlang.org/) 5.9 + `./typescript` plugin · `dbatc check-transforms` · `dbatc check-styles` ([Lightning CSS](https://lightningcss.dev/) & [PostCSS](https://postcss.org/)) · `dbatc check-initial-entry` · `dbatc check-state-tests` · `dbatc check-route-e2e` · `dbatc dead` (Knip + mount-graph) · [`lockfile-lint`](https://github.com/lirantal/lockfile-lint) | Compiled folder transforms, CSS folder ownership, XState initial-entry purity, state-test & route-E2E coverage, 0 dead skins, HTTPS npm. |
+| Browser, a11y, microdata & unit suites | [Playwright](https://playwright.dev/) (Chromium, Firefox, WebKit) · [Storybook](https://storybook.js.org/) 11 (`addon-vitest`, `@vitest/browser-playwright`, `addon-a11y`/axe-core) · `./microdata` (Schema.org `30.1`) · [Vitest](https://vitest.dev/) 5 · [MSW](https://mswjs.io/) 3 · Node `node:test`                                                                                         | 3-engine E2E + DST + nightly `--repeat-each=5` flake hunt (0 retries), 3-engine Storybook + style `parity`, pure unit & CLI suites.      |
+
+---
+
+## Core stack
+
+| Layer          | Libraries                                                                                                                                                                                                                                            |
+| -------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Rendering      | [React](https://react.dev/) 19.3 + [React Compiler](https://react.dev/learn/react-compiler) · [React Router](https://reactrouter.com/) 8 · [React Aria Components](https://react-spectrum.adobe.com/react-aria/)                                     |
+| Data & state   | [TanStack Query](https://tanstack.com/query/latest) 5 · [XState](https://stately.ai/docs/xstate) 5 · [Redux Toolkit](https://redux-toolkit.js.org/) 2 · [React Hook Form](https://react-hook-form.com/) 7 · [Effect](https://effect.website/) Schema |
+| Cross-cutting  | [FormatJS](https://formatjs.github.io/) · [OpenFeature](https://openfeature.dev/) · [react-error-boundary](https://github.com/bvaughn/react-error-boundary) · [TanStack Hotkeys](https://tanstack.com/hotkeys/latest)                                |
+| Build & checks | [Vite](https://vite.dev/) 8 · [TypeScript](https://www.typescriptlang.org/) 5.9 · [Verification toolchain](#verification-toolchain-and-binary-scoring)                                                                                               |
 
 ---
 

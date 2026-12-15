@@ -1,0 +1,110 @@
+framework/plugin/environment.test.ts
+  s_42a37c85416b81::t_060b4877aa57f3 112
+examples/minimal/readme.md
+  s_42a37c85416b81::t_d558fe5b156d55 1-18
+examples/minimal/src/components/app/handlers.ts
+  s_42a37c85416b81::t_d558fe5b156d55 1-2
+packages/death-by-a-thousand-cuts/tsconfig.json
+  s_42a37c85416b81::t_eeafa392761eb7 14-22
+  s_42a37c85416b81::t_b4f9a260732226 1-13,23-24
+examples/minimal/vite.config.ts
+  s_42a37c85416b81::t_d558fe5b156d55 1-7
+examples/minimal/src/main.tsx
+  s_42a37c85416b81::t_d558fe5b156d55 1-13
+examples/minimal/src/components/app/state.test.ts
+  s_42a37c85416b81::t_d558fe5b156d55 2-8,10-29
+  s_42a37c85416b81::t_ffdd7be72281f9 1,9
+packages/dbatc/tsconfig.json
+  s_42a37c85416b81::t_eeafa392761eb7 14-22
+  s_42a37c85416b81::t_3537c5f38f35ff 1-13,23-24
+readme.md
+  s_42a37c85416b81::t_d558fe5b156d55 206,213,239
+  s_42a37c85416b81::t_0d05f364c7b36a 204-205
+examples/minimal/index.html
+  s_42a37c85416b81::t_d558fe5b156d55 1-18
+examples/minimal/src/components/root/render.tsx
+  s_42a37c85416b81::t_d558fe5b156d55 1-3
+tools/check-packages.test.ts
+  s_42a37c85416b81::t_d558fe5b156d55 15,33,237-254,257-281,286-287,296-298
+  s_42a37c85416b81::t_95861dd1a845da 282-285,288-291,293,295
+  s_42a37c85416b81::t_060b4877aa57f3 299-308
+  s_42a37c85416b81::t_fe5fafdc9661f0 292,294
+framework/runtime/index.ts
+  s_42a37c85416b81::t_060b4877aa57f3 111,121,123
+examples/minimal/src/components/app/props.ts
+  s_42a37c85416b81::t_d558fe5b156d55 1
+examples/minimal/src/components/app/style.ts
+  s_42a37c85416b81::t_d558fe5b156d55 1-53
+packages/dba1000c/tsconfig.json
+  s_42a37c85416b81::t_eeafa392761eb7 14-22
+  s_42a37c85416b81::t_8987d7cfce0027 1-13,23-24
+framework/storybook/write-stories.ts
+  s_42a37c85416b81::t_ec0491e8ced9e8 51-52
+  s_42a37c85416b81::t_c5c1984a40c98f 10-12,46-50,53-62,70,76
+examples/minimal/tsconfig.json
+  s_42a37c85416b81::t_95861dd1a845da 3
+  s_42a37c85416b81::t_d558fe5b156d55 1-2,5
+  s_42a37c85416b81::t_72044b453d474f 4
+examples/minimal/package.json
+  s_42a37c85416b81::t_d558fe5b156d55 1-13,15-16,18-26
+  s_42a37c85416b81::t_eeafa392761eb7 14,17
+examples/minimal/src/components/app/render.tsx
+  s_42a37c85416b81::t_d558fe5b156d55 1-6,8-26
+  s_42a37c85416b81::t_0384079eb4869a 7
+examples/minimal/src/components/app/state.ts
+  s_42a37c85416b81::t_ffdd7be72281f9 27
+  s_42a37c85416b81::t_d558fe5b156d55 1-3,5,7-26,28-30
+  s_42a37c85416b81::t_a171e5d9d73540 4,6
+framework/plugin/index.ts
+  s_42a37c85416b81::t_9545fd4f5be80b 55-56,2669,2718-2720,2723,2726-2728,2805-2809
+framework/plugin/providers.test.ts
+  s_42a37c85416b81::t_955773c691a568 38
+framework/plugin/providers.ts
+  s_42a37c85416b81::t_9175f6bdd69852 157
+framework/plugin/routes.ts
+  s_42a37c85416b81::t_35dfdb30ac1c83 377-380,399
+framework/plugin/write-types.ts
+  s_42a37c85416b81::t_cfdd27c13a2f1a 9,22-23
+framework/runtime/__tests__/failure.test.ts
+  s_42a37c85416b81::t_cd01c9a7fd8a50 48-54,61,103,105
+framework/runtime/queries.ts
+  s_42a37c85416b81::t_09455ed94a3597 27-28
+framework/runtime/route.ts
+  s_42a37c85416b81::t_b11cee38f31816 33-36
+framework/runtime/snapshot-flags.ts
+  s_42a37c85416b81::t_1896f9aa2a634a 10-13
+framework/runtime/types.ts
+  s_42a37c85416b81::t_08e239467076cc 1324-1325
+framework/shared/environment/environment.ts
+  s_42a37c85416b81::t_361d8e6426394b 19,56,61-63,67-69,74-108
+framework/typescript/check.cjs
+  s_42a37c85416b81::t_b184333455d420 18,61
+framework/typescript/index.cjs
+  s_42a37c85416b81::t_777294947a31f8 27,34,36-39,41,52
+framework/typescript/no-unnecessary-optional-chain.cjs
+  s_42a37c85416b81::t_9258a8aa341051 2,4-5
+framework/typescript/plugins.cjs
+  s_42a37c85416b81::t_239a0888985835 1-11
+packages/dba1000c/package.json
+  s_42a37c85416b81::t_23bb2e21cef99f 20,100
+packages/dbatc/package.json
+  s_42a37c85416b81::t_9793df22f481c5 20,100
+packages/death-by-a-thousand-cuts/package.json
+  s_42a37c85416b81::t_e71eab6e948998 20,100,152
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.6",
+  "base_commit_sha": "3234cf095b8133a6f5a79e90e086b8839876f49e",
+  "prompts": {},
+  "sessions": {
+    "s_42a37c85416b81": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a27be4-130a-7c91-8c84-d93f290af37c",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "Fernando Camargo Del Buono <fernando.camargo@deliveryhero.com>"
+    }
+  }
+}

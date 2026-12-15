@@ -1,0 +1,29 @@
+framework/plugin/interim.ts
+  s_62aff6c48b978e::t_cb23323bbd9daa 718-720,725-730,770-772,774,779-791,806-808,811-813,830-832,842
+framework/plugin/types.ts
+  s_62aff6c48b978e::t_a6082c353897fe 405-407
+packages/dba1000c/package.json
+  s_62aff6c48b978e::t_b4966c40f10842 3,99
+packages/dbatc/package.json
+  s_62aff6c48b978e::t_eef69f4f08ab48 3,99
+packages/death-by-a-thousand-cuts/package.json
+  s_62aff6c48b978e::t_8ae0e91121af12 3
+tools/build-packages.ts
+  s_62aff6c48b978e::t_3b282873ac2a0e 37,101
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.6",
+  "base_commit_sha": "867d27ce2b4b401d87909979b5b953258cc7c68e",
+  "prompts": {},
+  "sessions": {
+    "s_62aff6c48b978e": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "98251dee-3927-41bb-893b-547cc0a31d39",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Fernando Camargo Del Buono <fernando.camargo@deliveryhero.com>"
+    }
+  }
+}

@@ -1,0 +1,66 @@
+framework/guide.md
+  s_01514a3a8a38cb::t_374a7ec891a648 43-45,139,145-146,237,246-249,359,367-369
+  s_01514a3a8a38cb::t_5ec961eada5c74 40-42,370,508,515-516,562,564
+framework/runtime/render-cycles.ts
+  s_01514a3a8a38cb::t_374a7ec891a648 189-191,194-198
+  s_01514a3a8a38cb::t_0591fc33e4439b 23,188,199,218,237-243,320-323,325
+packages/death-by-a-thousand-cuts/src/storybook-browser.js
+  s_01514a3a8a38cb::t_374a7ec891a648 4-8
+  s_01514a3a8a38cb::t_fb5188ecca558a 1-3,9-22
+framework/runtime/__tests__/render-cycles.test.ts
+  s_01514a3a8a38cb::t_374a7ec891a648 119-120
+  s_01514a3a8a38cb::t_c5ddc32a1ac1dd 33,50-53,55-58,60-61,63,65,70,72,77-78,91-96,103,109-118,121,125-126
+packages/death-by-a-thousand-cuts/src/storybook-browser.d.ts
+  s_01514a3a8a38cb::t_374a7ec891a648 1-9
+  s_01514a3a8a38cb::t_41f67d74968d74 10-26
+.oxfmtrc.json
+  s_01514a3a8a38cb::t_4b6698362ca7ea 7
+framework/storybook/overview.tsx
+  s_01514a3a8a38cb::t_b1925d81c45bae 530-531,537-538
+framework/storybook/titles.ts
+  s_01514a3a8a38cb::t_0584eaa69b97fe 80
+packages/dba1000c/package.json
+  s_01514a3a8a38cb::t_82e2c7ae3a0a56 64-71
+packages/dba1000c/src/storybook-browser.d.ts
+  s_01514a3a8a38cb::t_4acc3b5cc32a72 1
+packages/dba1000c/src/storybook-browser.js
+  s_01514a3a8a38cb::t_0d938a47b91e01 1
+packages/dba1000c/src/storybook-parity.d.ts
+  s_01514a3a8a38cb::t_6a0eb4dd0da2f5 1
+packages/dba1000c/src/storybook-parity.js
+  s_01514a3a8a38cb::t_1510d2996a5f1b 1
+packages/dbatc/package.json
+  s_01514a3a8a38cb::t_35d7c471e08261 64-71
+packages/dbatc/src/storybook-browser.d.ts
+  s_01514a3a8a38cb::t_25bab62dcbade0 1
+packages/dbatc/src/storybook-browser.js
+  s_01514a3a8a38cb::t_3cfd50a0d2dd6c 1
+packages/dbatc/src/storybook-parity.d.ts
+  s_01514a3a8a38cb::t_5c26f25eb9bc6e 1
+packages/dbatc/src/storybook-parity.js
+  s_01514a3a8a38cb::t_9a3b087038d806 1
+packages/death-by-a-thousand-cuts/package.json
+  s_01514a3a8a38cb::t_e5054b241a6ea1 64-71
+packages/death-by-a-thousand-cuts/src/storybook-parity.d.ts
+  s_01514a3a8a38cb::t_85e5704b6f701e 1
+packages/death-by-a-thousand-cuts/src/storybook-parity.js
+  s_01514a3a8a38cb::t_64ad896dd82e42 1
+tools/check-packages.test.ts
+  s_01514a3a8a38cb::t_02ba3fec017726 36-37,113
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.6",
+  "base_commit_sha": "d2fafb3ca7f4999f577aff118eccb95ed3556d64",
+  "prompts": {},
+  "sessions": {
+    "s_01514a3a8a38cb": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a27b2e-b67d-7961-b92b-18b4cfaa4122",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "Fernando Camargo Del Buono <fernando.camargo@deliveryhero.com>"
+    }
+  }
+}

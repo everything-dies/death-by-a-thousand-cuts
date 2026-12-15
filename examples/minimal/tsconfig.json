@@ -1,0 +1,5 @@
+{
+  "extends": "@everything-dies/dbatc/tsconfig.json",
+  "compilerOptions": { "types": ["node", "vite/client"] },
+  "include": ["src", ".framework-types/**/*.d.ts", "vite.config.ts"]
+}

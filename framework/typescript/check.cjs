@@ -15,6 +15,7 @@ const frameworkDiagnostics = require("#framework/shared/diagnostics.cjs");
 const folders = require("#framework/shared/folders.cjs");
 
 const noUnnecessaryOptionalChain = require("./no-unnecessary-optional-chain.cjs");
+const { isFrameworkPlugin } = require("./plugins.cjs");
 const { createMapping, createTransformer } = require("./transform.cjs");
 
 function main() {
@@ -57,7 +58,7 @@ function main() {
 
   if (!entry) {
     console.error(
-      `${configPath} lists no "framework-typescript-plugin" in compilerOptions.plugins`,
+      `${configPath} lists no framework TypeScript plugin in compilerOptions.plugins`,
     );
     process.exit(2);
   }
@@ -269,10 +270,6 @@ function readNewLine() {
 
 function readPosition(originals, file, position) {
   return originals.get(file)?.mapping.toSeen(position) ?? position;
-}
-
-function isFrameworkPlugin(plugin) {
-  return plugin.name === "framework-typescript-plugin";
 }
 
 function readSource(

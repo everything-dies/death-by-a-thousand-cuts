@@ -7,6 +7,9 @@ import { globSync, mkdirSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
 import { parseArgs } from "node:util";
+import ts from "typescript";
+
+import { isFrameworkPlugin } from "../typescript/plugins.cjs";
 
 import {
   posix,
@@ -40,6 +43,23 @@ export const project = path.resolve(
   ".cache/framework/tsconfig.json",
 );
 
+const base = path.resolve(options.cwd, "tsconfig.json");
+const configHost = {
+  ...ts.sys,
+  onUnRecoverableConfigFileDiagnostic: () => undefined,
+};
+const configured = (ts.getParsedCommandLineOfConfigFile(base, {}, configHost)
+  ?.options.plugins ?? []) as (ts.PluginImport & { root?: string })[];
+
+// The checker resolves the plugin root relative to the generated config.
+const plugins = configured.some(isFrameworkPlugin)
+  ? configured.map((plugin) =>
+      isFrameworkPlugin(plugin)
+        ? { ...plugin, root: path.resolve(options.cwd, plugin.root ?? ".") }
+        : plugin,
+    )
+  : [...configured, { name: "framework-typescript-plugin", root: options.root }];
+
 mkdirSync(path.dirname(project), { recursive: true });
 
 writeFileSync(
@@ -47,13 +67,13 @@ writeFileSync(
   JSON.stringify({
     compilerOptions: {
       incremental: true,
-      plugins: [{ name: "framework-typescript-plugin", root: options.root }],
+      plugins,
       tsBuildInfoFile: path.resolve(
         options.cwd,
         "node_modules/.cache/tsc/app.tsbuildinfo",
       ),
     },
-    extends: path.resolve(options.cwd, "tsconfig.json"),
+    extends: base,
     files: globSync(posix(path.join(options.out, "**/*.stories.tsx"))),
   }),
 );

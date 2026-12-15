@@ -17,6 +17,7 @@
     "storybook"
   ],
   "exports": {
+    "./tsconfig.json": "./tsconfig.json",
     ".": {
       "types": "./src/index.d.ts",
       "default": "./src/index.js"
@@ -96,6 +97,7 @@
     "death-by-a-thousand-cuts": "./bin/dbatc.js"
   },
   "files": [
+    "tsconfig.json",
     "readme.md",
     "license",
     "src",

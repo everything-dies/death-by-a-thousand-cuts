@@ -7,7 +7,10 @@ import type { Failure, FailureDetail } from "./types.ts";
 /** The plugin derives the evaluated values from the consumer's flag definitions. */
 export const evaluate = () => ({});
 
-export const read = () => ({
+export const read = (): {
+  context: ReturnType<typeof OpenFeature.getContext>;
+  values: ReturnType<typeof evaluate>;
+} => ({
   context: OpenFeature.getContext(),
   values: evaluate(),
 });

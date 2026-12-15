@@ -1321,6 +1321,8 @@ export type Details = {
   surface?: "chart" | "resource";
 };
 
+export type { MemoryRouterOpts, RouteObject, RouterProviderProps } from "react-router";
+
 export type SnapshotRouter = RouterProviderProps["router"];
 
 export type RouterState = SnapshotRouter["state"];

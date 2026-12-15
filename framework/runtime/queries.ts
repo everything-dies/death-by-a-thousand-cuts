@@ -24,6 +24,8 @@ import {
 } from "./errors";
 import type { Stream } from "./types.ts";
 
+export { QueryClientProvider, useQueryErrorResetBoundary } from "@tanstack/react-query";
+
 export type { Stream } from "./types.ts";
 
 export { unsubscribe } from "./unsubscribe";

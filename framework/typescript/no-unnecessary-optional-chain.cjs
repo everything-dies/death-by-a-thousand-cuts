@@ -1,6 +1,8 @@
-const typescriptEslint = require("@typescript-eslint/eslint-plugin");
 const assert = require("node:assert/strict");
+const { plugin } = require("typescript-eslint");
 
+const typescriptEslint =
+  /** @type {typeof import("@typescript-eslint/eslint-plugin")} */ (plugin);
 const rule = typescriptEslint.rules["no-unnecessary-condition"];
 
 assert(rule);

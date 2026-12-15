@@ -52,6 +52,8 @@ import {
   augmentationFile,
   augment as augmentFramework,
   declarationFile,
+  modulesDeclaration,
+  peek,
 } from "#framework/shared/environment/environment.ts";
 import folders from "#framework/shared/folders.cjs";
 import { storeOf } from "#framework/shared/session.cjs";
@@ -2824,7 +2826,7 @@ export const declarationOf = (options: Options, dir: string) => {
         : "import type { ComponentType, ReactNode } from 'react';",
     ...(dir === rootOf(options)
       ? [
-          "import type { MemoryRouterOpts, RouteObject, RouterProviderProps } from 'react-router';",
+          "import type { MemoryRouterOpts, RouteObject, RouterProviderProps } from 'framework';",
         ]
       : []),
     ...(typed
@@ -2873,12 +2875,17 @@ export function writeTypes(options: Options) {
     ),
   );
 
+  const store = storeDeclarationOf(options);
+  const hasStore = Boolean(store);
+
   expected.set(
     augmentationFile(options.cwd),
-    augmentFramework(options.cwd, options.root),
+    augmentFramework(options.cwd, options.root, hasStore),
   );
 
-  const store = storeDeclarationOf(options);
+  const modulesFile = path.join(options.types, "modules.d.ts");
+  const modules = modulesDeclaration(options.cwd) ?? peek(modulesFile);
+  if (modules !== undefined) expected.set(modulesFile, modules);
 
   if (store) {
     expected.set(locateStateDeclaration(options), store.state);
@@ -2955,6 +2962,11 @@ export const writeSessionDeclaration = (options: Options) => {
   } else {
     rmSync(locateStateDeclaration(options), { force: true });
   }
+
+  writeDeclaration(
+    augmentationFile(options.cwd),
+    augmentFramework(options.cwd, options.root, Boolean(store)),
+  );
 };
 
 export const collectDirectReturns = (

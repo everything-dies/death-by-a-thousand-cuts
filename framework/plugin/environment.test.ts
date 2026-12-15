@@ -109,6 +109,7 @@ export const verifyDeclaration = async (context: TestContext) => {
     declaration,
     /declare module|useEnvironment|export const values/,
   );
+  assert.doesNotMatch(augmentation, /store\/state|Session/);
   assert.match(
     augmentation,
     /import type \{ Environment as Values \} from "\.\/environment";/,

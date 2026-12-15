@@ -6,6 +6,7 @@ import { parseArgs } from "node:util";
 import { runPromise } from "#framework/shared/effect.ts";
 import { write } from "#framework/shared/environment/environment.ts";
 
+import { DEFAULT_RUNTIME } from "./constants.ts";
 import { resolveOptions, writeTypes } from "./index.ts";
 
 export const { values } = parseArgs({
@@ -16,17 +17,10 @@ export const { values } = parseArgs({
   },
 });
 
-if (!values.root || !values.runtime) {
-  console.error(
-    "Usage: write-types.ts --root <folder> --runtime <file> [--types <folder>]",
-  );
-  process.exit(2);
-}
-
 writeTypes(
   resolveOptions({
-    root: values.root,
-    runtime: values.runtime,
+    root: values.root ?? "src",
+    runtime: values.runtime ?? DEFAULT_RUNTIME,
     types: values.types,
   }),
 );

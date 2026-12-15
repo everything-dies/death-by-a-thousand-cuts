@@ -1,0 +1,24 @@
+{
+  "compilerOptions": {
+    "target": "ES2023",
+    "module": "ESNext",
+    "moduleResolution": "bundler",
+    "jsx": "react-jsx",
+    "strict": true,
+    "noUncheckedIndexedAccess": true,
+    "allowImportingTsExtensions": true,
+    "resolveJsonModule": true,
+    "allowJs": true,
+    "noEmit": true,
+    "paths": {
+      "framework": ["./src/index.d.ts"],
+      "framework/ui": ["./src/ui.d.ts"],
+      "framework/session": ["./src/session.d.ts"],
+      "framework/flags": ["./src/flags.d.ts"],
+      "framework/testing": ["./src/testing.d.ts"],
+      "framework/testing/setup": ["./src/testing-setup.d.ts"]
+    },
+    "plugins": [{ "name": "@everything-dies/death-by-a-thousand-cuts/typescript", "root": "src" }],
+    "rootDirs": ["${configDir}", "${configDir}/.framework-types"]
+  }
+}

@@ -201,15 +201,16 @@ export default defineConfig({
 
 `framework()` automatically aliases `framework` and its subpaths (`framework/ui`, `framework/session`, `framework/flags`, `framework/testing`, `framework/testing/setup`) and configures `optimizeDeps.exclude` and `ssr.noExternal`. Use your chosen package prefix in imports (for example `@everything-dies/dbatc/plugin` or `@everything-dies/dba1000c/plugin`). Runtime entrypoints are built for Vite.
 
-> [!TIP]
-> Register `@everything-dies/death-by-a-thousand-cuts/typescript` in `tsconfig.json` `compilerOptions.plugins` and accept **Use Workspace Version** for TypeScript in VS Code so injected parameter types, completions, and convention errors load live in your editor.
+Set `"extends": "@everything-dies/death-by-a-thousand-cuts/tsconfig.json"` in your `tsconfig.json` to inherit framework paths and the TypeScript plugin. Add `.framework-types/**/*.d.ts` to `include` alongside your source files and run `dbatc types` to generate declarations. In VS Code, select **Use Workspace Version** for TypeScript to enable injected parameter types, completions, and convention diagnostics.
+
+The [minimal starter](examples/minimal/) shows the complete setup and a counter with a statechart test.
 
 ### CLI (`dbatc` / `death-by-a-thousand-cuts`)
 
 | Command                           | Purpose                                                                    |
 | --------------------------------- | -------------------------------------------------------------------------- |
 | `dbatc explain <folder> [--json]` | Inspect a component folder’s layers, inputs, bindings, and resolved wiring |
-| `dbatc types --root src`          | Generate folder type declarations and `.cache/framework/tsconfig.json`     |
+| `dbatc types`                     | Generate folder and framework type declarations     |
 | `dbatc stories --config <file>`   | Generate Storybook stories from component `mocks.ts` files                 |
 | `dbatc check-source`              | Verify source conventions across consumer layers                           |
 | `dbatc check-types -p <tsconfig>` | Type-check consumer folders through the framework TypeScript plugin        |
@@ -235,6 +236,7 @@ which also accepts `--runtime <file>` to override it.
 | `./session`                   | Session store and persistence                                |
 | `./flags`                     | Feature flag snapshots (OpenFeature)                         |
 | `./testing`                   | Folder harness and test providers                            |
+| `./tsconfig.json`             | Shared TypeScript configuration and framework paths          |
 | `./testing/setup`             | Vitest session and failure setup                             |
 | `./folders`                   | Folder discovery, route scanning, and layer classification   |
 | `./plugin`                    | Vite compiler plugins (`core`, `framework`) and `runtime`    |

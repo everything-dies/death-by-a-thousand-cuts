@@ -9,6 +9,10 @@ const scripts = new Map([
   ["check-source", "typescript/check-source.js"],
   ["check-types", "typescript/check.cjs"],
   ["check-transforms", "plugin/check-transforms.js"],
+  ["check-styles", "cli/check-styles.js"],
+  ["check-state-tests", "cli/check-state-tests.js"],
+  ["check-route-e2e", "cli/check-route-e2e.js"],
+  ["check-initial-entry", "cli/check-initial-entry.js"],
   ["dead", "cli/dead.js"],
   ["scan", "cli/scan.js"],
 ]);
@@ -19,7 +23,7 @@ if (script) {
     new URL(`../src/dist/framework/${script}`, import.meta.url),
   );
   if (
-    (command === "types" || command === "check-transforms") &&
+    (command === "types" || command === "check-transforms" || command === "check-styles") &&
     !args.some((arg) => arg === "--runtime" || arg.startsWith("--runtime="))
   ) {
     args.push(

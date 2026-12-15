@@ -4,6 +4,7 @@ import type { Plugin } from "vite";
 
 import flags from "#framework/shared/flags.cjs";
 
+import { DEFAULT_RUNTIME } from "./constants.ts";
 import {
   isDefaultExport,
   read,
@@ -22,11 +23,11 @@ import {
 } from "./markers.ts";
 import { locate } from "./paths.ts";
 import { expose } from "./route-data.ts";
-import type { Callable, FlagOptions as Options } from "./types.ts";
+import type { Callable, FlagOptions as Options, Property } from "./types.ts";
 
 export type { FlagOptions as Options } from "./types.ts";
 
-export const find = (callable: Callable) =>
+export const find = (callable: Callable): Property | undefined =>
   patternOf(callable)
     ?.properties.filter(isProperty)
     .find(hasKey.bind(undefined, "flags"));
@@ -40,7 +41,7 @@ export const describeAll = (
   file: string,
   callables: readonly Callable[],
   scope = "",
-  runtime = path.resolve(import.meta.dirname, "../runtime/index.ts"),
+  runtime = DEFAULT_RUNTIME,
 ) => {
   const names = [
     ...topLevelNames(code, file),
@@ -72,7 +73,7 @@ export const describe = (
   file: string,
   callable: Callable,
   scope = "",
-  runtime = path.resolve(import.meta.dirname, "../runtime/index.ts"),
+  runtime = DEFAULT_RUNTIME,
 ) => describeAll(root, code, file, [callable], scope, runtime);
 
 /** The flag keys destructured by one callable's authored marker. */
@@ -180,7 +181,14 @@ export const transform = (options: Options, code: string, id: string) => {
   const edits = new MagicString(code);
 
   const imports = callables.flatMap(
-    rewrite.bind(undefined, options.root, code, file, edits, options.runtime),
+    rewrite.bind(
+      undefined,
+      options.root,
+      code,
+      file,
+      edits,
+      options.runtime ?? DEFAULT_RUNTIME,
+    ),
   );
 
   if (!imports.length) return null;
@@ -221,5 +229,6 @@ export default (options: Options): Plugin => ({
   transform: transform.bind(undefined, {
     ...options,
     root: path.resolve(options.root),
+    runtime: path.resolve(options.runtime ?? DEFAULT_RUNTIME),
   }),
 });

@@ -1,4 +1,11 @@
+import path from "node:path";
+
 import type { WatchKind } from "./types.ts";
+
+export const DEFAULT_RUNTIME = path.resolve(
+  import.meta.dirname,
+  "../runtime/index.ts",
+);
 
 export const RENDER = "FrameworkRender";
 

@@ -11,6 +11,7 @@ import {
   selectParameter,
   selectSearch,
 } from "./address.ts";
+import { DEFAULT_RUNTIME } from "./constants.ts";
 import {
   isDefaultExport,
   read,
@@ -362,6 +363,7 @@ export const transform = (options: Options, code: string, id: string) => {
     program.body.forEach(expose.bind(undefined, edits, names, ownsData));
 
   const hooks = [...new Set(changed.flat().filter(isProgrammaticKey))];
+  const runtime = options.runtime ?? DEFAULT_RUNTIME;
 
   const imports = [
     ...hooks.map(importHook.bind(undefined, names)),
@@ -377,7 +379,7 @@ export const transform = (options: Options, code: string, id: string) => {
           features.async.callable &&
           path.basename(path.dirname(directory)) !== "routes"
             ? `import { "framework:data" as ${context} } from ${JSON.stringify(features.async.file)};`
-            : `import { RouteData as ${context} } from ${JSON.stringify(path.join(path.dirname(options.runtime), "route.ts"))};`,
+            : `import { RouteData as ${context} } from ${JSON.stringify(path.join(path.dirname(runtime), "route.ts"))};`,
         ]
       : []),
   ];
@@ -397,7 +399,7 @@ export const isRouteIssue = (
 export default (options: Options): Plugin => {
   const resolved = {
     root: path.resolve(options.root),
-    runtime: path.resolve(options.runtime),
+    runtime: path.resolve(options.runtime ?? DEFAULT_RUNTIME),
   };
 
   function compile(

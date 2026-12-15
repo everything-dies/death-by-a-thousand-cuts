@@ -1,4 +1,5 @@
 export {
+  createFrameworkAliases,
   default,
   transformComponentIdentity,
 } from "./dist/framework/plugin/index.js";

@@ -19,7 +19,7 @@ import type { planRegistry } from "./registry.ts";
 export type UserOptions = {
   cwd?: string;
   root: string;
-  runtime: string;
+  runtime?: string;
   types?: string;
 };
 
@@ -204,7 +204,7 @@ export type Write = { index: number; operation: string };
 
 export type RegistryDemand = { file: string; path: readonly string[] };
 
-export type FlagOptions = { root: string; runtime: string };
+export type FlagOptions = { root: string; runtime?: string };
 
 export type DeadFinding = {
   confidence: "certain" | "review";
@@ -225,7 +225,7 @@ export type Mock = { file: string; operation: string; variation: string };
 
 export type Slice = NonNullable<ReturnType<typeof storeOf>>;
 
-export type SessionOptions = { root: string; runtime: string };
+export type SessionOptions = { root: string; runtime?: string };
 
 export type Change = {
   file: string;
@@ -242,7 +242,7 @@ export type Change = {
 
 export type CoreOptions = {
   root: string;
-  runtime: string;
+  runtime?: string;
   sessionStorageKey?: string;
 };
 
@@ -276,7 +276,7 @@ export type ProvidedClient = { file: string; hook: boolean; name: string };
 /** A client's place in the tree: its name's segments, and the local that holds it. */
 export type Placed = { segments: readonly string[]; value: string };
 
-export type ReadOptions = { root: string; runtime: string };
+export type ReadOptions = { root: string; runtime?: string };
 
 export type InputBinding = { local: string; node: ESTree.Node; path: string[] };
 
@@ -304,7 +304,7 @@ export type Marked = {
   readonly reads: ReadonlyArray<MarkerRead>;
 };
 
-export type MarkerOptions = { root: string; runtime: string };
+export type MarkerOptions = { root: string; runtime?: string };
 
 /** What these hooks read of Vite's resolved configuration. */
 export type Configuration = Pick<ResolvedConfig, "command" | "mode" | "root">;
@@ -338,7 +338,7 @@ export type TransformContext = Pick<
   readonly environment: { readonly config: Pick<ResolvedConfig, "mode"> };
 };
 
-export type RouteDataOptions = { root: string; runtime: string };
+export type RouteDataOptions = { root: string; runtime?: string };
 
 export type Position = {
   column: number;

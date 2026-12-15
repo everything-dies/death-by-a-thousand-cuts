@@ -30,6 +30,7 @@ import { toError } from "#framework/runtime/errors";
 import { Effect, runSync } from "#framework/shared/effect.ts";
 import folders from "#framework/shared/folders.cjs";
 
+import { DEFAULT_RUNTIME } from "./constants.ts";
 import {
   readDefault as defaultOf,
   read as exported,
@@ -582,15 +583,18 @@ export const transform = Effect.fn("markers.transform")(replace);
 export const runTransform = (root: string, code: string, id: string) =>
   runSync(transform(root, code, id));
 
-export const runWithRuntime = (options: Options, code: string, id: string) =>
-  runSync(
+export const runWithRuntime = (options: Options, code: string, id: string) => {
+  const runtime = path.resolve(options.runtime ?? DEFAULT_RUNTIME);
+
+  return runSync(
     transform(
       path.resolve(options.root),
       code,
       id,
-      path.join(path.dirname(path.resolve(options.runtime)), "environment.ts"),
+      path.join(path.dirname(runtime), "environment.ts"),
     ),
   );
+};
 
 export default (options: Options): Plugin => ({
   enforce: "pre",

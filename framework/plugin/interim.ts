@@ -22,6 +22,7 @@ import type { Entry } from "#framework/shared/types.ts";
 
 import { describe } from "./address.ts";
 import { remove } from "./examples.ts";
+import { DEFAULT_RUNTIME } from "./constants.ts";
 import { reserve, topLevelNames } from "./exports.ts";
 import { locate, resolveTarget } from "./paths.ts";
 import { CLASSIFICATION, classify, createProgram } from "./routes.ts";
@@ -892,10 +893,10 @@ export const change = (root: string, source: string) =>
     clear(this, source);
   };
 
-export default (options: { root: string; runtime: string }) => {
+export default (options: { root: string; runtime?: string }) => {
   const resolved = {
     root: path.resolve(options.root),
-    runtime: path.resolve(options.runtime),
+    runtime: path.resolve(options.runtime ?? DEFAULT_RUNTIME),
   };
 
   const source = sourceOf(resolved.runtime);

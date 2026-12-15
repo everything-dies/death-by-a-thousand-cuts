@@ -5,6 +5,8 @@ import { loadEnv } from "vite";
 
 import flags from "#framework/shared/flags.cjs";
 
+import { DEFAULT_RUNTIME } from "./constants.ts";
+
 export const resolve = (directory: string, file: string) =>
   path.join(directory, file);
 
@@ -80,10 +82,10 @@ export const configure = (
 
 export default ({
   root,
-  runtime,
+  runtime = DEFAULT_RUNTIME,
 }: {
   root: string;
-  runtime: string;
+  runtime?: string;
 }): Plugin => ({
   config: configure,
   name: "framework:observers",

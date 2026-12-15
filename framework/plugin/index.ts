@@ -28,6 +28,7 @@ import {
 import path from "node:path";
 import ts from "typescript";
 import type {
+  Alias as ViteAlias,
   ConfigEnv,
   EnvironmentModuleGraph,
   EnvironmentModuleNode,
@@ -62,6 +63,7 @@ import { createAssetGroups } from "./assets.ts";
 import {
   BURST_WINDOW,
   DECLARING_LAYERS,
+  DEFAULT_RUNTIME,
   HEADER,
   ICU_QUERY,
   RENDER,
@@ -2530,7 +2532,7 @@ function componentModuleEffect(
 export function resolveOptions({
   cwd = process.cwd(),
   root,
-  runtime,
+  runtime = DEFAULT_RUNTIME,
   types = ".framework-types",
 }: UserOptions): Options {
   return {
@@ -3258,6 +3260,45 @@ export const rootOf = (options: Options) =>
 export const isClientsMarker = (line: string) =>
   line.startsWith(CLIENTS_MARKER);
 
+export const FRAMEWORK_OPTIMIZE_EXCLUDE = [
+  "framework",
+  "framework/flags",
+  "framework/session",
+  "framework/testing",
+  "framework/testing/setup",
+  "framework/ui",
+  "@everything-dies/death-by-a-thousand-cuts",
+  "@everything-dies/dbatc",
+  "@everything-dies/dba1000c",
+];
+
+export const FRAMEWORK_SSR_NO_EXTERNAL: (string | RegExp)[] = [
+  "framework",
+  /^framework\//,
+  "@everything-dies/death-by-a-thousand-cuts",
+  "@everything-dies/dbatc",
+  "@everything-dies/dba1000c",
+];
+
+const escapeRegExp = (value: string) =>
+  value.replaceAll(/[.*+?^${}()|[\]\\]/g, String.raw`\$&`);
+
+export const createFrameworkAliases = (
+  runtime: string = DEFAULT_RUNTIME,
+): ViteAlias[] => {
+  const resolvedRuntime = path.resolve(runtime);
+  const runtimeDir = path.dirname(resolvedRuntime);
+  const extension = path.extname(resolvedRuntime) || ".ts";
+
+  return [
+    { find: /^framework$/, replacement: resolvedRuntime },
+    ...[...RUNTIME_SUBPATHS.entries()].map(([subpath, entry]) => ({
+      find: new RegExp(`^framework/${escapeRegExp(subpath)}$`),
+      replacement: path.join(runtimeDir, entry.replace(/\.[^.]+$/, extension)),
+    })),
+  ];
+};
+
 /**
  * The runtime and a folder's state.ts import XState only from code the plugin reaches (the state
  * layer, a draft), and a folder's forms import React Hook Form and its resolver
@@ -3265,13 +3306,14 @@ export const isClientsMarker = (line: string) =>
  * only from code the plugin reaches. Vite's scan reads none of them: pre-bundled at start, a first
  * visit neither bundles them again nor reloads the page.
  */
-export const preBundle = ({ optimizeDeps }: UserConfig) =>
+export const preBundle = ({ optimizeDeps }: UserConfig) => ({
   // A host that turns discovery off, such as the transforms check, pre-bundles nothing: it would
   // write over the cache of a dev server running in the same folder.
-  optimizeDeps?.noDiscovery
-    ? undefined
-    : {
-        optimizeDeps: {
+  optimizeDeps: {
+    exclude: FRAMEWORK_OPTIMIZE_EXCLUDE,
+    ...(optimizeDeps?.noDiscovery
+      ? {}
+      : {
           include: [
             "@hookform/resolvers/effect-ts",
             "@xstate/react",
@@ -3279,25 +3321,34 @@ export const preBundle = ({ optimizeDeps }: UserConfig) =>
             "react-hook-form",
             "xstate",
           ],
-        },
-      };
+        }),
+  },
+});
 
 export const configureFramework = (
-  root: string,
+  options: Pick<Options, "root" | "runtime">,
   config: UserConfig,
   env?: ConfigEnv,
-): undefined | UserConfig => {
-  const optimized = preBundle(config);
+): UserConfig => {
+  const configured: UserConfig = {
+    ...preBundle(config),
+    resolve: {
+      alias: createFrameworkAliases(options.runtime),
+    },
+    ssr: {
+      noExternal: FRAMEWORK_SSR_NO_EXTERNAL,
+    },
+  };
 
-  if (env?.command !== "build") return optimized;
+  if (env?.command !== "build") return configured;
 
   return {
-    ...optimized,
+    ...configured,
     build: {
       rolldownOptions: {
         output: {
           codeSplitting: {
-            groups: createAssetGroups(root),
+            groups: createAssetGroups(options.root),
           },
         },
       },
@@ -3719,14 +3770,17 @@ export const fallbackBindings = (
     : undefined;
 
 export const RUNTIME_SUBPATHS = new Map<string, string>([
-  ["flags", "snapshot-flags.ts"],
-  ["session", "session.ts"],
-  ["testing", "testing.ts"],
   ["ui", "ui.ts"],
+  ["session", "session.ts"],
+  ["flags", "snapshot-flags.ts"],
+  ["testing", "testing.ts"],
+  ["testing/setup", "testing-setup.ts"],
 ]);
 
 /** Resolves `framework/<subpath>` even when a Vite host aliases only `framework` as a prefix. */
 export const resolveRuntimeSubpath = (runtime: string, source: string) => {
+  if (source === "framework") return runtime;
+
   const prefix = source.startsWith("framework/")
     ? "framework/"
     : source.startsWith(`${runtime}/`)
@@ -3735,8 +3789,12 @@ export const resolveRuntimeSubpath = (runtime: string, source: string) => {
 
   if (!prefix) return null;
   const entry = RUNTIME_SUBPATHS.get(source.slice(prefix.length));
+  if (!entry) return null;
 
-  return entry ? path.join(path.dirname(runtime), entry) : null;
+  const extension = path.extname(runtime);
+  const target = extension ? entry.replace(/\.[^.]+$/, extension) : entry;
+
+  return path.join(path.dirname(runtime), target);
 };
 
 export function createFrameworkPlugin(
@@ -3793,7 +3851,7 @@ export function createFrameworkPlugin(
     },
     closeServer: closeServers.bind(undefined, watching),
 
-    config: configureFramework.bind(undefined, options.root),
+    config: configureFramework.bind(undefined, options),
     configResolved(
       this: void,
       config: Pick<ResolvedConfig, "command"> & {

@@ -20,6 +20,11 @@ import type { Chart, DeepPartial, Form, I18n, MessageSource } from "./types.ts";
 
 export { load as loadAccess } from "./acl";
 
+export {
+  clearActivity,
+  registerActivityListener,
+} from "./activity-bus";
+
 /** The clients' context Root provides, so a test can render what reads the services with the clients it needs. */
 export { Clients } from "./clients";
 
@@ -104,7 +109,7 @@ export const startFlow = <
 /** The provider Root renders, so a test can render a folder that reads or writes `session`. */
 export { Session } from "./session";
 
-export { build } from "./statechart";
+export { build, follow } from "./statechart";
 
 export { renderFolder, TestProviders } from "./testing-harness";
 

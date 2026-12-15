@@ -7,6 +7,7 @@ import path from "node:path";
 import ts from "typescript";
 import type { Plugin } from "vite";
 
+import { DEFAULT_RUNTIME } from "./constants.ts";
 import type { CoreOptions as Options } from "./types.ts";
 
 export const CODE = /\.[cm]?[jt]sx?$/u;
@@ -112,7 +113,7 @@ export const transformImages = (
   };
 };
 
-export default ({ root, runtime }: Options): Plugin => ({
+export default ({ root, runtime = DEFAULT_RUNTIME }: Options): Plugin => ({
   enforce: "pre",
   name: "framework:images",
   transform: transformImages.bind(

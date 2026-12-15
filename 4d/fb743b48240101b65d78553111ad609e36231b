@@ -1,0 +1,20 @@
+packages/dba1000c/package.json
+  h_13ef50dd902405 3,113
+packages/dbatc/package.json
+  h_13ef50dd902405 3,113
+packages/death-by-a-thousand-cuts/package.json
+  h_13ef50dd902405 3
+readme.md
+  h_13ef50dd902405 153-169,214
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.6",
+  "base_commit_sha": "4dfb743b48240101b65d78553111ad609e36231b",
+  "prompts": {},
+  "humans": {
+    "h_13ef50dd902405": {
+      "author": "Fernando Camargo Del Buono <fernando.camargo@deliveryhero.com>"
+    }
+  }
+}

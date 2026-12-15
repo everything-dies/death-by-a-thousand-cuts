@@ -249,7 +249,7 @@ await test("a layer that reads no session transforms even when an unrelated slic
   assert.equal(
     runTransform(
       root,
-      'export const key = "stockroom-session";\n',
+      'export const key = "example-session";\n',
       path.join(root, "components/b/constants.ts"),
     ),
     null,

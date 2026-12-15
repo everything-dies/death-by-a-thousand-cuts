@@ -197,25 +197,30 @@ export const freezeTrailNode = (node: TelemetryTrailNode): TelemetryTrailNode =>
     meta: sanitizeMeta(node.meta),
   });
 
-export const snapshotTelemetry = (
-  detail: TelemetryRelayDetail,
-  stamp: boolean,
-): TelemetryEvent => {
-  const now = detail.at ?? Date.now();
-
+export const getTelemetrySession = (
+  now = Date.now(),
+): TelemetryEvent["session"] => {
   if (!telemetryState.sessionId) telemetryState.sessionId = telemetryId();
 
   if (!telemetryState.visitId) telemetryState.visitId = telemetryId();
 
   if (!telemetryState.started) telemetryState.started = now;
 
-  const session = Object.freeze({
+  return Object.freeze({
     deltaMs: telemetryState.last ? now - telemetryState.last : 0,
     elapsedMs: now - telemetryState.started,
     id: telemetryState.sessionId,
     seq: telemetryState.sequence + 1,
     visitId: telemetryState.visitId,
   });
+};
+
+export const snapshotTelemetry = (
+  detail: TelemetryRelayDetail,
+  stamp: boolean,
+): TelemetryEvent => {
+  const now = detail.at ?? Date.now();
+  const session = getTelemetrySession(now);
 
   if (stamp) {
     telemetryState.sequence += 1;

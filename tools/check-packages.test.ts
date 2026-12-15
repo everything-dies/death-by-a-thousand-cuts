@@ -1,6 +1,12 @@
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import {
+  mkdirSync,
+  mkdtempSync,
+  readFileSync,
+  rmSync,
+  writeFileSync,
+} from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { test } from "node:test";
@@ -217,6 +223,15 @@ await import(${JSON.stringify(name + "/plugin")}).then(
     { cwd, encoding: "utf8" },
   );
 
+  const component = path.join(cwd, "app/components/example");
+  mkdirSync(component, { recursive: true });
+  mkdirSync(path.join(cwd, "browser"));
+  writeFileSync(path.join(component, "render.tsx"), "export default () => <div />;");
+  writeFileSync(
+    path.join(component, "style.ts"),
+    'import { css } from "framework"; export default () => css`div { color: red; }`;',
+  );
+
   for (const { name } of manifests) {
     const bin = path.join("node_modules", name, "bin/dbatc.js");
     const scan = execFileSync(
@@ -225,5 +240,16 @@ await import(${JSON.stringify(name + "/plugin")}).then(
       { cwd, encoding: "utf8" },
     );
     assert.deepEqual(JSON.parse(scan), []);
+    for (const args of [
+      ["check-styles"],
+      ["check-state-tests"],
+      ["check-route-e2e", "--e2e", "browser"],
+      ["check-initial-entry"],
+    ]) {
+      execFileSync(process.execPath, [bin, ...args, "--root", "app"], {
+        cwd,
+        encoding: "utf8",
+      });
+    }
   }
 });

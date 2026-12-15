@@ -1,6 +1,6 @@
 {
   "name": "@everything-dies/death-by-a-thousand-cuts",
-  "version": "0.1.2",
+  "version": "0.2.0",
   "description": "React folder architecture with zero consumer hooks, compiler-wired layers, deterministic testing, and generated Storybook stories.",
   "license": "Apache-2.0",
   "type": "module",
@@ -137,6 +137,7 @@
     "knip": "6.52.0",
     "lightningcss": "1.33.0",
     "magic-string": "1.4.5",
+    "postcss": "8.5.34",
     "react-aria": "3.54.0",
     "react-aria-components": "1.23.0",
     "react-error-boundary": "6.1.6",

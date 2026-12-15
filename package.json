@@ -53,6 +53,7 @@
     "msw": "3.0.8",
     "msw-storybook-addon": "3.0.3",
     "oxlint": "1.96.0",
+    "postcss": "8.5.34",
     "react": "19.3.1",
     "react-aria": "3.54.0",
     "react-aria-components": "1.23.0",

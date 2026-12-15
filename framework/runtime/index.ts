@@ -58,6 +58,7 @@ export {
   dispatchTelemetry,
   emitRoutePageview,
   getTelemetryHistory,
+  getTelemetrySession,
   matchesTelemetry,
   rootTelemetryTarget,
   subscribeTelemetryHistory,

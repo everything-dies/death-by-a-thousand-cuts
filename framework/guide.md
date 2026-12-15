@@ -37,12 +37,12 @@ retain them; a later read can restore the original stock.
 
 ## 1. Read, prepare, translate, render
 
-This route reduces the [Stock read](../src/components/app/routes/stock/async.ts),
-[prepared props](../src/components/app/routes/stock/props.ts),
-[Products messages](../src/components/app/routes/products/i18n.ts),
-[style](../src/components/app/routes/products/style.ts), and
-[placeholder](../src/components/app/routes/products/placeholder.tsx).
-It uses the existing [products service](../src/services/products/index.ts).
+This route reduces the [Stock read](https://github.com/fernandocamargo/framework-demo/blob/main/src/components/app/routes/stock/async.ts),
+[prepared props](https://github.com/fernandocamargo/framework-demo/blob/main/src/components/app/routes/stock/props.ts),
+[Products messages](https://github.com/fernandocamargo/framework-demo/blob/main/src/components/app/routes/products/i18n.ts),
+[style](https://github.com/fernandocamargo/framework-demo/blob/main/src/components/app/routes/products/style/skins/default/index.ts), and
+[placeholder](https://github.com/fernandocamargo/framework-demo/blob/main/src/components/app/routes/products/placeholder.tsx).
+It uses the existing [products service](https://github.com/fernandocamargo/framework-demo/blob/main/src/services/products/index.ts).
 The app's `routes.outlet` shows the route at `/inventory`.
 
 ```text
@@ -136,14 +136,14 @@ export default ({ className, i18n: { loading, title } }) => (
 original props, not the result of `props.ts`. The locale session selects messages.
 Translation JSON uses full message IDs with the folder path, unlike `i18n.ts`.
 An `error.tsx` can provide an in-place retry; see the
-[Products error layer](../src/components/app/routes/products/error.tsx).
+[Products error layer](https://github.com/fernandocamargo/framework-demo/blob/main/src/components/app/routes/products/error.tsx).
 
 Check: `node --test --test-name-pattern="guide: read" framework/typescript/guide.test.ts`.
 
 ## 2. Write and show pending
 
-This reduces the [product row](../src/components/app/routes/products/components/product-row/handlers.ts).
-Its [real props](../src/components/app/routes/products/components/product-row/props.ts)
+This reduces the [product row](https://github.com/fernandocamargo/framework-demo/blob/main/src/components/app/routes/products/components/product-row/handlers.ts).
+Its [real props](https://github.com/fernandocamargo/framework-demo/blob/main/src/components/app/routes/products/components/product-row/props.ts)
 prepare `id` and `stock.count`. The complete shape below deliberately matches
 that handler. A feature with a flat `count` must instead destructure `count`.
 
@@ -234,7 +234,7 @@ handler name. A synchronous handler starts no transition. A folder with
 
 The reduced descriptor invalidates inventory after success or failure. It does
 not promise an optimistic update. The demo's
-[real writes.ts](../src/services/products/writes.ts) also supplies pure updaters
+[real writes.ts](https://github.com/fernandocamargo/framework-demo/blob/main/src/services/products/writes.ts) also supplies pure updaters
 for its search and detail reads. Consumers never name query keys or store
 rollback snapshots. Keep the existing service's other descriptors when adding
 one. Write failures reach the existing toast queue.
@@ -243,10 +243,10 @@ Check: `node --test --test-name-pattern="guide: write" framework/typescript/guid
 
 ## 3. Read router values in the parameter
 
-The [app frame](../src/components/app/render.tsx) reads navigation state.
-The [paging handlers](../src/components/app/routes/products/handlers.ts) read
-`navigate`. The [detail read](../src/components/app/routes/products/routes/:id/components/detail/async.ts)
-and [catalogue read](../src/components/app/routes/products/async.ts) read the
+The [app frame](https://github.com/fernandocamargo/framework-demo/blob/main/src/components/app/render.tsx) reads navigation state.
+The [paging handlers](https://github.com/fernandocamargo/framework-demo/blob/main/src/components/app/routes/products/handlers.ts) read
+`navigate`. The [detail read](https://github.com/fernandocamargo/framework-demo/blob/main/src/components/app/routes/products/routes/:id/components/detail/async.ts)
+and [catalogue read](https://github.com/fernandocamargo/framework-demo/blob/main/src/components/app/routes/products/async.ts) read the
 address. These files combine those patterns in one small dynamic route at `/:id`.
 
 ```text
@@ -356,7 +356,7 @@ step uses `navigate`. The example's close target is explicit, rather than a
 history delta that can leave the app on a direct visit.
 
 The shortcut uses a folder handler and a translated label.
-The [catalogue shortcuts](../src/components/app/routes/products/shortcuts.ts)
+The [catalogue shortcuts](https://github.com/fernandocamargo/framework-demo/blob/main/src/components/app/routes/products/shortcuts.ts)
 also show `focus` and `when`. Widgets can prevent a key before folder shortcuts
 receive it. React Aria owns Escape inside the demo's modal shells.
 
@@ -364,10 +364,10 @@ Check: `node --test --test-name-pattern="guide: router" framework/typescript/gui
 
 ## 4. A form belongs in forms/
 
-This reduces the [sign-in form](../src/components/app/components/session/render.tsx),
-its [handler](../src/components/app/components/session/handlers.ts), and its
-[submit helper](../src/components/app/components/session/helpers/enter.ts).
-It uses the existing [auth service](../src/services/auth/index.ts).
+This reduces the [sign-in form](https://github.com/fernandocamargo/framework-demo/blob/main/src/components/app/components/session/components/panel/render.tsx),
+its [handler](https://github.com/fernandocamargo/framework-demo/blob/main/src/components/app/components/session/components/panel/handlers.ts), and its
+[submit helper](https://github.com/fernandocamargo/framework-demo/blob/main/src/components/app/components/session/components/panel/helpers/enter.ts).
+It uses the existing [auth service](https://github.com/fernandocamargo/framework-demo/blob/main/src/services/auth/index.ts).
 
 ```text
 components/sign-in/
@@ -505,15 +505,15 @@ or `onBlur`. `FieldError` displays validation errors. The submit handler returns
 the promise, so pending includes validation and the operation.
 
 The operation preserves the demo's credentials and translated failure messages.
-The [real auth operation](../src/components/app/components/session/async.ts)
+The [real auth operation](https://github.com/fernandocamargo/framework-demo/blob/main/src/components/app/components/session/async.ts)
 uses the same call shape. Its service owns cookie handling and boundary validation.
 
 Check: `node --test --test-name-pattern="guide: form" framework/typescript/guide.test.ts`.
 
 ## 5. Folder access
 
-This is the [Orders rule](../src/components/app/routes/orders/acl.ts) and a
-reduced [Orders render](../src/components/app/routes/orders/render.tsx).
+This is the [Orders rule](https://github.com/fernandocamargo/framework-demo/blob/main/src/components/app/routes/orders/acl.ts) and a
+reduced [Orders render](https://github.com/fernandocamargo/framework-demo/blob/main/src/components/app/routes/orders/render.tsx).
 
 ```text
 components/orders/
@@ -559,9 +559,9 @@ Check: `node --test --test-name-pattern="guide: access" framework/typescript/gui
 
 ## 6. Load a folder when it first shows
 
-The [keyboard launcher](../src/components/app/components/keyboard/render.tsx)
+The [keyboard launcher](https://github.com/fernandocamargo/framework-demo/blob/main/src/components/app/components/keyboard/render.tsx)
 uses React's `lazy` with a
-[named import function](../src/components/app/components/keyboard/helpers/list.ts).
+[named import function](https://github.com/fernandocamargo/framework-demo/blob/main/src/components/app/components/keyboard/helpers/list.ts).
 Its `Commands` component owns the open condition and Suspense boundary.
 This reduced example uses an address choice and an explicit React boundary.
 

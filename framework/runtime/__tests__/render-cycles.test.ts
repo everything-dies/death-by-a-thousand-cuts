@@ -30,7 +30,7 @@ export const rect = (width: number, height: number): DOMRect => ({
   y: 20,
 });
 
-test("render-cycle observer chains existing DevTools hooks, does no work when dormant, excludes lab folders, and tears down its overlay", async () => {
+test("render-cycle observer chains existing DevTools hooks, does no work when dormant, filters configured prefixes per listener, and tears down its overlay", async () => {
   const previousHook = globalThis.__REACT_DEVTOOLS_GLOBAL_HOOK__;
 
   const previousCommit =
@@ -47,35 +47,35 @@ test("render-cycle observer chains existing DevTools hooks, does no work when do
   try {
     installRenderObserver();
 
-    const products = document.createElement("section");
-    products.className = "components/app/routes/products/components/results";
-    products.getBoundingClientRect = rect.bind(undefined, 240, 120);
-    document.body.append(products);
+    const items = document.createElement("section");
+    items.className = "components/app/routes/items/components/results";
+    items.getBoundingClientRect = rect.bind(undefined, 240, 120);
+    document.body.append(items);
 
-    const lab = document.createElement("aside");
-    lab.className = "components/app/components/lab/components/panel";
-    lab.getBoundingClientRect = rect.bind(undefined, 300, 400);
-    document.body.append(lab);
+    const sandbox = document.createElement("aside");
+    sandbox.className = "components/app/components/sandbox/components/panel";
+    sandbox.getBoundingClientRect = rect.bind(undefined, 300, 400);
+    document.body.append(sandbox);
 
-    const productsHost: FiberNode = { stateNode: products, tag: 5 };
-    const labHost: FiberNode = { stateNode: lab, tag: 5 };
+    const itemsHost: FiberNode = { stateNode: items, tag: 5 };
+    const sandboxHost: FiberNode = { stateNode: sandbox, tag: 5 };
 
-    const productsComponent: FiberNode = {
+    const itemsComponent: FiberNode = {
       alternate: { tag: 0 },
-      child: productsHost,
+      child: itemsHost,
       flags: PERFORMED_WORK,
       tag: 0,
     };
 
-    const labComponent: FiberNode = {
+    const sandboxComponent: FiberNode = {
       alternate: { tag: 0 },
-      child: labHost,
+      child: sandboxHost,
       flags: PERFORMED_WORK,
       tag: 0,
     };
 
-    productsComponent.sibling = labComponent;
-    const rootFiber: FiberNode = { child: productsComponent, tag: 3 };
+    itemsComponent.sibling = sandboxComponent;
+    const rootFiber: FiberNode = { child: itemsComponent, tag: 3 };
     const fiberRoot = { current: rootFiber };
 
     // When dormant, commits forward to any previous hook with zero overlay or work.
@@ -88,26 +88,42 @@ test("render-cycle observer chains existing DevTools hooks, does no work when do
 
     const seen: RenderCommitBatch[] = [];
 
-    const stop = observeRenderCycles((batch) => {
-      seen.push(batch);
-    });
+    const stop = observeRenderCycles(
+      (batch) => {
+        seen.push(batch);
+      },
+      { ignorePrefixes: ["components/app/components/sandbox"] },
+    );
 
     recordCommit(fiberRoot);
     await flushMicrotasks();
 
     expect(seen).toEqual([
       {
-        folders: ["components/app/routes/products/components/results"],
+        folders: ["components/app/routes/items/components/results"],
         mounted: [],
       },
     ]);
     expect(document.querySelector(`[${OVERLAY_ATTRIBUTE}]`)).not.toBeNull();
 
+    const unfiltered: RenderCommitBatch[] = [];
+    const stopUnfiltered = observeRenderCycles((batch) => {
+      unfiltered.push(batch);
+    });
+    recordCommit(fiberRoot);
+    await flushMicrotasks();
+
+    expect(unfiltered).toEqual([
+      { folders: [items.className, sandbox.className], mounted: [] },
+    ]);
+    expect(seen).toHaveLength(2);
+    expect(seen[1]).toEqual({ folders: [items.className], mounted: [] });
+    stopUnfiltered();
     stop();
     expect(listeners.size).toBe(0);
     expect(document.querySelector(`[${OVERLAY_ATTRIBUTE}]`)).toBeNull();
-    products.remove();
-    lab.remove();
+    items.remove();
+    sandbox.remove();
   } finally {
     globalThis.__REACT_DEVTOOLS_GLOBAL_HOOK__ = previousHook;
     state.installed = false;

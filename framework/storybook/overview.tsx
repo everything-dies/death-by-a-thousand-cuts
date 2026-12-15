@@ -527,15 +527,15 @@ export function OverviewCatalog({
             <p style={GUIDE_TITLE_STYLE}>Primitives</p>
             <p style={GUIDE_TEXT_STYLE}>
               Irreducible, single-purpose UI building blocks with no nested{" "}
-              <code>components/</code>—rows, figures, modals, controls, and
-              notifications.
+              <code>components/</code>, such as buttons, inputs, badges, rows,
+              and alerts.
             </p>
           </div>
           <div>
             <p style={GUIDE_TITLE_STYLE}>Compositions</p>
             <p style={GUIDE_TEXT_STYLE}>
-              Multi-primitive interactive patterns and shell assemblies—panels,
-              ledgers, palettes, maps, and app chrome composed from primitives.
+              Multi-primitive interactive patterns and shell assemblies such as
+              forms, dialogs, sidebars, toolbars, and navigation chrome.
             </p>
           </div>
           <div>

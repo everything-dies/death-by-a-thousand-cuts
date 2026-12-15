@@ -77,7 +77,7 @@ export const folderGroup = (
 };
 
 /**
- * Maps a component folder path (such as `components/app/routes/products/components/create-link`)
+ * Maps a component folder path (such as `components/app/routes/items/components/create-link`)
  * to a shallow, human-oriented Storybook title grouped by `Primitives`, `Compositions`, or `Pages`
  * without structural `/components/` or `/routes/` directory noise while preserving collision safety.
  */

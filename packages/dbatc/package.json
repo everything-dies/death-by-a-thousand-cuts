@@ -61,6 +61,14 @@
       "types": "./src/storybook-setup.d.ts",
       "default": "./src/storybook-setup.js"
     },
+    "./storybook/browser": {
+      "types": "./src/storybook-browser.d.ts",
+      "default": "./src/storybook-browser.js"
+    },
+    "./storybook/parity": {
+      "types": "./src/storybook-parity.d.ts",
+      "default": "./src/storybook-parity.js"
+    },
     "./microdata": {
       "types": "./src/microdata.d.ts",
       "default": "./src/microdata.js"

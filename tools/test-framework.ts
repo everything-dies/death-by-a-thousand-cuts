@@ -2,7 +2,6 @@ import { spawnSync } from "node:child_process";
 import { globSync } from "node:fs";
 
 const excluded = new Set([
-  "rules/eslint/folder-reach.test.mjs",
   "rules/oxlint/config.test.mjs",
   "rules/oxlint/strictness.test.mjs",
 ]);

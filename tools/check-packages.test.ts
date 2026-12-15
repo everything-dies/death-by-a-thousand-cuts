@@ -33,6 +33,8 @@ const subpaths = [
   "./typescript",
   "./storybook",
   "./storybook/setup",
+  "./storybook/browser",
+  "./storybook/parity",
   "./microdata",
   "./microdata/vocabulary.json",
   "./eslint",
@@ -108,7 +110,7 @@ test("installed tarballs work in Node and TypeScript", (context) => {
 
   const dependencies = Object.fromEntries(
     Object.keys(canonical.peerDependencies)
-      .concat("@types/node", "@types/react", "@types/react-dom")
+      .concat("@playwright/test", "@types/node", "@types/react", "@types/react-dom")
       .map((key) => [
         key,
         workspace.devDependencies[

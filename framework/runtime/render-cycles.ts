@@ -20,9 +20,7 @@ export const COMPONENT_TAGS = new Set([0, 1, 11, 14, 15]);
 
 export const OVERLAY_ATTRIBUTE = "data-framework-render-overlay";
 
-export const LAB_PREFIX = "components/app/components/lab";
-
-export const listeners = new Set<RenderCycleListener>();
+export const listeners = new Map<RenderCycleListener, readonly string[]>();
 
 export const state = { installed: false };
 
@@ -187,17 +185,18 @@ export const highlightElement = (
   }
 };
 
-export const notify = (
-  batch: RenderCommitBatch,
-  listener: RenderCycleListener,
-) => {
-  listener(batch);
-};
+const includesFolder = (prefixes: readonly string[], folder: string) =>
+  !prefixes.some(
+    (prefix) => folder === prefix || folder.startsWith(`${prefix}/`),
+  );
 
 export const dispatchBatch = (batch: RenderCommitBatch) => {
-  if (!listeners.size) return;
-
-  listeners.forEach(notify.bind(undefined, batch));
+  for (const [listener, prefixes] of listeners) {
+    const includes = includesFolder.bind(undefined, prefixes);
+    const folders = batch.folders.filter(includes);
+    if (folders.length)
+      listener({ folders, mounted: batch.mounted.filter(includes) });
+  }
 };
 
 export const walkCommit = (
@@ -216,11 +215,7 @@ export const walkCommit = (
     if (COMPONENT_TAGS.has(node.tag) && worked) {
       const owned = findOwnedHost(node);
 
-      if (
-        owned &&
-        owned.folder !== LAB_PREFIX &&
-        !owned.folder.startsWith(`${LAB_PREFIX}/`)
-      ) {
+      if (owned) {
         if (!folders.has(owned.folder))
           folders.set(owned.folder, owned.element);
 
@@ -238,6 +233,13 @@ export const recordCommit = (root: FiberRoot) => {
   const folders = new Map<string, HostElement>();
   const mounted = new Set<string>();
   walkCommit(root.current, folders, mounted);
+
+  const filters = [...listeners.values()];
+  for (const folder of folders.keys()) {
+    if (filters.some((prefixes) => includesFolder(prefixes, folder))) continue;
+    folders.delete(folder);
+    mounted.delete(folder);
+  }
 
   if (!folders.size) return;
 
@@ -315,9 +317,12 @@ export const stopObserving = (listener: RenderCycleListener) => {
 
 export const isObservingRenderCycles = () => listeners.size > 0;
 
-export const observeRenderCycles = (listener: RenderCycleListener) => {
+export const observeRenderCycles = (
+  listener: RenderCycleListener,
+  { ignorePrefixes = [] }: { ignorePrefixes?: readonly string[] } = {},
+) => {
   installRenderObserver();
-  listeners.add(listener);
+  listeners.set(listener, ignorePrefixes);
 
   return stopObserving.bind(undefined, listener);
 };

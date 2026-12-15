@@ -3275,9 +3275,7 @@ export const FRAMEWORK_OPTIMIZE_EXCLUDE = [
 export const FRAMEWORK_SSR_NO_EXTERNAL: (string | RegExp)[] = [
   "framework",
   /^framework\//,
-  "@everything-dies/death-by-a-thousand-cuts",
-  "@everything-dies/dbatc",
-  "@everything-dies/dba1000c",
+  /^@everything-dies\/(?:death-by-a-thousand-cuts|dbatc|dba1000c)(?:\/(?:flags|session|testing(?:\/setup)?|ui))?$/,
 ];
 
 const escapeRegExp = (value: string) =>

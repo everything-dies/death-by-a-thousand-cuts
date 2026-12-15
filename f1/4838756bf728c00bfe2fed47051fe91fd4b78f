@@ -1,0 +1,16 @@
+packages/death-by-a-thousand-cuts/readme.md
+  h_13ef50dd902405 3,5-10,14,22,39,41,45-65,67
+readme.md
+  h_13ef50dd902405 3-6,8-172,176-178,182,187-189,206-295
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.6",
+  "base_commit_sha": "f14838756bf728c00bfe2fed47051fe91fd4b78f",
+  "prompts": {},
+  "humans": {
+    "h_13ef50dd902405": {
+      "author": "Fernando Camargo Del Buono <fernando.camargo@deliveryhero.com>"
+    }
+  }
+}

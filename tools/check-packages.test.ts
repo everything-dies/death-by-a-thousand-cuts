@@ -158,8 +158,35 @@ test("installed tarballs work in Node and TypeScript", (context) => {
     }),
   );
   const cli = manifests.map(
-    ({ name }) =>
-      `await import(${JSON.stringify(name + "/plugin")}).then(({ runtime }) => assert.ok(existsSync(runtime)));`,
+    ({ name }) => `
+await import(${JSON.stringify(name + "/plugin")}).then(
+  ({ core, createFrameworkAliases, default: framework, runtime }) => {
+    assert.ok(existsSync(runtime));
+    const aliases = createFrameworkAliases();
+    assert.deepEqual(
+      aliases.map((entry) => String(entry.find)),
+      [
+        "/^framework$/",
+        "/^framework\\\\/ui$/",
+        "/^framework\\\\/session$/",
+        "/^framework\\\\/flags$/",
+        "/^framework\\\\/testing$/",
+        "/^framework\\\\/testing\\\\/setup$/",
+      ],
+    );
+    for (const entry of aliases) {
+      assert.ok(entry.replacement.endsWith(".js"), entry.replacement);
+      assert.ok(existsSync(entry.replacement), entry.replacement);
+    }
+    const corePlugins = core({ root: "src" });
+    assert.ok(Array.isArray(corePlugins) && corePlugins.length > 0);
+    const plugin = framework({ root: "src" });
+    const configured = plugin.config({});
+    assert.ok(Array.isArray(configured.resolve?.alias));
+    assert.ok(configured.optimizeDeps?.exclude?.includes("framework"));
+    assert.ok(configured.ssr?.noExternal);
+  },
+);`,
   );
   writeFileSync(
     path.join(cwd, "smoke.ts"),

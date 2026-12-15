@@ -3,6 +3,7 @@
 // set at build time (throttle.ts). Root's clients' provider holds only the clients the services
 // read; the folder plugin writes it into Root's module (providers.ts).
 
+import { DEFAULT_RUNTIME } from "./constants.ts";
 import diagnostics from "./diagnostics.ts";
 import environment from "./environment.ts";
 import examples from "./examples.ts";
@@ -23,21 +24,28 @@ import type { CoreOptions as Options } from "./types.ts";
 
 export type { CoreOptions as Options } from "./types.ts";
 
-export default (options: Options) => [
-  diagnostics(options),
-  observers(options),
-  pages(options),
-  prepaint(options),
-  examples(options),
-  environment(options),
-  session(options),
-  markers(options),
-  forms(options),
-  images(options),
-  interim(options),
-  routeData(options),
-  flags(options),
-  readOptions(options),
-  renderObserver(),
-  throttle(),
-];
+export default (options: Options) => {
+  const resolved = {
+    ...options,
+    runtime: options.runtime ?? DEFAULT_RUNTIME,
+  };
+
+  return [
+    diagnostics(resolved),
+    observers(resolved),
+    pages(resolved),
+    prepaint(resolved),
+    examples(resolved),
+    environment(resolved),
+    session(resolved),
+    markers(resolved),
+    forms(resolved),
+    images(resolved),
+    interim(resolved),
+    routeData(resolved),
+    flags(resolved),
+    readOptions(resolved),
+    renderObserver(),
+    throttle(),
+  ];
+};

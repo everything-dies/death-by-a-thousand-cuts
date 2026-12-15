@@ -1,0 +1,63 @@
+framework/cli/check-styles.ts
+  s_b23c91306a52a9::t_f99088372e24d6 18,286-288,292-295
+framework/plugin/assets.ts
+  s_42a37c85416b81::t_274fad3cd0f1a5 7-10,26-27,33,61-62,156,160-163,186
+framework/plugin/dead-entries.ts
+  s_b23c91306a52a9::t_87fe8b002623ab 14
+framework/plugin/dead.ts
+  s_b23c91306a52a9::t_aeb054dc87cdd9 59-60,62-65,318-321
+framework/plugin/index.ts
+  s_42a37c85416b81::t_254cf97a93a575 169,803-915,1337-1338,1362-1365,1391,1465,1469-1481,1484-1485,1936,1943-1972,2032,2054,2084,2159,3013,3158-3161,3163,3171,3286,3299-3301,3576,3690,3727-3733,3735-3736,4100,4114-4125,4129-4130,4301-4303,4385,4398,4404-4425,4757,4770-4776,4799-4800,4813,4846-4848,4855,4948,5000,5025,5215,5266,5283,5292-5293
+framework/plugin/pages.ts
+  s_42a37c85416b81::t_c4ed4172461b78 346-349
+framework/plugin/paths.ts
+  s_42a37c85416b81::t_a459d1039e1d69 27-29,35-53
+framework/plugin/types.ts
+  s_42a37c85416b81::t_0490e1bdd7700b 16,103,131
+framework/runtime/__tests__/compiled-folder.test.tsx
+  s_42a37c85416b81::t_b206b5a4572290 3799-3903
+framework/shared/exports.cjs
+  s_b23c91306a52a9::t_8bf2c53947d525 105-107
+framework/shared/folders-layers.test.cjs
+  s_42a37c85416b81::t_b96418be1419fe 19,21,26,873-980
+framework/shared/folders.cjs
+  s_b23c91306a52a9::t_8ebcfac9e3e7e8 461-462,478-516,603-610,622-627,965-967,982-987,989-993,1161-1172,1174-1178,1180-1181,1564-1567,1651,1753-1754,1775-1782,1784,2144-2145,2147,2205,2209-2210,2212-2216,2381,2403,2420,2457,2475,2478,2508,2746
+framework/shared/routes-key.cjs
+  s_b23c91306a52a9::t_33144577b19b93 64
+framework/storybook/stories.ts
+  s_b23c91306a52a9::t_d205e5202bc6d1 51,417-418
+framework/typescript/check.cjs
+  s_b23c91306a52a9::t_09efebddf28e6a 193-194
+framework/typescript/layer-types.test.cjs
+  s_42a37c85416b81::t_2f72f4811ba050 1250-1351
+framework/typescript/transform.cjs
+  s_b23c91306a52a9::t_3371dc213a8eae 33,39-41,139-147,347-348
+packages/death-by-a-thousand-cuts/src/folders.d.ts
+  s_b23c91306a52a9::t_5892a286e9027e 8-9
+packages/death-by-a-thousand-cuts/src/folders.js
+  s_b23c91306a52a9::t_8685a1d96a3311 4-11
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.6",
+  "base_commit_sha": "cdac19eb7b796d1eeff7f7da846ec2e6433e3ba0",
+  "prompts": {},
+  "sessions": {
+    "s_42a37c85416b81": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a27be4-130a-7c91-8c84-d93f290af37c",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "Fernando Camargo Del Buono <fernando.camargo@deliveryhero.com>"
+    },
+    "s_b23c91306a52a9": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a27be1-604b-71c0-bf59-3398f8c47a70",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "Fernando Camargo Del Buono <fernando.camargo@deliveryhero.com>"
+    }
+  }
+}

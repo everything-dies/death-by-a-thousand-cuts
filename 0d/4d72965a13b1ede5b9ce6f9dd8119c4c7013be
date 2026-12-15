@@ -1,0 +1,914 @@
+package.json
+  s_3c73a2c2477677::t_c6cf2144da126c 1-75
+framework/storybook/overview.tsx
+  s_3c73a2c2477677::t_dc6ff3489fbf38 4-603
+  s_3c73a2c2477677::t_a98e2c1f978e54 1-3,604-605
+tools/check-packages.test.ts
+  s_3c73a2c2477677::t_6f31b525d92cce 180-181
+  s_62aff6c48b978e::t_e5dabdafccf6b0 1-179,182-199
+packages/death-by-a-thousand-cuts/src/storybook.d.ts
+  s_3c73a2c2477677::t_dc6ff3489fbf38 15-17
+  s_3c73a2c2477677::t_35314d410aea12 1-14,18-24
+framework/plugin/explain.test.ts
+  s_3c73a2c2477677::t_c9964fe3db7165 37-43,46-245
+  s_3c73a2c2477677::t_c5607841f49b19 44-45
+  s_3c73a2c2477677::t_2762b124d83a26 1-36,246-262
+framework/plugin/markers.test.ts
+  s_3c73a2c2477677::t_c9964fe3db7165 205,213,221,254,765,834,1251,1267,1318-1320,1322,1326-1327,1330,1365
+  s_3c73a2c2477677::t_9a79f56b824546 1-204,206-212,214-220,222-253,255-764,766-833,835-1250,1252-1266,1268-1317,1321,1323-1325,1328-1329,1331-1364,1366-1744
+framework/plugin/providers.test.ts
+  s_3c73a2c2477677::t_c9964fe3db7165 5-149,182-183,185,192,208,212,215,217,283-284,288,290,292,294,296,298,300-301,308,314,351-352,357,368,372,378,381,388,441,444,455,462,489,492,499,513,517,524,535,551,553,558,572,576,583,602,608,615,632,635,642
+  s_3c73a2c2477677::t_8b57bd20e9214d 1-4,150-181,184,186-191,193-207,209-211,213-214,216,218-282,285-287,289,291,293,295,297,299,302-307,309-313,315-350,353-356,358-367,369-371,373-377,379-380,382-387,389-440,442-443,445-454,456-461,463-488,490-491,493-498,500-512,514-516,518-523,525-534,536-550,552,554-557,559-571,573-575,577-582,584-601,603-607,609-614,616-631,633-634,636-641,643-649
+framework/plugin/prepaint.test.ts
+  s_3c73a2c2477677::t_5fd51ae9b8c2be 3-181,186,220,228
+  s_3c73a2c2477677::t_9a00d57dfef828 1-2,182-185,187-219,221-227,229-272
+framework/typescript/diagnostics.test.cjs
+  s_3c73a2c2477677::t_5fd51ae9b8c2be 29,35,48,59,67,142,146,158,321,349,357,362,517,537,630,698,704,977,984,1154-1157,1159-1184,1192,1215,1231,1242,1253,1268,1300,1383,1392,1440
+  s_3c73a2c2477677::t_1050f1564766bf 1-28,30-34,36-47,49-58,60-66,68-141,143-145,147-157,159-320,322-348,350-356,358-361,363-516,518-536,538-629,631-697,699-703,705-976,978-983,985-1153,1158,1185-1191,1193-1214,1216-1230,1232-1241,1243-1252,1254-1267,1269-1299,1301-1382,1384-1391,1393-1439,1441-1529
+framework/runtime/testing-setup.ts
+  s_3c73a2c2477677::t_fea167adf042cb 1-10,12-18
+  s_3c73a2c2477677::t_4eac5f1128438d 11
+framework/storybook/parity.md
+  s_3c73a2c2477677::t_1d135109ed10dd 4
+  s_3c73a2c2477677::t_a6771106963cb8 1-3,5-38
+framework/cli/dead.ts
+  s_3c73a2c2477677::t_7666245d992ca2 9-202,204-208,211-216,218-245
+  s_3c73a2c2477677::t_00701a65fb4a33 1-8,203,209-210,217,246-255
+vitest.config.ts
+  s_3c73a2c2477677::t_dc6ff3489fbf38 18
+  s_3c73a2c2477677::t_555357f223e187 1-17,19-26
+readme.md
+  s_3c73a2c2477677::t_34cb9b9b53fbcb 73
+  s_3c73a2c2477677::t_473a80e4a2a08d 1-72,74
+packages/death-by-a-thousand-cuts/readme.md
+  s_3c73a2c2477677::t_34cb9b9b53fbcb 73
+  s_3c73a2c2477677::t_412bda3b60d6b6 1-72,74
+framework/typescript/guide.test.ts
+  s_3c73a2c2477677::t_836192c1d06c8b 1-40,42-43,45-46,138
+  s_3c73a2c2477677::t_7a637f63b97a6c 41,44,47-137,139-241
+framework/runtime/__tests__/storybook.test.ts
+  s_3c73a2c2477677::t_c9964fe3db7165 243-245,247-250,252-255,257-263,265-268,270-273,275-279,281-284,286-289,291
+  s_3c73a2c2477677::t_5706bbc1e6dc88 1-242,246,251,256,264,269,274,280,285,290,292-392
+framework/storybook/docs.test.tsx
+  s_3c73a2c2477677::t_f3cb30599f00db 125-130
+  s_3c73a2c2477677::t_a572a4544e6907 1-124,131-153
+packages/death-by-a-thousand-cuts/src/storybook.js
+  s_3c73a2c2477677::t_dc6ff3489fbf38 1-20
+packages/death-by-a-thousand-cuts/package.json
+  s_3c73a2c2477677::t_34cb9b9b53fbcb 23,27,31,35,39,43,47,51,55,59,63,67,72,76,143-160,162-163,165-166,168-169,171
+  s_3c73a2c2477677::t_a863f2c61731e8 1-22,24-26,28-30,32-34,36-38,40-42,44-46,48-50,52-54,56-58,60-62,64-66,68-71,73-75,77-142,161,164,167,170,172-177
+framework/runtime/__tests__/setup.ts
+  s_3c73a2c2477677::t_dc6ff3489fbf38 4-11,13-15
+  s_62aff6c48b978e::t_2238593c375880 1-3,12,16-26
+framework/plugin/bundle.test.ts
+  s_3c73a2c2477677::t_e01c730d1efe69 1454-1460
+  s_3c73a2c2477677::t_ddb1ce47f280f2 1-1453,1461-2739
+framework/runtime/__tests__/compiled-folder.test.tsx
+  s_3c73a2c2477677::t_45fa758253d7e5 725,948,962,2206,2468,2864,2867,3235-3709,3711
+  s_3c73a2c2477677::t_c9964fe3db7165 669-671
+  s_3c73a2c2477677::t_84d9946bfda30b 1-668,672-724,726-947,949-961,963-2205,2207-2467,2469-2863,2865-2866,2868-3234,3710,3712-3798
+framework/runtime/testing-harness.tsx
+  s_3c73a2c2477677::t_6f31b525d92cce 3-42
+  s_3c73a2c2477677::t_762ca22576b979 1-2
+framework/storybook/stories.test.ts
+  s_3c73a2c2477677::t_f3cb30599f00db 105-108,110,1107-1108
+  s_3c73a2c2477677::t_5fd51ae9b8c2be 48,81,84,89,92,449,451,453,664,767-771,773-784,810,813,976,1056,1058,1065,1084,1117,1122
+  s_3c73a2c2477677::t_40aa2b046614bb 85-86,88
+  s_3c73a2c2477677::t_32eb529d52ce21 1-47,49-80,82-83,87,90-91,93-104,109,111-448,450,452,454-663,665-766,772,785-809,811-812,814-975,977-1055,1057,1059-1064,1066-1083,1085-1106,1109-1116,1118-1121,1123-1786
+.github/workflows/ci.yml
+  s_3c73a2c2477677::t_afd527932ca686 1-16
+.github/workflows/release.yml
+  s_62aff6c48b978e::t_4052ddc1ec0acc 1-32
+.gitignore
+  s_62aff6c48b978e::t_b3aa82fc6bee02 1-14
+.oxfmtrc.json
+  s_62aff6c48b978e::t_ea3f026ea8cd77 1-16
+framework/cli/index.ts
+  s_62aff6c48b978e::t_2af81b6d077087 1-296
+framework/cli/knip.ts
+  s_62aff6c48b978e::t_39246c7fef3f02 1-77
+framework/cli/scan.ts
+  s_62aff6c48b978e::t_7eea61596a7bdb 1-19
+framework/cli/types.ts
+  s_62aff6c48b978e::t_178988b2ac344d 1-19
+framework/guide.md
+  s_62aff6c48b978e::t_d18f63971b7a0e 1-659
+framework/microdata/check.test.ts
+  s_62aff6c48b978e::t_a518e4d074c794 1-53
+framework/microdata/check.ts
+  s_62aff6c48b978e::t_3fb06619dbc2fe 1-154
+framework/microdata/constants.ts
+  s_62aff6c48b978e::t_9f23296e94e8a7 1-3
+framework/microdata/types.ts
+  s_62aff6c48b978e::t_2ed4847a79f109 1-8
+framework/microdata/vocabulary.json
+  s_62aff6c48b978e::t_882f3fd502234a 1
+framework/microdata/write-vocabulary.ts
+  s_62aff6c48b978e::t_527e33cabf73a4 1-125
+framework/package.json
+  s_62aff6c48b978e::t_1c1c510bba6f9d 1-13
+framework/plugin/acl.ts
+  s_62aff6c48b978e::t_7b2c533b7b97fe 1-132
+framework/plugin/activation.test.ts
+  s_62aff6c48b978e::t_650cebbd84aa7f 1-1055
+framework/plugin/activity.test.ts
+  s_62aff6c48b978e::t_45a079022d688d 1-167
+framework/plugin/activity.ts
+  s_62aff6c48b978e::t_bd631e56c0e719 1-89
+framework/plugin/address.ts
+  s_62aff6c48b978e::t_00222067decaee 1-44
+framework/plugin/assets.ts
+  s_62aff6c48b978e::t_13939807c207e7 1-215
+framework/plugin/check-transforms.ts
+  s_62aff6c48b978e::t_fe05674cc40039 1-39
+framework/plugin/constants.ts
+  s_62aff6c48b978e::t_598b4699f83177 1-24
+framework/plugin/core.ts
+  s_62aff6c48b978e::t_b9c6fdcec3d419 1-43
+framework/plugin/css.test.ts
+  s_62aff6c48b978e::t_76c345a752a82f 1-101
+framework/plugin/css.ts
+  s_62aff6c48b978e::t_5eea5d5b7a0887 1-227
+framework/plugin/dead-entries.ts
+  s_3c73a2c2477677::t_21ff84da6a0844 1-56
+framework/plugin/dead.test.ts
+  s_62aff6c48b978e::t_268d212c8a01c6 1-202
+framework/plugin/dead.ts
+  s_62aff6c48b978e::t_9c382a181a6721 1-478
+framework/plugin/declarations.ts
+  s_62aff6c48b978e::t_89e70b59bce511 1-19
+framework/plugin/diagnostics.ts
+  s_62aff6c48b978e::t_2b9e6733d5742d 1-43
+framework/plugin/environment.test.ts
+  s_62aff6c48b978e::t_1fc233d1cf6703 1-341
+framework/plugin/environment.ts
+  s_62aff6c48b978e::t_10ad7bfe25209b 1-128
+framework/plugin/examples.ts
+  s_62aff6c48b978e::t_274e9c9092c432 1-98
+framework/plugin/explain.ts
+  s_62aff6c48b978e::t_e74598e1761064 1-469
+framework/plugin/exports.ts
+  s_62aff6c48b978e::t_7ff6ae1ce46e5c 1-120
+framework/plugin/failure.test.ts
+  s_62aff6c48b978e::t_8fb9092adcc20b 1-193
+framework/plugin/failure.ts
+  s_62aff6c48b978e::t_e2ec2bee286cee 1-88
+framework/plugin/fixture.ts
+  s_62aff6c48b978e::t_1509c813cabb9a 1-66
+framework/plugin/flag-routes.ts
+  s_62aff6c48b978e::t_a2e9a452e45b1c 1-92
+framework/plugin/flags.ts
+  s_62aff6c48b978e::t_3eb72a3d6bc6ed 1-225
+framework/plugin/forms.ts
+  s_62aff6c48b978e::t_9a650e0ff8978e 1-457
+framework/plugin/hot.test.ts
+  s_3c73a2c2477677::t_651c8bb332eea9 1-1742
+framework/plugin/identity.test.ts
+  s_62aff6c48b978e::t_baa8653e58fa67 1-280
+framework/plugin/images.test.ts
+  s_62aff6c48b978e::t_f7f2f1c40b1a4d 1-75
+framework/plugin/images.ts
+  s_62aff6c48b978e::t_f21f3ff34449ca 1-123
+framework/plugin/index.ts
+  s_62aff6c48b978e::t_1549addb76778b 1-5039
+framework/plugin/inputs.ts
+  s_62aff6c48b978e::t_0a3da7e081c1e1 1-55
+framework/plugin/interim.ts
+  s_62aff6c48b978e::t_a69223003a580e 1-881
+framework/plugin/markers.ts
+  s_62aff6c48b978e::t_0c540157796701 1-626
+framework/plugin/markup.ts
+  s_62aff6c48b978e::t_ea0ed2f007552b 1-165
+framework/plugin/messages.ts
+  s_62aff6c48b978e::t_74b8498a003970 1-80
+framework/plugin/observers.ts
+  s_62aff6c48b978e::t_9a72f304224870 1-91
+framework/plugin/pages.ts
+  s_62aff6c48b978e::t_503353add99bac 1-536
+framework/plugin/paths.ts
+  s_62aff6c48b978e::t_589ccde4bd352c 1-36
+framework/plugin/prepaint.ts
+  s_62aff6c48b978e::t_dace6f35eef671 1-245
+framework/plugin/providers.ts
+  s_62aff6c48b978e::t_08a2b0ff079cf6 1-215
+framework/plugin/read-options.ts
+  s_62aff6c48b978e::t_6c4d065a7ce9ae 1-255
+framework/plugin/reads.ts
+  s_62aff6c48b978e::t_33c68ba56358ac 1-213
+framework/plugin/registry.ts
+  s_62aff6c48b978e::t_43099326b85ac0 1-411
+framework/plugin/render-observer.ts
+  s_62aff6c48b978e::t_acd21ab4df9f75 1-22
+framework/plugin/route-data.ts
+  s_62aff6c48b978e::t_cb23cc3f922bef 1-417
+framework/plugin/routes.ts
+  s_62aff6c48b978e::t_7e5e8966575343 1-537
+framework/plugin/search-routes.test.ts
+  s_62aff6c48b978e::t_a698fe1eaaf628 1-60
+framework/plugin/search-routes.ts
+  s_62aff6c48b978e::t_7407f4b4adc718 1-169
+framework/plugin/services.test.ts
+  s_62aff6c48b978e::t_90b1ee6d89b5f0 1-976
+framework/plugin/services.ts
+  s_62aff6c48b978e::t_4ace98d3268c3c 1-1336
+framework/plugin/session.test.ts
+  s_62aff6c48b978e::t_565bdae852fecf 1-500
+framework/plugin/session.ts
+  s_62aff6c48b978e::t_62536e3d67c456 1-427
+framework/plugin/store.ts
+  s_62aff6c48b978e::t_6b261bd7242f40 1-79
+framework/plugin/syntax.ts
+  s_62aff6c48b978e::t_f5058aed5a0002 1-154
+framework/plugin/telemetry.test.ts
+  s_62aff6c48b978e::t_e9f6eea1f077b3 1-89
+framework/plugin/telemetry.ts
+  s_62aff6c48b978e::t_8b62b6ee4805cc 1-116
+framework/plugin/throttle.test.ts
+  s_62aff6c48b978e::t_fd9e7d19783af5 1-112
+framework/plugin/throttle.ts
+  s_62aff6c48b978e::t_6dfaf010f7d747 1-105
+framework/plugin/transformed.test.ts
+  s_62aff6c48b978e::t_4ea3201bfb9a48 1-270
+framework/plugin/transformed.ts
+  s_62aff6c48b978e::t_aa9ea667438bde 1-215
+framework/plugin/trees.ts
+  s_62aff6c48b978e::t_a3b46e7f27e5d1 1-24
+framework/plugin/types.ts
+  s_62aff6c48b978e::t_7b0afee66c6f76 1-443
+framework/plugin/virtual.test.ts
+  s_3c73a2c2477677::t_0fc5b2f3f2a021 1-230
+framework/plugin/write-types.ts
+  s_62aff6c48b978e::t_9dda358d4f0b82 1-35
+framework/readme.md
+  s_62aff6c48b978e::t_573b00088e339a 1-1172
+framework/runtime/__tests__/activity-bus.test.tsx
+  s_62aff6c48b978e::t_5dcd9ce7783f27 1-316
+framework/runtime/__tests__/activity.test.ts
+  s_62aff6c48b978e::t_4e6b4bcb700f02 1-393
+framework/runtime/__tests__/boundary.test.tsx
+  s_62aff6c48b978e::t_bb90f4a733e975 1-303
+framework/runtime/__tests__/command-dialog.test.tsx
+  s_62aff6c48b978e::t_0644c3c6cc1789 1-314
+framework/runtime/__tests__/command-loading.test.tsx
+  s_62aff6c48b978e::t_cc91fd3b2c9d1e 1-159
+framework/runtime/__tests__/constant-functions.test.ts
+  s_62aff6c48b978e::t_28ccaee1632e73 1-21
+framework/runtime/__tests__/deferred.test.tsx
+  s_62aff6c48b978e::t_13608d20b89e73 1-142
+framework/runtime/__tests__/enhance-handlers.test.ts
+  s_62aff6c48b978e::t_7b2eee10c84187 1-83
+framework/runtime/__tests__/errors.test.tsx
+  s_62aff6c48b978e::t_9c1e17ba6ee76c 1-240
+framework/runtime/__tests__/failure.test.ts
+  s_62aff6c48b978e::t_d595426cf16f1d 1-517
+framework/runtime/__tests__/field-errors.test.tsx
+  s_62aff6c48b978e::t_c2fbc0ba82898d 1-221
+framework/runtime/__tests__/flags.test.tsx
+  s_62aff6c48b978e::t_d2d5195aaeb789 1-162
+framework/runtime/__tests__/form-defaults.test.ts
+  s_62aff6c48b978e::t_bfd411ba15b96d 1-61
+framework/runtime/__tests__/forms.test.ts
+  s_62aff6c48b978e::t_4471019aefa852 1-170
+framework/runtime/__tests__/handlers.test.tsx
+  s_62aff6c48b978e::t_83822aa825600b 1-407
+framework/runtime/__tests__/i18n-types.check.ts
+  s_62aff6c48b978e::t_f1ebef6c0d6bad 1-103
+framework/runtime/__tests__/i18n.test.tsx
+  s_62aff6c48b978e::t_cd3fd8f976b7e0 1-403
+framework/runtime/__tests__/image.test.ts
+  s_62aff6c48b978e::t_5a2651fd8a9933 1-110
+framework/runtime/__tests__/loader.test.ts
+  s_62aff6c48b978e::t_b5a880e26feeb0 1-222
+framework/runtime/__tests__/locale-read.test.ts
+  s_3c73a2c2477677::t_f1e0a6325fcd05 1-55
+framework/runtime/__tests__/observe.test.ts
+  s_62aff6c48b978e::t_080b534b440654 1-88
+framework/runtime/__tests__/operations.test.tsx
+  s_62aff6c48b978e::t_aa0f486dc6b3b2 1-301
+framework/runtime/__tests__/pipeline-startup.test.ts
+  s_62aff6c48b978e::t_1d6397f9bac9c8 1-101
+framework/runtime/__tests__/pipeline.test.tsx
+  s_3c73a2c2477677::t_64c40f4932f577 1-1112
+framework/runtime/__tests__/platform.test.ts
+  s_62aff6c48b978e::t_a1ea691f2d9f58 1-59
+framework/runtime/__tests__/popover.test.tsx
+  s_62aff6c48b978e::t_e8916ef4c28bd4 1-219
+framework/runtime/__tests__/queries.test.tsx
+  s_62aff6c48b978e::t_1c03be06763a2d 1-200
+framework/runtime/__tests__/render-cycles.test.ts
+  s_62aff6c48b978e::t_d8cd96613b8f2a 1-115
+framework/runtime/__tests__/route-gate.test.ts
+  s_62aff6c48b978e::t_b8871256c4e00e 1-67
+framework/runtime/__tests__/services.test.ts
+  s_62aff6c48b978e::t_d1fab213d73877 1-158
+framework/runtime/__tests__/session-devtools.test.ts
+  s_3c73a2c2477677::t_687eec4cc94349 1-28
+framework/runtime/__tests__/shortcut-startup.test.tsx
+  s_62aff6c48b978e::t_d9a5bfaee34df7 1-114
+framework/runtime/__tests__/shortcut-wiring.test.ts
+  s_62aff6c48b978e::t_53e1cf246616e5 1-50
+framework/runtime/__tests__/shortcuts.test.tsx
+  s_62aff6c48b978e::t_abd74d9a5cddaa 1-318
+framework/runtime/__tests__/skins.test.ts
+  s_62aff6c48b978e::t_42bef3d4040df5 1-856
+framework/runtime/__tests__/snapshot.test.tsx
+  s_62aff6c48b978e::t_2a803af370faf1 1-240
+framework/runtime/__tests__/statechart-view.test.tsx
+  s_62aff6c48b978e::t_a2394da31d9d9b 1-155
+framework/runtime/__tests__/statechart.test.ts
+  s_62aff6c48b978e::t_8208c9c3c93551 1-388
+framework/runtime/__tests__/storybook-unmount.test.ts
+  s_62aff6c48b978e::t_1b06074102a2c4 1-58
+framework/runtime/__tests__/telemetry.test.tsx
+  s_62aff6c48b978e::t_8d03bba0b0f946 1-448
+framework/runtime/__tests__/transition.test.tsx
+  s_62aff6c48b978e::t_5a18e4e7c6ab32 1-150
+framework/runtime/__tests__/types.ts
+  s_62aff6c48b978e::t_c9e294949b4ccf 1-40
+framework/runtime/__tests__/writes.test.tsx
+  s_62aff6c48b978e::t_88f4ea2e678103 1-630
+framework/runtime/acl.ts
+  s_62aff6c48b978e::t_8ca1b9d6863f17 1-19
+framework/runtime/activity-bus.ts
+  s_62aff6c48b978e::t_b5dc00d5bed657 1-361
+framework/runtime/activity-hook.ts
+  s_62aff6c48b978e::t_a32bfebf0ede1e 1-29
+framework/runtime/activity-listener.ts
+  s_62aff6c48b978e::t_4dbdbcc481d1cb 1-26
+framework/runtime/activity-view.tsx
+  s_3c73a2c2477677::t_21a605ee048dfe 1-149
+framework/runtime/activity.ts
+  s_62aff6c48b978e::t_171dbe6b4b8798 1-114
+framework/runtime/boundary.tsx
+  s_62aff6c48b978e::t_70d37ff0b2c92f 1-100
+framework/runtime/clients.ts
+  s_62aff6c48b978e::t_b4fb3606f62c80 1-10
+framework/runtime/command-bindings.tsx
+  s_62aff6c48b978e::t_abe7e7532b4b7c 1-325
+framework/runtime/command-panel.tsx
+  s_62aff6c48b978e::t_52e1ca83b9c1d2 1-117
+framework/runtime/commands.tsx
+  s_62aff6c48b978e::t_cf15a7500c93a1 1-158
+framework/runtime/constants.ts
+  s_62aff6c48b978e::t_4297e24af34382 1-7
+framework/runtime/deferred.ts
+  s_62aff6c48b978e::t_a8538047da1ab4 1-279
+framework/runtime/dialog.tsx
+  s_62aff6c48b978e::t_c152631f26bd72 1-26
+framework/runtime/errors.ts
+  s_62aff6c48b978e::t_e26fe4a0c19f5d 1-575
+framework/runtime/failure-listener.ts
+  s_62aff6c48b978e::t_9628793a615741 1-21
+framework/runtime/failure.ts
+  s_62aff6c48b978e::t_dcd0c71ddf1fcf 1-18
+framework/runtime/field-error.ts
+  s_62aff6c48b978e::t_630c9d794b4434 1-45
+framework/runtime/flag-provider.tsx
+  s_62aff6c48b978e::t_c2e28f30f0f7d0 1-8
+framework/runtime/flags.ts
+  s_62aff6c48b978e::t_959205be8c6eed 1-41
+framework/runtime/forms.ts
+  s_62aff6c48b978e::t_1fade1f30f2fc9 1-208
+framework/runtime/handler-guard.ts
+  s_62aff6c48b978e::t_60da801e336405 1-99
+framework/runtime/handlers.ts
+  s_62aff6c48b978e::t_6c1ae801a8ea1d 1-121
+framework/runtime/i18n-types.ts
+  s_62aff6c48b978e::t_2f2b53b00f451c 1-9
+framework/runtime/i18n.ts
+  s_62aff6c48b978e::t_b2a2b986d93916 1-347
+framework/runtime/image.ts
+  s_62aff6c48b978e::t_39ddb0fddcfca7 1-108
+framework/runtime/index.ts
+  s_62aff6c48b978e::t_a72da2b9936404 1-157
+framework/runtime/interim.ts
+  s_62aff6c48b978e::t_111b9e7fb1601c 1-116
+framework/runtime/isolate.tsx
+  s_62aff6c48b978e::t_f64413afb2c35d 1-20
+framework/runtime/loader.ts
+  s_62aff6c48b978e::t_a3e7911329f47e 1-87
+framework/runtime/message-folder.tsx
+  s_62aff6c48b978e::t_81154080294550 1-61
+framework/runtime/observe.ts
+  s_62aff6c48b978e::t_558a01e2846e0d 1-44
+framework/runtime/operations.ts
+  s_62aff6c48b978e::t_10114027a4d05d 1-54
+framework/runtime/platform.ts
+  s_62aff6c48b978e::t_022e5b0e0b5096 1-123
+framework/runtime/popover.tsx
+  s_62aff6c48b978e::t_9f393faf9f2ab0 1-221
+framework/runtime/prefetch.ts
+  s_62aff6c48b978e::t_0121f3285b2ea6 1-27
+framework/runtime/queries.ts
+  s_62aff6c48b978e::t_e5a61b93013ee4 1-173
+framework/runtime/reducers.ts
+  s_62aff6c48b978e::t_699926e6108b4c 1-44
+framework/runtime/render-cycles.ts
+  s_62aff6c48b978e::t_b661fb34572261 1-323
+framework/runtime/route.ts
+  s_62aff6c48b978e::t_9538144e7d4337 1-371
+framework/runtime/session.ts
+  s_3c73a2c2477677::t_8e03f72ffd7eb3 1-239
+framework/runtime/shortcut-loader.tsx
+  s_62aff6c48b978e::t_be43e5e1c23a2d 1-50
+framework/runtime/shortcut-scope.tsx
+  s_62aff6c48b978e::t_bafd4dfece9356 1-57
+framework/runtime/shortcuts.ts
+  s_62aff6c48b978e::t_259983d77448a6 1-106
+framework/runtime/skin-installation.ts
+  s_62aff6c48b978e::t_b1b0bec8dd116e 1-13
+framework/runtime/skins.ts
+  s_62aff6c48b978e::t_70ae4575624386 1-282
+framework/runtime/snapshot-flags.ts
+  s_62aff6c48b978e::t_e5de3bc5d3dab4 1-22
+framework/runtime/snapshot-sanitize.ts
+  s_62aff6c48b978e::t_43377c87f70758 1-7
+framework/runtime/snapshot.ts
+  s_62aff6c48b978e::t_f3fb3a6ed4b36a 1-145
+framework/runtime/statechart.ts
+  s_3c73a2c2477677::t_091d56697a4b1d 1-819
+framework/runtime/storage.d.ts
+  s_3c73a2c2477677::t_d8af9e449d78c1 1-3
+framework/runtime/style.ts
+  s_62aff6c48b978e::t_ea7dcffa85c581 1-110
+framework/runtime/telemetry-bus.ts
+  s_62aff6c48b978e::t_d4f57c84a7e651 1-550
+framework/runtime/telemetry-scope.tsx
+  s_62aff6c48b978e::t_256c812dc772bc 1-164
+framework/runtime/telemetry-sensors.ts
+  s_62aff6c48b978e::t_c6477d121c137e 1-440
+framework/runtime/testing.ts
+  s_62aff6c48b978e::t_a81dfd67b008df 1-141
+framework/runtime/toast-region.tsx
+  s_62aff6c48b978e::t_2cfeffbd0053ad 1-29
+framework/runtime/toasts.tsx
+  s_62aff6c48b978e::t_5e6bd4f995ba65 1-50
+framework/runtime/transition.ts
+  s_62aff6c48b978e::t_0814ad6c44c2f2 1-82
+framework/runtime/types.ts
+  s_62aff6c48b978e::t_2c682ce0297c45 1-1714
+framework/runtime/ui.ts
+  s_62aff6c48b978e::t_ccf9fb700e8e60 1-30
+framework/runtime/unsubscribe.ts
+  s_62aff6c48b978e::t_2a5b2ef5f0064e 1-4
+framework/runtime/writes.ts
+  s_62aff6c48b978e::t_6f2caf3688bbbd 1-200
+framework/shared/callable-export.cjs
+  s_62aff6c48b978e::t_d614e8e8d482be 1-116
+framework/shared/consumer-hook.cjs
+  s_62aff6c48b978e::t_dd837ea6eebe4e 1-699
+framework/shared/diagnostics.cjs
+  s_62aff6c48b978e::t_d602bf07aaa9ab 1-654
+framework/shared/effect.test.ts
+  s_62aff6c48b978e::t_6d0a570dcc699d 1-23
+framework/shared/effect.ts
+  s_62aff6c48b978e::t_cf33dcaf6ee52d 1-22
+framework/shared/environment/environment.ts
+  s_62aff6c48b978e::t_709dc9cc1886fd 1-384
+framework/shared/environment/files.ts
+  s_62aff6c48b978e::t_26805d140a55a2 1-54
+framework/shared/environment/handmade.ts
+  s_62aff6c48b978e::t_2823b58993c5f0 1-97
+framework/shared/environment/modes.ts
+  s_62aff6c48b978e::t_31a9e22d7ff04f 1-29
+framework/shared/environment/types.ts
+  s_62aff6c48b978e::t_c289b623df9dab 1-43
+framework/shared/exports.cjs
+  s_62aff6c48b978e::t_3f987b73d29c35 1-127
+framework/shared/field-binding.cjs
+  s_62aff6c48b978e::t_e4fe4c82e1e685 1-58
+framework/shared/field-conflict.cjs
+  s_62aff6c48b978e::t_73cf7dae19c37d 1-108
+framework/shared/flags.cjs
+  s_62aff6c48b978e::t_81cfe351a9356b 1-157
+framework/shared/folders-exports.test.cjs
+  s_62aff6c48b978e::t_8d6980ed9bd4ca 1-260
+framework/shared/folders-layers.test.cjs
+  s_3c73a2c2477677::t_160ef0cafb42a7 1-869
+framework/shared/folders.cjs
+  s_62aff6c48b978e::t_fda0864d2d3bd0 1-2700
+framework/shared/folders.test.helpers.mjs
+  s_62aff6c48b978e::t_255223cb00d736 1-66
+framework/shared/i18n.test.cjs
+  s_62aff6c48b978e::t_3f0b2aaeebe993 1-164
+framework/shared/marker-shape.cjs
+  s_62aff6c48b978e::t_6e49a544adb628 1-94
+framework/shared/mocks.ts
+  s_62aff6c48b978e::t_a6eafb79500069 1-77
+framework/shared/no-forbidden-hooks.mjs
+  s_62aff6c48b978e::t_247eec8919b244 1-106
+framework/shared/route-parameter.cjs
+  s_62aff6c48b978e::t_add6a0a9f6ce62 1-65
+framework/shared/router.ts
+  s_62aff6c48b978e::t_04bbf48038ef92 1
+framework/shared/routes-key.cjs
+  s_3c73a2c2477677::t_3d58ee9b70ba89 1-120
+framework/shared/routes.test.cjs
+  s_62aff6c48b978e::t_104ae79a8b7444 1-82
+framework/shared/routes.ts
+  s_62aff6c48b978e::t_e1146c505d5cde 1-86
+framework/shared/session.cjs
+  s_62aff6c48b978e::t_a9a93c034b557b 1-163
+framework/storybook/constants.ts
+  s_62aff6c48b978e::t_506dd94b0ad7dd 1-35
+framework/storybook/docs.tsx
+  s_62aff6c48b978e::t_22886dde96c722 1-390
+framework/storybook/errors.ts
+  s_62aff6c48b978e::t_cbedbefd8d41f1 1-15
+framework/storybook/head.ts
+  s_62aff6c48b978e::t_30cfc0ff071926 1-31
+framework/storybook/labels.ts
+  s_62aff6c48b978e::t_5e46a6b233aac9 1-14
+framework/storybook/locale.tsx
+  s_3c73a2c2477677::t_517978d23c5381 1-16
+framework/storybook/network.ts
+  s_3c73a2c2477677::t_ca4a149cc8f3db 1-86
+framework/storybook/parity.config.ts
+  s_62aff6c48b978e::t_d9914e8944652c 1-50
+framework/storybook/parity.spec.ts
+  s_3c73a2c2477677::t_55375b022ee5fb 1-105
+framework/storybook/parity.test.ts
+  s_62aff6c48b978e::t_4f7f58382507f1 1-384
+framework/storybook/parity.ts
+  s_62aff6c48b978e::t_f09c82a23915ae 1-370
+framework/storybook/react.ts
+  s_62aff6c48b978e::t_b8951dec7985f2 1-10
+framework/storybook/ready.ts
+  s_62aff6c48b978e::t_2208d4fbdd588d 1-25
+framework/storybook/router.tsx
+  s_62aff6c48b978e::t_c5db4c25371b40 1-108
+framework/storybook/session.ts
+  s_62aff6c48b978e::t_9443a52e165786 1-29
+framework/storybook/setup.ts
+  s_3c73a2c2477677::t_0aacc45f13ed96 1-13
+framework/storybook/statechart.ts
+  s_62aff6c48b978e::t_47f74da3a699c3 1-43
+framework/storybook/stories.ts
+  s_3c73a2c2477677::t_1d1f3ecd166a7a 1-1255
+framework/storybook/theme.ts
+  s_62aff6c48b978e::t_dec7fda100c079 1-38
+framework/storybook/titles.ts
+  s_62aff6c48b978e::t_31ae2ebce94315 1-187
+framework/storybook/types.ts
+  s_3c73a2c2477677::t_7b8afb59901d20 1-126
+framework/storybook/unhandled.ts
+  s_62aff6c48b978e::t_7470fdf43610a5 1-24
+framework/storybook/vite.d.ts
+  s_62aff6c48b978e::t_a5eb164c94d800 1-8
+framework/storybook/write-stories.ts
+  s_62aff6c48b978e::t_08fd1cb923e237 1-61
+framework/typescript/check-services-session.test.cjs
+  s_62aff6c48b978e::t_fc8c6d2b765471 1-555
+framework/typescript/check-source.test.ts
+  s_62aff6c48b978e::t_dafdb64973d973 1-99
+framework/typescript/check-source.ts
+  s_62aff6c48b978e::t_b94a8af239b76e 1-129
+framework/typescript/check.cjs
+  s_62aff6c48b978e::t_3742e6ebd4bb0a 1-326
+framework/typescript/check.test.helpers.mjs
+  s_62aff6c48b978e::t_1ab4826dc1a4fa 1-188
+framework/typescript/constants.ts
+  s_62aff6c48b978e::t_1e5286d36b0fe6 1-27
+framework/typescript/fixtures/guide.json
+  s_62aff6c48b978e::t_c2af48cc1b90ab 1-6
+framework/typescript/folder-routes.test.cjs
+  s_62aff6c48b978e::t_d05a336562cb40 1-479
+framework/typescript/index.cjs
+  s_62aff6c48b978e::t_ebced6ddfd991a 1-958
+framework/typescript/layer-types.test.cjs
+  s_62aff6c48b978e::t_4f044b4f321f54 1-1249
+framework/typescript/no-unnecessary-optional-chain.cjs
+  s_62aff6c48b978e::t_6eb3ae832c2886 1-19
+framework/typescript/session.cjs
+  s_62aff6c48b978e::t_81d53f231ac7c8 1-73
+framework/typescript/transform.cjs
+  s_62aff6c48b978e::t_44111b4a27c9bb 1-1466
+framework/typescript/transform.test.cjs
+  s_62aff6c48b978e::t_6a4dfe044b587c 1-500
+license
+  s_62aff6c48b978e::t_7c5b781bbc3af8 1-202
+package-lock.json
+  s_62aff6c48b978e::t_a02548f1638757 1-8213
+packages/dba1000c/bin/dbatc.js
+  s_3c73a2c2477677::t_b9675150688b24 1-4
+packages/dba1000c/license
+  s_62aff6c48b978e::t_e56b5b663e23d1 1-202
+packages/dba1000c/package.json
+  s_3c73a2c2477677::t_7c83cb0b4de456 1-101
+packages/dba1000c/readme.md
+  s_3c73a2c2477677::t_365709e7e7ca0b 1-9
+packages/dba1000c/src/eslint.d.ts
+  s_3c73a2c2477677::t_3d74fe39f1a9c8 1-2
+packages/dba1000c/src/eslint.js
+  s_3c73a2c2477677::t_1aff14e3495e76 1-2
+packages/dba1000c/src/flags.d.ts
+  s_3c73a2c2477677::t_3bb11dbf92bcb8 1
+packages/dba1000c/src/flags.js
+  s_3c73a2c2477677::t_700cc80de5b7ff 1
+packages/dba1000c/src/folders.d.ts
+  s_3c73a2c2477677::t_63633b26a1d5f6 1-2
+packages/dba1000c/src/folders.js
+  s_3c73a2c2477677::t_5e0d0fae1d60ec 1-2
+packages/dba1000c/src/index.d.ts
+  s_3c73a2c2477677::t_75d53583dbbfbe 1
+packages/dba1000c/src/index.js
+  s_3c73a2c2477677::t_4f7aa84db92637 1
+packages/dba1000c/src/microdata.d.ts
+  s_3c73a2c2477677::t_9d6d7f36964242 1
+packages/dba1000c/src/microdata.js
+  s_3c73a2c2477677::t_d0fc9868df782a 1
+packages/dba1000c/src/oxlint-effect.d.ts
+  s_3c73a2c2477677::t_df920afe6f60d2 1-2
+packages/dba1000c/src/oxlint-effect.js
+  s_3c73a2c2477677::t_09cfb4ccc5b2f0 1-2
+packages/dba1000c/src/oxlint.d.ts
+  s_3c73a2c2477677::t_626586decd8adc 1-2
+packages/dba1000c/src/oxlint.js
+  s_3c73a2c2477677::t_338e70b33e8e0b 1-2
+packages/dba1000c/src/plugin.d.ts
+  s_3c73a2c2477677::t_0fe909e5a4177e 1-2
+packages/dba1000c/src/plugin.js
+  s_3c73a2c2477677::t_5842aa995a1ad6 1-2
+packages/dba1000c/src/session.d.ts
+  s_3c73a2c2477677::t_97996cb47e5fb5 1
+packages/dba1000c/src/session.js
+  s_3c73a2c2477677::t_f6097e0733234b 1
+packages/dba1000c/src/storybook-setup.d.ts
+  s_3c73a2c2477677::t_4b573cd1ea435e 1
+packages/dba1000c/src/storybook-setup.js
+  s_3c73a2c2477677::t_5d786dec358afc 1
+packages/dba1000c/src/storybook.d.ts
+  s_3c73a2c2477677::t_fee0767c45fa61 1
+packages/dba1000c/src/storybook.js
+  s_3c73a2c2477677::t_e67e415b7b4ce6 1
+packages/dba1000c/src/testing-setup.d.ts
+  s_3c73a2c2477677::t_282eafadfb8442 1
+packages/dba1000c/src/testing-setup.js
+  s_3c73a2c2477677::t_4b8fdaf8752c08 1
+packages/dba1000c/src/testing.d.ts
+  s_3c73a2c2477677::t_f399e2bf16a29f 1
+packages/dba1000c/src/testing.js
+  s_3c73a2c2477677::t_57fc71ade61020 1
+packages/dba1000c/src/typescript.cjs
+  s_62aff6c48b978e::t_23e32778cd6133 1
+packages/dba1000c/src/typescript.d.cts
+  s_62aff6c48b978e::t_86351fb99d430a 1-5
+packages/dba1000c/src/ui.d.ts
+  s_3c73a2c2477677::t_494fdb2ab56b79 1
+packages/dba1000c/src/ui.js
+  s_3c73a2c2477677::t_a21a668c37d0bf 1
+packages/dbatc/bin/dbatc.js
+  s_3c73a2c2477677::t_147d8419248133 1-4
+packages/dbatc/license
+  s_62aff6c48b978e::t_b186c078f49f30 1-202
+packages/dbatc/package.json
+  s_3c73a2c2477677::t_212b2f970bc4dc 1-101
+packages/dbatc/readme.md
+  s_3c73a2c2477677::t_76bd7a6cb1306c 1-9
+packages/dbatc/src/eslint.d.ts
+  s_3c73a2c2477677::t_054790f6198691 1-2
+packages/dbatc/src/eslint.js
+  s_3c73a2c2477677::t_7a2de6f23c93c6 1-2
+packages/dbatc/src/flags.d.ts
+  s_3c73a2c2477677::t_8638ef2913d6f0 1
+packages/dbatc/src/flags.js
+  s_3c73a2c2477677::t_8890b39ec2b836 1
+packages/dbatc/src/folders.d.ts
+  s_3c73a2c2477677::t_f2af3018d31e88 1-2
+packages/dbatc/src/folders.js
+  s_3c73a2c2477677::t_d63800ce82c470 1-2
+packages/dbatc/src/index.d.ts
+  s_3c73a2c2477677::t_18338bcd1fbb10 1
+packages/dbatc/src/index.js
+  s_3c73a2c2477677::t_ca7f43e77cee0c 1
+packages/dbatc/src/microdata.d.ts
+  s_3c73a2c2477677::t_a29f6bfe647493 1
+packages/dbatc/src/microdata.js
+  s_3c73a2c2477677::t_7d86a32cac708c 1
+packages/dbatc/src/oxlint-effect.d.ts
+  s_3c73a2c2477677::t_3cf07cfe0675e7 1-2
+packages/dbatc/src/oxlint-effect.js
+  s_3c73a2c2477677::t_6e5d7d32c276e0 1-2
+packages/dbatc/src/oxlint.d.ts
+  s_3c73a2c2477677::t_b9a432d291ea62 1-2
+packages/dbatc/src/oxlint.js
+  s_3c73a2c2477677::t_fea3317efa832e 1-2
+packages/dbatc/src/plugin.d.ts
+  s_3c73a2c2477677::t_279629736e9fc8 1-2
+packages/dbatc/src/plugin.js
+  s_3c73a2c2477677::t_bab6fd5b586368 1-2
+packages/dbatc/src/session.d.ts
+  s_3c73a2c2477677::t_5a70f871ba7bfd 1
+packages/dbatc/src/session.js
+  s_3c73a2c2477677::t_71e5f673560593 1
+packages/dbatc/src/storybook-setup.d.ts
+  s_3c73a2c2477677::t_9f49861d9cd226 1
+packages/dbatc/src/storybook-setup.js
+  s_3c73a2c2477677::t_4d838fe453c857 1
+packages/dbatc/src/storybook.d.ts
+  s_3c73a2c2477677::t_3a78996cd22aa9 1
+packages/dbatc/src/storybook.js
+  s_3c73a2c2477677::t_a2ad854da647ce 1
+packages/dbatc/src/testing-setup.d.ts
+  s_3c73a2c2477677::t_3f7203abd99e58 1
+packages/dbatc/src/testing-setup.js
+  s_3c73a2c2477677::t_15972ec84354da 1
+packages/dbatc/src/testing.d.ts
+  s_3c73a2c2477677::t_89e2ef3b01c37e 1
+packages/dbatc/src/testing.js
+  s_3c73a2c2477677::t_b203a272e811e2 1
+packages/dbatc/src/typescript.cjs
+  s_62aff6c48b978e::t_a8299b549f4cbf 1
+packages/dbatc/src/typescript.d.cts
+  s_62aff6c48b978e::t_f1600e3dcff5ff 1-5
+packages/dbatc/src/ui.d.ts
+  s_3c73a2c2477677::t_031675adf337dd 1
+packages/dbatc/src/ui.js
+  s_3c73a2c2477677::t_bbc5da37211304 1
+packages/death-by-a-thousand-cuts/bin/dbatc.js
+  s_3c73a2c2477677::t_56c6a415184d60 1-46
+packages/death-by-a-thousand-cuts/license
+  s_62aff6c48b978e::t_cdf5e100854669 1-202
+packages/death-by-a-thousand-cuts/src/eslint.d.ts
+  s_3c73a2c2477677::t_04b777030fd3a0 1-37
+packages/death-by-a-thousand-cuts/src/eslint.js
+  s_3c73a2c2477677::t_58eea88e9251e4 1-37
+packages/death-by-a-thousand-cuts/src/flags.d.ts
+  s_3c73a2c2477677::t_cd6dc0360ec35d 1
+packages/death-by-a-thousand-cuts/src/flags.js
+  s_3c73a2c2477677::t_3cccfc1a567bf0 1
+packages/death-by-a-thousand-cuts/src/folders.d.ts
+  s_3c73a2c2477677::t_f19f6080623aa4 1-9
+packages/death-by-a-thousand-cuts/src/folders.js
+  s_3c73a2c2477677::t_f330eee5e52ee3 1-5
+packages/death-by-a-thousand-cuts/src/index.d.ts
+  s_3c73a2c2477677::t_649befe4636ebf 1
+packages/death-by-a-thousand-cuts/src/index.js
+  s_3c73a2c2477677::t_27a07d6849c755 1
+packages/death-by-a-thousand-cuts/src/microdata.d.ts
+  s_3c73a2c2477677::t_7c2065f6067e3a 1-3
+packages/death-by-a-thousand-cuts/src/microdata.js
+  s_3c73a2c2477677::t_fde67025928676 1-2
+packages/death-by-a-thousand-cuts/src/oxlint-effect.d.ts
+  s_3c73a2c2477677::t_b8afda67b5bcac 1
+packages/death-by-a-thousand-cuts/src/oxlint-effect.js
+  s_3c73a2c2477677::t_412e9981a9da99 1
+packages/death-by-a-thousand-cuts/src/oxlint.d.ts
+  s_3c73a2c2477677::t_1e2e693815e4f9 1
+packages/death-by-a-thousand-cuts/src/oxlint.js
+  s_3c73a2c2477677::t_eaf04dc2e0e3fd 1
+packages/death-by-a-thousand-cuts/src/plugin.d.ts
+  s_3c73a2c2477677::t_2b60c03af3420e 1-24
+packages/death-by-a-thousand-cuts/src/plugin.js
+  s_3c73a2c2477677::t_a57f5ca42f1572 1-25
+packages/death-by-a-thousand-cuts/src/session.d.ts
+  s_3c73a2c2477677::t_d9fe2de3d0c1a0 1
+packages/death-by-a-thousand-cuts/src/session.js
+  s_3c73a2c2477677::t_3c57c6818dafff 1
+packages/death-by-a-thousand-cuts/src/storybook-setup.d.ts
+  s_3c73a2c2477677::t_5d58345a30b70d 1
+packages/death-by-a-thousand-cuts/src/storybook-setup.js
+  s_3c73a2c2477677::t_25897a23b9d9ea 1
+packages/death-by-a-thousand-cuts/src/testing-setup.d.ts
+  s_3c73a2c2477677::t_d7c869613b7eed 1
+packages/death-by-a-thousand-cuts/src/testing-setup.js
+  s_3c73a2c2477677::t_c1cdeee4d531c3 1
+packages/death-by-a-thousand-cuts/src/testing.d.ts
+  s_3c73a2c2477677::t_d0937678d17680 1-6
+packages/death-by-a-thousand-cuts/src/testing.js
+  s_3c73a2c2477677::t_d82fb1656dda4c 1-6
+packages/death-by-a-thousand-cuts/src/typescript.cjs
+  s_62aff6c48b978e::t_e268a595830c8e 1
+packages/death-by-a-thousand-cuts/src/typescript.d.cts
+  s_62aff6c48b978e::t_4f7a486564f229 1-5
+packages/death-by-a-thousand-cuts/src/ui.d.ts
+  s_3c73a2c2477677::t_a99209fb9f7503 1
+packages/death-by-a-thousand-cuts/src/ui.js
+  s_3c73a2c2477677::t_6df1127427d867 1
+rules/eslint/destructure-layer-inputs.mjs
+  s_62aff6c48b978e::t_a55a37b0276c3e 1-660
+rules/eslint/destructure-layer-inputs.test.mjs
+  s_3c73a2c2477677::t_5990880326d5bf 1-503
+rules/eslint/export-module-declarations.mjs
+  s_62aff6c48b978e::t_aa84ca90a3cc56 1-120
+rules/eslint/export-module-declarations.test.mjs
+  s_62aff6c48b978e::t_aa3950e5fd7dbe 1-70
+rules/eslint/folder-reach.test.mjs
+  s_62aff6c48b978e::t_67c4ca6f3611e0 1-151
+rules/eslint/no-default-export-in-named-layers.mjs
+  s_62aff6c48b978e::t_a383a296c6a35d 1-22
+rules/eslint/no-default-export-in-named-layers.test.mjs
+  s_62aff6c48b978e::t_43b00cb2b3e34d 1-34
+rules/eslint/no-direct-css-import.mjs
+  s_62aff6c48b978e::t_4274d9e12302eb 1-41
+rules/eslint/no-direct-css-import.test.mjs
+  s_62aff6c48b978e::t_dbe249855fd10a 1-39
+rules/eslint/no-i18n-in-props.mjs
+  s_62aff6c48b978e::t_c3c8ce47306331 1-72
+rules/eslint/no-i18n-in-props.test.mjs
+  s_62aff6c48b978e::t_156ae53897cdaa 1-41
+rules/eslint/nonempty-map-container.mjs
+  s_62aff6c48b978e::t_ad404723d307e2 1-151
+rules/eslint/nonempty-map-container.test.mjs
+  s_62aff6c48b978e::t_d0a882b8c9ebcb 1-41
+rules/eslint/service-operations.mjs
+  s_62aff6c48b978e::t_876a6041637906 1-59
+rules/eslint/service-operations.test.mjs
+  s_62aff6c48b978e::t_05a874320a43b3 1-58
+rules/eslint/sort-jsx-props.mjs
+  s_62aff6c48b978e::t_a4f90f5b2fe2dc 1-145
+rules/eslint/sort-jsx-props.test.mjs
+  s_62aff6c48b978e::t_3c588b04335e98 1-62
+rules/eslint/types-in-types-file.mjs
+  s_62aff6c48b978e::t_6a7595be93ad97 1-30
+rules/eslint/types-in-types-file.test.mjs
+  s_62aff6c48b978e::t_f1e21c40c75a3f 1-69
+rules/oxlint/anti-slop/effect/index.ts
+  s_62aff6c48b978e::t_c2409689b642ce 1-21
+rules/oxlint/anti-slop/effect/rules/no-manual-effect-error-tag.ts
+  s_62aff6c48b978e::t_f0fcfda3dbb179 1-52
+rules/oxlint/anti-slop/effect/rules/no-manual-tag-comparison.ts
+  s_62aff6c48b978e::t_0e02d02854c643 1-45
+rules/oxlint/anti-slop/effect/rules/no-manual-tagged-construction.ts
+  s_62aff6c48b978e::t_0afcdf3ffc5524 1-37
+rules/oxlint/anti-slop/effect/rules/no-service-constructor-imports.ts
+  s_62aff6c48b978e::t_a01ba0c301c8b8 1-52
+rules/oxlint/anti-slop/effect/rules/prefer-effect-match.ts
+  s_62aff6c48b978e::t_80e0064d205e17 1-54
+rules/oxlint/anti-slop/effect/shared/tagged-values.ts
+  s_62aff6c48b978e::t_8cf595f2e5f04b 1-97
+rules/oxlint/anti-slop/index.ts
+  s_62aff6c48b978e::t_6193c6f394f4ca 1-23
+rules/oxlint/anti-slop/license
+  s_62aff6c48b978e::t_67764a24e0c80a 1-21
+rules/oxlint/anti-slop/rules/no-module-mocking.ts
+  s_62aff6c48b978e::t_2d94c5b6e483ba 1-80
+rules/oxlint/anti-slop/rules/no-runtime-typeof.ts
+  s_62aff6c48b978e::t_42d4e2220de264 1-77
+rules/oxlint/anti-slop/rules/no-shape-in-symbol-names.ts
+  s_62aff6c48b978e::t_ae1586faa972db 1-46
+rules/oxlint/anti-slop/rules/no-unknown-parameters.ts
+  s_62aff6c48b978e::t_95c2635c1492e0 1-62
+rules/oxlint/anti-slop/rules/require-readable-spacing.ts
+  s_62aff6c48b978e::t_1b0a71c13651f8 1-86
+rules/oxlint/anti-slop/rules/require-safety-comment-for-type-assertion.ts
+  s_62aff6c48b978e::t_c41a5b9b2856ca 1-131
+rules/oxlint/anti-slop/rules/types.ts
+  s_62aff6c48b978e::t_9e2a5d445d228f 1-14
+rules/oxlint/anti-slop/shared/function-parameters.ts
+  s_62aff6c48b978e::t_a60bc97bdece39 1-49
+rules/oxlint/anti-slop/shared/scope.ts
+  s_62aff6c48b978e::t_0c7ecdb5a3e074 1-15
+rules/oxlint/anti-slop/shared/types.ts
+  s_62aff6c48b978e::t_1142078b23c060 1-3
+rules/oxlint/anti-slop/upstream.md
+  s_62aff6c48b978e::t_c6158aa41ab059 1-13
+rules/oxlint/anti-slop/vendor/eslint-stylistic/license
+  s_62aff6c48b978e::t_b1ca41054061f8 1-22
+rules/oxlint/anti-slop/vendor/eslint-stylistic/padding-line-ast.ts
+  s_62aff6c48b978e::t_50961722f29243 1-51
+rules/oxlint/anti-slop/vendor/eslint-stylistic/padding-line-between-statements.ts
+  s_62aff6c48b978e::t_2ac8d67f408dfd 1-890
+rules/oxlint/anti-slop/vendor/eslint-stylistic/padding-line-options.d.ts
+  s_62aff6c48b978e::t_c7c77e8619129e 1-87
+rules/oxlint/anti-slop/vendor/eslint-stylistic/types.ts
+  s_62aff6c48b978e::t_779adcd0ff387c 1-44
+rules/oxlint/anti-slop/vendor/eslint-stylistic/upstream.md
+  s_62aff6c48b978e::t_ba1f74841438c1 1-28
+rules/oxlint/config.test.mjs
+  s_62aff6c48b978e::t_0e27fb63bcd881 1-50
+rules/oxlint/strictness.test.mjs
+  s_62aff6c48b978e::t_7a168ea9018da3 1-424
+tools/build-packages.ts
+  s_3c73a2c2477677::t_1a4ef6e490c36a 1-162
+tools/test-framework.ts
+  s_3c73a2c2477677::t_63c5551ac6274d 1-27
+tsconfig.javascript.json
+  s_3c73a2c2477677::t_93f8ecbed92a6f 1-16
+tsconfig.node.json
+  s_62aff6c48b978e::t_281a0d0ee9a80d 1-9
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.6",
+  "base_commit_sha": "0d4d72965a13b1ede5b9ce6f9dd8119c4c7013be",
+  "prompts": {},
+  "sessions": {
+    "s_3c73a2c2477677": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a27ac2-ff52-76c3-8eda-571b2d84e60a",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "Fernando Camargo Del Buono <fernando.camargo@deliveryhero.com>"
+    },
+    "s_62aff6c48b978e": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "98251dee-3927-41bb-893b-547cc0a31d39",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Fernando Camargo Del Buono <fernando.camargo@deliveryhero.com>"
+    }
+  }
+}

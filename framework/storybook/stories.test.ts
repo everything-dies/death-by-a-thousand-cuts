@@ -56,6 +56,7 @@ const network = {
 const workshop = (context: TestContext) => {
   const cwd = mkdtempSync(path.join(tmpdir(), "framework-workshop-"));
   context.after(rmSync.bind(undefined, cwd, { force: true, recursive: true }));
+  symlinkSync(path.resolve("node_modules"), path.join(cwd, "node_modules"));
 
   for (const folder of [
     "root",

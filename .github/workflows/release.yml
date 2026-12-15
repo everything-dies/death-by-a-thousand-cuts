@@ -9,7 +9,7 @@ permissions:
   id-token: write
 
 jobs:
-  publish:
+  check:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -17,7 +17,39 @@ jobs:
         with:
           node-version: 24
           cache: npm
-      - run: npm ci && npm run check
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm run build:packages
+      - run: npm run test:packages
+      - run: npm run test:unit
+
+  framework-tests:
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3, 4]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run test:framework
+        env:
+          NODE_OPTIONS: --test-shard=${{ matrix.shard }}/4
+
+  publish:
+    needs: [check, framework-tests]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci && npm run build:packages
       - name: Configure npm token if provided
         env:
           NPM_TOKEN: ${{ secrets.NPM_TOKEN }}

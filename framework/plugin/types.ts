@@ -402,6 +402,9 @@ export type Classification = Partial<
   describeRead?: (
     file: string,
   ) => undefined | { interim: boolean; live: boolean };
+  readonly environment?: {
+    readonly config?: Partial<Pick<ResolvedConfig, "command">>;
+  };
   isReached?: (directory: string) => boolean;
 };
 

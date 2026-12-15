@@ -34,7 +34,7 @@ const rewrite = (text: string) =>
 const staged = new Set(files);
 const resolveImports = (file: string, text: string) =>
   rewrite(text).replace(
-    /(\bfrom\s+|\bimport\s*\(\s*|\brequire\s*\(\s*|\bimport\s+)(["'])(\.\.?\/[^"'\n]+)\2/g,
+    /(\bfrom\s+|\bimport\s*\(\s*|\brequire\s*\(\s*|\bimport\.meta\.hot\.accept\s*\(\s*|\bimport\s+)(["'])(\.\.?\/[^"'\n]+)\2/g,
     (literal, prefix: string, quote: string, specifier: string) => {
       const base = path.join(
         path.dirname(file),
@@ -98,7 +98,7 @@ const installedReferences = (file: string, text: string) => {
   );
   if (file.startsWith("framework/plugin/")) {
     result = result.replace(
-      /(path\.(?:join|resolve)\(\s*(?:path\.dirname\([^"'\n]+?|runtime|directory),\s*|\["(?:flags|session|testing|ui)", )(["'])([\w-]+\.tsx?)\2/g,
+      /(path\.(?:join|resolve)\(\s*(?:path\.dirname\((?:path\.resolve\()?(?:options\.)?runtime\)?\)|runtime|directory),\s*|\["(?:flags|session|testing|ui)", )(["'])([\w-]+\.tsx?)\2/g,
       (literal, prefix: string, quote: string, name: string) =>
         runtimeNames.has(name)
           ? `${prefix}${quote}${name.replace(/\.tsx?$/, ".js")}${quote}`

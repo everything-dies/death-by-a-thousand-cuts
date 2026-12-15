@@ -715,10 +715,19 @@ export const isPrepared = (value: unknown): value is Prepared => {
 export const sourceOf = (runtime: string) =>
   path.join(path.dirname(runtime), "interim.ts");
 
+// Vite development resolves installed modules with a versioned ID.
+const developmentPlans = new WeakMap<object, Map<string, Prepared>>();
+
 export const readPrepared = (
   context: Classification | undefined,
   source: string,
 ) => {
+  const cached = context?.environment
+    ? developmentPlans.get(context.environment)?.get(source)
+    : undefined;
+
+  if (cached) return cached;
+
   const prepared: unknown = context?.getModuleInfo?.(source)?.meta[PREPARED];
 
   return isPrepared(prepared) ? prepared : undefined;
@@ -758,12 +767,28 @@ export const load = (root: string, source: string) =>
   };
 
 export const initialize = async (
-  context: Pick<Context, "getModuleInfo" | "load">,
+  context: Pick<Context, "getModuleInfo" | "load"> & {
+    readonly environment?: Context["environment"];
+  },
   source: string,
+  root?: string,
 ) => {
   const prepared = readPrepared(context, source);
 
   if (prepared) return prepared;
+
+  const { environment } = context;
+
+  if (root && environment?.config.command === "serve") {
+    const plan = prepare(root);
+    const plans = developmentPlans.get(environment) ?? new Map();
+
+    plans.set(source, plan);
+    developmentPlans.set(environment, plans);
+
+    return plan;
+  }
+
   await context.load({ id: source, resolveDependencies: false });
 
   return readPrepared(context, source);
@@ -778,9 +803,14 @@ export const start = (root: string, source: string) =>
   };
 
 export const clear = (
-  context: Pick<Context, "getModuleIds" | "getModuleInfo">,
+  context: Pick<Context, "getModuleIds" | "getModuleInfo"> & {
+    readonly environment?: Context["environment"];
+  },
   source: string,
 ) => {
+  if (context.environment)
+    developmentPlans.get(context.environment)?.delete(source);
+
   for (const id of context.getModuleIds()) {
     const info = context.getModuleInfo(id);
 
@@ -797,7 +827,9 @@ export const transformPrepared = (
   source: string,
 ) =>
   async function (
-    this: Pick<Context, "getModuleInfo" | "load">,
+    this: Pick<Context, "getModuleInfo" | "load"> & {
+      readonly environment?: Context["environment"];
+    },
     code: string,
     id: string,
   ) {
@@ -807,7 +839,7 @@ export const transformPrepared = (
     const { layer } = locate(file);
 
     if (layer !== "render" && (layer !== "async" || query)) return null;
-    const prepared = await initialize(this, source);
+    const prepared = await initialize(this, source, options.root);
 
     if (!prepared) throw Error(`${source}: missing interim plan`);
 

@@ -3796,3 +3796,108 @@ test.each([false, true])(
   "a route data failure keeps its resolved permission and recovers inline, nested %s",
   verifyAuthorizedReadFailure,
 );
+
+test("a folder without render/skins emits zero render-skin runtime code", () => {
+  const cwd = mkdtempSync(path.join(tmpdir(), "framework-no-render-skins-"));
+  roots.push(cwd);
+  const dir = path.join(cwd, "src/components/plain");
+  mkdirSync(dir, { recursive: true });
+  writeFileSync(path.join(dir, "render.tsx"), "export default () => <p>Plain</p>;\n");
+
+  const plugin = framework({
+    cwd,
+    root: "src",
+    runtime: path.resolve(import.meta.dirname, "..", "index.ts"),
+  });
+
+  const result = plugin.transform.call(
+    {
+      addWatchFile() {},
+      environment: { config: { mode: "development" } },
+      error() {
+        throw new Error("Transform failed");
+      },
+    },
+    "export default () => <p>Plain</p>;\n",
+    path.join(dir, "render.tsx"),
+  );
+
+  const code = result?.code ?? "";
+  expect(code).not.toContain("FrameworkRenderSkin");
+  expect(code).not.toContain("useRenderSkin");
+  expect(code).not.toContain("followRenderSkins");
+  expect(code).not.toContain("renderSkins");
+});
+
+test("render/skins/<name>.tsx lazy-loads on switch, receives props/i18n/handlers, and falls back to render.tsx", async () => {
+  const previous = readSession("settings/style/skin");
+  const unlisten = listener.startListening({
+    effect: skinsRuntime.dispatchSkinChange,
+    predicate: skinsRuntime.hasSkinReady,
+  });
+
+  onTestFinished(() => {
+    unlisten();
+    skinsRuntime.registeredRenderSkins.length = 0;
+    selectSkin(previous);
+  });
+
+  selectSkin("default");
+  const ping = vi.fn<() => void>();
+  const requested: string[] = [];
+
+  const Folder = compile(
+    "render-skin-card",
+    {
+      "handlers.ts":
+        'import spies from "test:spies"; export const ping = () => () => spies.services.ping();',
+      "i18n.ts": 'export default { badge: "Alt badge" };',
+      "props.ts":
+        "export type Props = { label: string }; export default ({ label }: Props) => ({ text: label.toUpperCase() });",
+      "render.tsx":
+        'export default ({ text }) => <p data-skin="base">{text}</p>;',
+      "render/skins/alt.tsx":
+        'export default ({ handlers, i18n, text }) => <div data-skin="alt"><span>{text}:{i18n.badge}</span><button onClick={handlers.ping}>Ping</button></div>;',
+    },
+    { ping },
+    {
+      imports: (file) => {
+        requested.push(file);
+
+        return Promise.resolve();
+      },
+    },
+  );
+
+  const shown = render(
+    <Redux.Provider store={store}>
+      <Query.QueryClientProvider client={queries}>
+        <ReactAria.I18nProvider locale="en-US">
+          <React.Suspense fallback="Loading">
+            <Folder label="hello" />
+          </React.Suspense>
+        </ReactAria.I18nProvider>
+      </Query.QueryClientProvider>
+    </Redux.Provider>,
+  );
+
+  await settle();
+  expect(shown.getByText("HELLO").getAttribute("data-skin")).toBe("base");
+  expect(requested.some((file) => file.endsWith("render/skins/alt.tsx"))).toBe(
+    false,
+  );
+
+  await act(async () => selectSkin("alt"));
+  await settle();
+  expect(
+    requested.some((file) => file.endsWith("render/skins/alt.tsx")),
+  ).toBe(true);
+  expect(shown.getByText("HELLO:Alt badge")).toBeTruthy();
+
+  fireEvent.click(shown.getByRole("button", { name: "Ping" }));
+  expect(ping).toHaveBeenCalledOnce();
+
+  await act(async () => selectSkin("default"));
+  await settle();
+  expect(shown.getByText("HELLO").getAttribute("data-skin")).toBe("base");
+});

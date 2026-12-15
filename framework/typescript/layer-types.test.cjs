@@ -1247,3 +1247,105 @@ const verifyTelemetryLayerTypes = (context) => {
 module.exports.verifyTelemetryLayerTypes = verifyTelemetryLayerTypes;
 
 test("telemetry roles receive contextual types", verifyTelemetryLayerTypes);
+
+const verifyRenderSkinTypes = (context) => {
+  const cwd = mkdtempSync(path.join(tmpdir(), "framework-render-skin-types-"));
+  const component = path.join(cwd, "src/components/card");
+  const skinFolder = path.join(component, "render/skins");
+  const types = path.join(__dirname, "../runtime/types.ts");
+
+  context.after(() => rmSync(cwd, { force: true, recursive: true }));
+  mkdirSync(path.join(skinFolder, "fancy"), { recursive: true });
+  writeFileSync(
+    path.join(cwd, "runtime.d.ts"),
+    `export * from ${JSON.stringify(types)};\n`,
+  );
+  writeFileSync(
+    path.join(cwd, "tsconfig.json"),
+    JSON.stringify({
+      compilerOptions: {
+        allowImportingTsExtensions: true,
+        jsx: "preserve",
+        lib: ["ES2023", "DOM"],
+        module: "esnext",
+        moduleResolution: "bundler",
+        noEmit: true,
+        paths: { framework: ["./runtime.d.ts"] },
+        plugins: [{ name: "framework-typescript-plugin", root: "src" }],
+        strict: true,
+        target: "ES2023",
+        types: [],
+      },
+      include: ["src"],
+    }),
+  );
+  writeFileSync(
+    path.join(component, "props.ts"),
+    "export type Props = { count: number };\nexport default ({ count }) => ({ doubled: count * 2 });\n",
+  );
+  writeFileSync(
+    path.join(component, "i18n.ts"),
+    'export default { heading: "Card heading" };\n',
+  );
+  writeFileSync(
+    path.join(component, "handlers.ts"),
+    "export const save = () => () => {};\n",
+  );
+  writeFileSync(
+    path.join(component, "render.tsx"),
+    "export default ({ doubled }) => <div data-doubled={doubled} />;\n",
+  );
+  writeFileSync(
+    path.join(skinFolder, "alt.tsx"),
+    "export default ({ className, doubled, handlers, i18n }) => <section className={className} data-doubled={doubled}><button onClick={handlers.save}>{i18n.heading}</button></section>;\n",
+  );
+  writeFileSync(
+    path.join(skinFolder, "fancy/index.tsx"),
+    "export default ({ doubled }) => <span data-count={doubled} />;\n",
+  );
+
+  const check = () =>
+    spawnSync(
+      process.execPath,
+      [path.join(__dirname, "check.cjs"), "-p", cwd],
+      { encoding: "utf8" },
+    );
+
+  const valid = check();
+
+  assert.equal(valid.status, 0, valid.stdout + valid.stderr);
+
+  writeFileSync(
+    path.join(skinFolder, "alt.tsx"),
+    "export default ({ missingField }) => <span>{missingField}</span>;\n",
+  );
+  const invalidProps = check();
+
+  assert.notEqual(invalidProps.status, 0);
+  assert.match(invalidProps.stdout + invalidProps.stderr, /missingField/);
+
+  writeFileSync(
+    path.join(skinFolder, "alt.tsx"),
+    "export default ({ i18n }) => <span>{i18n.missingMessage}</span>;\n",
+  );
+  const invalidMessage = check();
+
+  assert.notEqual(invalidMessage.status, 0);
+  assert.match(invalidMessage.stdout + invalidMessage.stderr, /missingMessage/);
+
+  writeFileSync(
+    path.join(skinFolder, "alt.tsx"),
+    "export default ({ handlers }) => <button onClick={handlers.missingHandler} />;\n",
+  );
+  const invalidHandler = check();
+
+  assert.notEqual(invalidHandler.status, 0);
+  assert.match(invalidHandler.stdout + invalidHandler.stderr, /missingHandler/);
+};
+
+module.exports.verifyRenderSkinTypes = verifyRenderSkinTypes;
+
+test(
+  "render/skins/* receives inferred props, handlers, i18n, and className types",
+  verifyRenderSkinTypes,
+);

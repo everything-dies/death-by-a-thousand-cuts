@@ -343,7 +343,10 @@ export const isInitialSkinModule = (
 
   if (!asset) return false;
 
-  const available = folders.listSkins(path.join(root, asset.folder));
+  const available =
+    asset.kind === "render"
+      ? folders.listRenderSkins(path.join(root, asset.folder))
+      : folders.listSkins(path.join(root, asset.folder));
 
   const expected = available.some(hasSkinName.bind(undefined, initialSkin))
     ? initialSkin

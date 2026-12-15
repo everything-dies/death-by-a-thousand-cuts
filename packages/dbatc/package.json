@@ -1,6 +1,6 @@
 {
   "name": "@everything-dies/dbatc",
-  "version": "0.2.1",
+  "version": "0.3.0",
   "description": "Short npm alias for @everything-dies/death-by-a-thousand-cuts.",
   "license": "Apache-2.0",
   "type": "module",
@@ -17,6 +17,7 @@
     "storybook"
   ],
   "exports": {
+    "./tsconfig.json": "./tsconfig.json",
     ".": {
       "types": "./src/index.d.ts",
       "default": "./src/index.js"
@@ -96,6 +97,7 @@
     "death-by-a-thousand-cuts": "./bin/dbatc.js"
   },
   "files": [
+    "tsconfig.json",
     "readme.md",
     "license",
     "src",
@@ -108,6 +110,6 @@
     "node": "^22.18.0 || >=24.0.0"
   },
   "dependencies": {
-    "@everything-dies/death-by-a-thousand-cuts": "0.2.1"
+    "@everything-dies/death-by-a-thousand-cuts": "0.3.0"
   }
 }

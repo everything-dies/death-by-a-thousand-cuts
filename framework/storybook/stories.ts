@@ -48,6 +48,7 @@ export const {
   isComponentFolder,
   isDirectory,
   listComponentFolders,
+  listRenderSkins,
   listSkins,
   listTranslations,
   posix,
@@ -412,6 +413,8 @@ function filesOf(dir: string) {
   addModules(dir);
 
   for (const skin of listSkins(dir)) add(skin.file, "skin");
+
+  for (const skin of listRenderSkins(dir)) add(skin.file, "skin");
 
   for (const translation of listTranslations(dir))
     add(translation.file, "translation");

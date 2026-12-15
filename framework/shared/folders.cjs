@@ -458,11 +458,8 @@ const matchesServiceExport = (directory, name, child) =>
   camelCase(child) === name &&
   isDirectory(path.join(directory, child));
 
-/** `style/skins/<name>/index.ts` (or `style/skins/<name>.ts`), each loaded on demand. */
-/** @param {string} dir */
-function listSkins(dir) {
-  const skins = path.join(dir, "style", "skins");
-
+/** @param {string} skins */
+function listSkinsIn(skins) {
   if (!isDirectory(skins)) return [];
 
   /** @type {Set<string>} */
@@ -476,6 +473,45 @@ function listSkins(dir) {
     .sort()
     .map(describeSkinLayer.bind(undefined, skins))
     .filter(hasFile);
+}
+
+/** `style/skins/<name>/index.ts` (or `style/skins/<name>.ts`), each loaded on demand. */
+/** @param {string} dir */
+function listSkins(dir) {
+  return listSkinsIn(path.join(dir, "style", "skins"));
+}
+
+/** `render/skins/<name>/index.tsx` (or `render/skins/<name>.tsx`), each loaded on demand. */
+/** @param {string} dir */
+function listRenderSkins(dir) {
+  return listSkinsIn(path.join(dir, "render", "skins"));
+}
+
+/** Resolves the owning component folder from `<componentDir>/render/skins/<name>.<ext>` or `<componentDir>/render/skins/<name>/index.<ext>`. */
+/** @param {string} root @param {string} file */
+function findRenderSkinOwner(root, file) {
+  const base = path.basename(file);
+
+  if (!isCode(base)) return null;
+
+  const parent = path.dirname(file);
+
+  const skins =
+    path.basename(parent) === "skins"
+      ? parent
+      : isIndex(base) && path.basename(path.dirname(parent)) === "skins"
+        ? path.dirname(parent)
+        : null;
+
+  if (!skins) return null;
+
+  const render = path.dirname(skins);
+
+  if (path.basename(render) !== "render") return null;
+
+  const componentDir = path.dirname(render);
+
+  return isComponentFolder(root, componentDir) ? componentDir : null;
 }
 
 /** @param {import("typescript")} typescript @param {import("typescript").Expression} expression */
@@ -564,10 +600,17 @@ const checkOption = (root, options, { file, name }) =>
         },
       ];
 
+/** @param {string} skins */
+const readSkinEntries = (skins) =>
+  isDirectory(skins)
+    ? readdirSync(skins)
+        .filter(isSkinEntry.bind(undefined, skins))
+        .map(describeSkin.bind(undefined, skins))
+    : [];
+
 /** @param {string} root @param {{ file: string, names: string[] }} options @param {"locale" | "skin"} kind @param {string} directory */
 function checkOptions(root, options, kind, directory) {
   const translations = path.join(directory, "i18n");
-  const skins = path.join(directory, "style/skins");
 
   return kind === "locale"
     ? (isDirectory(translations)
@@ -576,12 +619,12 @@ function checkOptions(root, options, kind, directory) {
             .map(describeTranslation.bind(undefined, translations))
         : []
       ).flatMap(checkOption.bind(undefined, root, options))
-    : (isDirectory(skins)
-        ? readdirSync(skins)
-            .filter(isSkinEntry.bind(undefined, skins))
-            .map(describeSkin.bind(undefined, skins))
-        : []
-      ).flatMap(checkOption.bind(undefined, root, options));
+    : [
+        path.join(directory, "style", "skins"),
+        path.join(directory, "render", "skins"),
+      ]
+        .flatMap(readSkinEntries)
+        .flatMap(checkOption.bind(undefined, root, options));
 }
 
 /** @param {string} entry */
@@ -919,6 +962,9 @@ function featuresOf(root, directory) {
     placeholder: layerOf(root, directory, "placeholder"),
     props: layerOf(root, directory, "props"),
     render: layerOf(root, directory, "render"),
+    renderSkins: listRenderSkins(directory).map(
+      describeRenderSkin.bind(undefined, root),
+    ),
     route: {
       outlet: isDirectory(path.join(directory, "routes")),
       read: read.callable ? read.file : findRead(root, path.dirname(directory)),
@@ -933,10 +979,19 @@ function featuresOf(root, directory) {
   };
 }
 
+/** @param {string} root @param {{ file: string | null, name: string }} entry */
+const describeRenderSkin = (root, { file, name }) => ({
+  ...inspectLayer(root, "render", file),
+  name,
+});
+
 /** @param {string} root @param {string} directory @param {string} layer */
-const layerOf = (root, directory, layer) => {
+const layerOf = (root, directory, layer) =>
+  inspectLayer(root, layer, findLayer(directory, layer));
+
+/** @param {string} root @param {string} layer @param {string | null} file */
+const inspectLayer = (root, layer, file) => {
   const typescript = typescriptFor(root);
-  const file = findLayer(directory, layer);
   /** @type {Set<string>} */
   const read = new Set();
   /** @type {Set<string>} */
@@ -1103,16 +1158,27 @@ function readsOf(
 
     if (!feature.file) continue;
 
-    // A layer that names nothing (`(props) => …`) is given what its folder's files provide, and no
-    // more: the language comes from the folder's own i18n file.
-    const provided = feature.reads.includes("*")
-      ? feature.sources.filter(isProvided.bind(undefined, features))
-      : feature.sources;
+    const entries =
+      layer === "render" ? [feature, ...features.renderSkins] : [feature];
 
-    const sources = provided.filter(acceptSource.bind(undefined, layer));
+    const readSources = new Set();
+    const readNames = new Set();
 
-    byLayer[layer] = sources;
-    names[layer] = feature.reads;
+    for (const entry of entries) {
+      // A layer that names nothing (`(props) => …`) is given what its folder's files provide, and no
+      // more: the language comes from the folder's own i18n file.
+      const provided = entry.reads.includes("*")
+        ? entry.sources.filter(isProvided.bind(undefined, features))
+        : entry.sources;
+
+      for (const source of provided.filter(acceptSource.bind(undefined, layer)))
+        readSources.add(source);
+
+      for (const name of entry.reads) readNames.add(name);
+    }
+
+    byLayer[layer] = SOURCES.filter(readSources.has.bind(readSources));
+    names[layer] = [...readNames].sort();
     calls[layer] = feature.callable;
   }
 
@@ -1495,6 +1561,10 @@ const relativeTo = (root, file) => posix(path.relative(root, file));
 const isStyleFolder = (dir) =>
   path.basename(dir) === "style" || dir.includes(`${path.sep}style${path.sep}`);
 
+/** Whether a folder is `render/skins` or inside one: its files are render skins, not component folders. @param {string} dir */
+const isSkinSubfolder = (dir) =>
+  /(?:^|\/)render\/skins(?:\/|$)/.test(posix(dir));
+
 /**
  * Every folder below `dir`, depth first in name order, without hidden ones.
  * @param {string} dir
@@ -1578,7 +1648,7 @@ const clientFolders = (root) => {
  * @returns {{ file: string; message: string }[]}
  */
 function componentProblems(root, dir) {
-  if (isFormFolder(root, dir)) return [];
+  if (isFormFolder(root, dir) || isSkinSubfolder(dir)) return [];
   /** @type {{ file: string; message: string }[]} */
   const found = [];
   const relative = (file) => relativeTo(root, file);
@@ -1680,7 +1750,8 @@ const isCalledFile = (root, file, dir) => {
     return (
       !isStyleFolder(dir) &&
       isComponentFolder(root, dir) &&
-      FUNCTION_LAYERS.some(isLayer.bind(undefined, dir, file))
+      (FUNCTION_LAYERS.some(isLayer.bind(undefined, dir, file)) ||
+        findRenderSkinOwner(root, file) === dir)
     );
 
   if (parts.includes("helpers")) return false;
@@ -1701,10 +1772,16 @@ const isSliceHelper = (name) =>
   ["index", "reducers", "selectors"].includes(name);
 
 /** @param {string} root @param {string} file */
-const isFunctionLayer = (root, file) =>
-  [path.dirname(file), path.dirname(path.dirname(file))].some(
-    isCalledFile.bind(undefined, root, file),
+const isFunctionLayer = (root, file) => {
+  const skinOwner = findRenderSkinOwner(root, file);
+
+  return (
+    (skinOwner !== null && isCalledFile(root, file, skinOwner)) ||
+    [path.dirname(file), path.dirname(path.dirname(file))].some(
+      isCalledFile.bind(undefined, root, file),
+    )
   );
+};
 
 /** @param {import("typescript").SourceFile} source @param {string} file @param {import("typescript").Node} node @param {boolean} defaultExport */
 const reportExport = (source, file, node, defaultExport) => ({
@@ -2064,9 +2141,10 @@ const takesIdentifier = (typescript, callable) =>
 /** The async boundary conventions share the existing folder check and its parsed source. */
 const injectionProblems = (root, file, program) => {
   const directory =
-    stripExtension(path.basename(file)) === "index"
+    findRenderSkinOwner(root, file) ??
+    (stripExtension(path.basename(file)) === "index"
       ? path.dirname(path.dirname(file))
-      : path.dirname(file);
+      : path.dirname(file));
 
   if (!isComponentFolder(root, directory)) return [];
 
@@ -2124,12 +2202,18 @@ function fileProblems(root, file, program) {
   ];
 
   if (!JSX_FILE.test(file)) return found;
+  const skinOwner = findRenderSkinOwner(root, file);
   const base = stripExtension(path.basename(file));
 
   const directory =
-    base === "index" ? path.dirname(path.dirname(file)) : path.dirname(file);
+    skinOwner ??
+    (base === "index" ? path.dirname(path.dirname(file)) : path.dirname(file));
 
-  const layer = base === "index" ? path.basename(path.dirname(file)) : base;
+  const layer = skinOwner
+    ? "render"
+    : base === "index"
+      ? path.basename(path.dirname(file))
+      : base;
 
   if (
     ["error", "placeholder", "stage"].includes(layer) &&
@@ -2294,6 +2378,7 @@ module.exports = {
   describeInlineHandler,
   describeLayer,
   describeMessages,
+  describeRenderSkin,
   describeSecondComponent,
   describeServiceConflict,
   describeSkin,
@@ -2315,6 +2400,7 @@ module.exports = {
   fileProblems,
   findLayer,
   findRead,
+  findRenderSkinOwner,
   findServiceConflict,
   findServiceRoot,
   FUNCTION_LAYERS,
@@ -2331,6 +2417,7 @@ module.exports = {
   injectionProblems,
   inlineHandlers,
   inspectFiles,
+  inspectLayer,
   inspectTypes,
   isBelowLayer,
   isCalledFile,
@@ -2367,6 +2454,7 @@ module.exports = {
   isServicesDirectory,
   isSkinEntry,
   isSkinLayer,
+  isSkinSubfolder,
   isSliceHelper,
   isSplitRoute,
   isStyleFolder,
@@ -2384,8 +2472,10 @@ module.exports = {
   listClients,
   listComponentFolders,
   listForms,
+  listRenderSkins,
   listServices,
   listSkins,
+  listSkinsIn,
   listTranslations,
   matchesElement,
   matchesLayer,
@@ -2415,6 +2505,7 @@ module.exports = {
   readRouteSegment,
   readServiceIndex,
   readServiceSource,
+  readSkinEntries,
   readsImport,
   readsOf,
   readsOperations,
@@ -2652,7 +2743,7 @@ function readClientFolder(client) {
 }
 
 function isNotStyle(directory) {
-  return !isStyleFolder(directory);
+  return !isStyleFolder(directory) && !isSkinSubfolder(directory);
 }
 
 function isCheckedDirectory(root, directory) {

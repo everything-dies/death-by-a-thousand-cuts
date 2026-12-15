@@ -30,6 +30,10 @@ import type {
   SnapshotRouter,
 } from "./types.ts";
 
+export { queryOptions } from "@tanstack/react-query";
+export { createBrowserRouter, Outlet } from "react-router";
+export { RouterProvider } from "react-router/dom";
+
 export { RAW_ROUTER } from "./constants";
 
 /** The nearest folder's resolved route read. */

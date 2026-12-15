@@ -150,22 +150,23 @@ No runtime magic: Vite reads destructured parameters and emits standard hook cal
 
 Every concern is a filename beside the others:
 
-| File                  | Declares                                                                                    |
-| --------------------- | ------------------------------------------------------------------------------------------- |
-| `types.ts`            | Props passed by the parent component                                                        |
-| `props.ts`            | Pure transform preparing values for `render.tsx`                                            |
-| `async.ts`            | Reads (exposed as `data` / `routes.data`) and writes (`async.<name>`)                       |
-| `handlers.ts`         | Event handlers with automatic `pending.<name>` tracking                                     |
-| `state.ts`            | XState workflow (`state.events.*` dispatchers, live `acl`/`flags`/`props`)                  |
-| `forms/<name>/`       | Defaults + Effect Schema (`field` native inputs, typed `FieldError` keys)                   |
-| `acl.ts`              | Permission rule; descendants read `acl.allowed`                                             |
-| `shortcuts.ts`        | Keyboard shortcuts exposed to command palettes and hotkey registries                        |
-| `telemetry.ts`        | `describe` function naming the component in interaction trails and session narratives       |
-| `i18n.ts` + `<loc>`   | Source messages + locale JSON files checked against ICU arguments                           |
-| `style/skins/<name>/` | Folder-scoped CSS with lazy skin loading and light/dark variables                           |
-| `placeholder.tsx`     | Loading view while a read suspends                                                          |
-| `error.tsx`           | Error fallback with in-place retry                                                          |
-| `mocks.ts`            | Prop variations; Storybook auto-generates folder stories with zero hand-written story files |
+| File                      | Declares                                                                                                                 |
+| ------------------------- | ------------------------------------------------------------------------------------------------------------------------ |
+| `types.ts`                | Props passed by the parent component                                                                                     |
+| `props.ts`                | Pure transform preparing values for `render.tsx`                                                                         |
+| `async.ts`                | Reads (exposed as `data` / `routes.data`) and writes (`async.<name>`)                                                    |
+| `handlers.ts`             | Event handlers with automatic `pending.<name>` tracking                                                                  |
+| `state.ts`                | XState workflow (`state.events.*` dispatchers, live `acl`/`flags`/`props`)                                               |
+| `forms/<name>/`           | Defaults + Effect Schema (`field` native inputs, typed `FieldError` keys)                                                |
+| `acl.ts`                  | Permission rule; descendants read `acl.allowed`                                                                          |
+| `shortcuts.ts`            | Keyboard shortcuts exposed to command palettes and hotkey registries                                                     |
+| `telemetry.ts`            | `describe` function naming the component in interaction trails and session narratives                                    |
+| `i18n.ts` + `<loc>`       | Source messages + locale JSON files checked against ICU arguments                                                        |
+| `style/skins/<name>/`     | Folder-scoped CSS with lazy skin loading and light/dark variables                                                        |
+| `render/skins/<name>.tsx` | Optional lazy-loaded render-layer override sharing the folder's `props`, `async`, `handlers`, `state`, `acl`, and `i18n` |
+| `placeholder.tsx`         | Loading view while a read suspends                                                                                       |
+| `error.tsx`               | Error fallback with in-place retry                                                                                       |
+| `mocks.ts`                | Prop variations; Storybook auto-generates folder stories with zero hand-written story files                              |
 
 See the [framework specification](framework/readme.md) for every layer (`ui`, `session`, `flags`, `testing`, `storybook`, `microdata`) and [Your first feature](framework/guide.md) for seven compiled walkthroughs.
 
@@ -201,15 +202,16 @@ export default defineConfig({
 
 `framework()` automatically aliases `framework` and its subpaths (`framework/ui`, `framework/session`, `framework/flags`, `framework/testing`, `framework/testing/setup`) and configures `optimizeDeps.exclude` and `ssr.noExternal`. Use your chosen package prefix in imports (for example `@everything-dies/dbatc/plugin` or `@everything-dies/dba1000c/plugin`). Runtime entrypoints are built for Vite.
 
-> [!TIP]
-> Register `@everything-dies/death-by-a-thousand-cuts/typescript` in `tsconfig.json` `compilerOptions.plugins` and accept **Use Workspace Version** for TypeScript in VS Code so injected parameter types, completions, and convention errors load live in your editor.
+Set `"extends": "@everything-dies/death-by-a-thousand-cuts/tsconfig.json"` in your `tsconfig.json` to inherit framework paths and the TypeScript plugin. Add `.framework-types/**/*.d.ts` to `include` alongside your source files and run `dbatc types` to generate declarations. In VS Code, select **Use Workspace Version** for TypeScript to enable injected parameter types, completions, and convention diagnostics.
+
+The [minimal starter](examples/minimal/) shows the complete setup and a counter with a statechart test.
 
 ### CLI (`dbatc` / `death-by-a-thousand-cuts`)
 
 | Command                           | Purpose                                                                    |
 | --------------------------------- | -------------------------------------------------------------------------- |
 | `dbatc explain <folder> [--json]` | Inspect a component folder’s layers, inputs, bindings, and resolved wiring |
-| `dbatc types --root src`          | Generate folder type declarations and `.cache/framework/tsconfig.json`     |
+| `dbatc types`                     | Generate folder and framework type declarations                            |
 | `dbatc stories --config <file>`   | Generate Storybook stories from component `mocks.ts` files                 |
 | `dbatc check-source`              | Verify source conventions across consumer layers                           |
 | `dbatc check-types -p <tsconfig>` | Type-check consumer folders through the framework TypeScript plugin        |
@@ -235,6 +237,7 @@ which also accepts `--runtime <file>` to override it.
 | `./session`                   | Session store and persistence                                |
 | `./flags`                     | Feature flag snapshots (OpenFeature)                         |
 | `./testing`                   | Folder harness and test providers                            |
+| `./tsconfig.json`             | Shared TypeScript configuration and framework paths          |
 | `./testing/setup`             | Vitest session and failure setup                             |
 | `./folders`                   | Folder discovery, route scanning, and layer classification   |
 | `./plugin`                    | Vite compiler plugins (`core`, `framework`) and `runtime`    |

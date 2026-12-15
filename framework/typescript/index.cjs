@@ -24,20 +24,21 @@ const path = require("node:path");
 
 const frameworkDiagnostics = require("#framework/shared/diagnostics.cjs");
 
+const { isFrameworkPlugin, names } = require("./plugins.cjs");
 const { createMapping, createTransformer } = require("./transform.cjs");
 
 function init(modules) {
-  const PACKAGE = "framework-typescript-plugin";
   const self = realpathSync(__filename);
 
   /** The project's own copy of this plugin, if it has one and it is not this one. */
-  function ownCopy(project) {
+  function ownCopy(project, config) {
     try {
-      const found = require.resolve(PACKAGE, {
-        paths: [path.dirname(project)],
-      });
+      const name = isFrameworkPlugin(config) ? config.name : names[0];
+      const found = realpathSync(
+        require.resolve(name, { paths: [path.dirname(project)] }),
+      );
 
-      return realpathSync(found) === self ? null : realpathSync(found);
+      return found === self ? null : found;
     } catch {
       return null;
     }
@@ -48,7 +49,7 @@ function init(modules) {
 
   function create(info) {
     const project = info.project.getProjectName();
-    const own = ownCopy(project);
+    const own = ownCopy(project, info.config ?? {});
 
     if (!own) return serve(info);
     let copy = copies.get(own);

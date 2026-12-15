@@ -35,6 +35,7 @@ await test("Root's module is wrapped with the environment and the session, and n
     /export function FrameworkLayout\(props\) \{\s+return createFrameworkElement\(FrameworkProviders, null, createFrameworkElement\(FrameworkView, props\)\);/,
   );
   assert.match(code, /export default FrameworkRoot;/);
+  assert.doesNotMatch(code, /from "(?:react-router(?:\/dom)?|@tanstack\/react-query)"/);
 });
 
 await test("Root holds the clients the services read: an earlier client is made once, a hook client is called, names nest", () => {

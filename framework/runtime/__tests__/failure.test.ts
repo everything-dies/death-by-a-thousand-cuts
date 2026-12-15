@@ -1,7 +1,6 @@
 import {
   QueryClientProvider,
   queryOptions,
-  useQueryErrorResetBoundary,
   useSuspenseQuery,
 } from "@tanstack/react-query";
 import {
@@ -46,17 +45,20 @@ import {
   provide as provideLoader,
   read as readLoader,
 } from "#framework/runtime/loader";
-import { queries } from "#framework/runtime/queries";
-import {
+import * as queryRuntime from "#framework/runtime/queries";
+import * as routeRuntime from "#framework/runtime/route";
+import { restoreSession } from "#framework/runtime/session";
+import { ignore, subscribe } from "#framework/runtime/snapshot";
+
+const { queries } = queryRuntime;
+const {
   matchRoute,
   readyRoute,
   registerPreload,
   registerSession,
   RouteFailure,
   useFailure,
-} from "#framework/runtime/route";
-import { restoreSession } from "#framework/runtime/session";
-import { ignore, subscribe } from "#framework/runtime/snapshot";
+} = routeRuntime;
 
 export const load = vi.fn<() => Promise<string>>();
 
@@ -98,22 +100,13 @@ export const requireProvider = (source: string) => {
     case "/framework/runtime/loader.ts":
       return { provide: provideLoader };
     case "/framework/runtime/queries.ts":
-      return { queries };
+      return queryRuntime;
     case "/framework/runtime/route.ts":
-      return {
-        matchRoute,
-        readyRoute,
-        registerPreload,
-        registerSession,
-        RouteFailure,
-        useFailure,
-      };
+      return routeRuntime;
     case "/framework/runtime/session.ts":
       return { restoreSession, Session: pass };
     case "/framework/runtime/snapshot.ts":
       return { ignore, subscribe };
-    case "@tanstack/react-query":
-      return { QueryClientProvider, useQueryErrorResetBoundary };
     case "react":
       return {
         createElement,

@@ -374,6 +374,10 @@ export const declare = (
   const hasGuarded = plans.some(isGuarded);
 
   const routeImports = [
+    "createBrowserRouter as createFrameworkBrowserRouter",
+    "Outlet as FrameworkOutlet",
+    "RouterProvider as FrameworkRouterProvider",
+    "queryOptions as frameworkQueryOptions",
     ...(gate ? ["gateRouter as gateFrameworkRouter"] : []),
     ...(preloadable.length
       ? [
@@ -392,14 +396,7 @@ export const declare = (
     `import { subscribe as subscribeFrameworkActivity, ignore as ignoreFrameworkActivity } from ${JSON.stringify(path.join(runtime, "activity-hook.ts"))};`,
     'import { lazy as lazyFrameworkPending, Suspense as FrameworkPendingBoundary } from "react";',
     `import { subscribe as subscribeFrameworkFailures, ignore as ignoreFrameworkFailures } from ${JSON.stringify(path.join(runtime, "snapshot.ts"))};`,
-    ...(routeImports.length
-      ? [
-          `import { ${routeImports.join(", ")} } from ${JSON.stringify(path.join(runtime, "route.ts"))};`,
-        ]
-      : []),
-    'import { queryOptions as frameworkQueryOptions } from "@tanstack/react-query";',
-    'import { createBrowserRouter as createFrameworkBrowserRouter, Outlet as FrameworkOutlet } from "react-router";',
-    'import { RouterProvider as FrameworkRouterProvider } from "react-router/dom";',
+    `import { ${routeImports.join(", ")} } from ${JSON.stringify(path.join(runtime, "route.ts"))};`,
     ...(gate
       ? [
           `const frameworkSearchRoutes = new Set(${JSON.stringify(searchRoutes)});`,

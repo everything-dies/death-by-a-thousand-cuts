@@ -79,3 +79,38 @@ await test("functional subjects use their selector identities", () => {
     false,
   );
 });
+
+await test("styles allow selectors targeting elements rendered by render skins", async () => {
+  const root = mkdtempSync(path.join(tmpdir(), "check-styles-render-skin-"));
+  const parent = path.join(root, "components/parent");
+  const child = path.join(parent, "components/child");
+  const renderSkin = path.join(parent, "render/skins");
+  mkdirSync(child, { recursive: true });
+  mkdirSync(renderSkin, { recursive: true });
+  writeFileSync(
+    path.join(parent, "render.tsx"),
+    "export default () => <section><p /></section>;",
+  );
+  writeFileSync(
+    path.join(renderSkin, "alt.tsx"),
+    'export default () => <article className="alt-card"><span className="alt-badge" /></article>;',
+  );
+  writeFileSync(
+    path.join(child, "render.tsx"),
+    'export default () => <dl><dt className="child-term" /></dl>;',
+  );
+  writeFileSync(
+    path.join(parent, "style.ts"),
+    'import { css } from "framework"; export default () => css`.alt-card { .alt-badge { color: green; } } .child-term { color: red; }`;',
+  );
+
+  try {
+    const violations = await inspect(root);
+    assert.deepEqual(
+      violations.map(({ rule }) => rule),
+      [".child-term"],
+    );
+  } finally {
+    rmSync(root, { force: true, recursive: true });
+  }
+});

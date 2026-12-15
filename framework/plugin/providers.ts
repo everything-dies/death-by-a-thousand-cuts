@@ -154,8 +154,7 @@ export const provided = (
     ...(hasRootFlags
       ? ['import { OpenFeatureProvider } from "@openfeature/react-sdk";']
       : []),
-    'import { QueryClientProvider, useQueryErrorResetBoundary } from "@tanstack/react-query";',
-    `import { queries } from ${JSON.stringify(path.join(directory, "queries.ts"))};`,
+    `import { queries, QueryClientProvider, useQueryErrorResetBoundary } from ${JSON.stringify(path.join(directory, "queries.ts"))};`,
     ...(rootListeners.length
       ? [
           'import { createElement as createFrameworkElement, Fragment as FrameworkFragment } from "react";',

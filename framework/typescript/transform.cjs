@@ -30,10 +30,14 @@ const {
   declaredProps,
   declaresType,
   findLayer,
+  findRenderSkinOwner,
   isComponentFolder,
   listClients,
   listServices,
 } = folders;
+
+const readsHandlers = (skin) =>
+  skin.reads.includes("handlers") || skin.reads.includes("*");
 
 const quote = (value) => JSON.stringify(value);
 
@@ -131,6 +135,15 @@ function createTransformer(ts, { cache = false, root, runtime = "framework" }) {
       return { name: "writes" };
 
     if (parts[0] !== "components") return null;
+
+    const skinOwner = findRenderSkinOwner(root, file);
+
+    if (skinOwner) {
+      const skin =
+        base === "index" && parts.at(-2) !== "skins" ? parts.at(-2) : base;
+
+      return { dir: skinOwner, name: "render", skin };
+    }
 
     if (parts.at(-3) === "forms" && base === "options") {
       const schema = findLayer(path.dirname(file), "schema");
@@ -331,7 +344,8 @@ function createTransformer(ts, { cache = false, root, runtime = "framework" }) {
         const handlers =
           features.handlers.callable ||
           features.render.reads.includes("handlers") ||
-          features.render.reads.includes("*")
+          features.render.reads.includes("*") ||
+          features.renderSkins.some(readsHandlers)
             ? features.handlers.file
             : null;
 

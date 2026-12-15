@@ -13,7 +13,7 @@ import type folders from "#framework/shared/folders.cjs";
 import type { storeOf } from "#framework/shared/session.cjs";
 import type { Diagnostic, ScannedRoute } from "#framework/shared/types.ts";
 
-import type { listSkins, listTranslations } from "./index.ts";
+import type { listRenderSkins, listSkins, listTranslations } from "./index.ts";
 import type { planRegistry } from "./registry.ts";
 
 export type UserOptions = {
@@ -100,6 +100,7 @@ export type ComponentInputs = {
   /** The placeholder shows the folder's messages, so its boundary reads them for it. */
   placeholderMessages: boolean;
   read: boolean;
+  renderSkins?: ReturnType<typeof listRenderSkins>;
   skins: ReturnType<typeof listSkins>;
   style: null | string;
   styleScope: "component" | "global";
@@ -127,6 +128,7 @@ export type BoundaryInputs = Pick<
   | "placeholder"
   | "placeholderMessages"
   | "read"
+  | "renderSkins"
   | "skins"
   | "telemetryDescribeFile"
   | "telemetryListenFile"

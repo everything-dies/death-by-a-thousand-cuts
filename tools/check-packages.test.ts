@@ -12,6 +12,7 @@ import path from "node:path";
 import { test } from "node:test";
 
 import canonical from "../packages/death-by-a-thousand-cuts/package.json" with { type: "json" };
+import baseConfig from "../packages/death-by-a-thousand-cuts/tsconfig.json" with { type: "json" };
 import dbatc from "../packages/dbatc/package.json" with { type: "json" };
 import dba1000c from "../packages/dba1000c/package.json" with { type: "json" };
 import workspace from "../package.json" with { type: "json" };
@@ -29,6 +30,7 @@ const npm = (cwd: string, ...args: string[]) =>
 const manifests = [canonical, dbatc, dba1000c];
 const subpaths = [
   ".",
+  "./tsconfig.json",
   "./ui",
   "./session",
   "./flags",
@@ -232,8 +234,78 @@ await import(${JSON.stringify(name + "/plugin")}).then(
     'import { css } from "framework"; export default () => css`div { color: red; }`;',
   );
 
+  const starter = path.join(cwd, "starter");
+  const source = path.join(starter, "src/components");
+  mkdirSync(path.join(source, "root"), { recursive: true });
+  mkdirSync(path.join(source, "app"), { recursive: true });
+  writeFileSync(
+    path.join(source, "root/render.tsx"),
+    `import App from "../app";
+import { css } from "framework";
+import type { ReactNode } from "react";
+export const style = css\`main { display: block; }\`;
+export default ({ children }: { children?: ReactNode }) => <main><App />{children}</main>;`,
+  );
+  writeFileSync(
+    path.join(source, "app/render.tsx"),
+    'export default () => <p>Starter</p>;',
+  );
+  const { paths, plugins, ...compilerOptions } = baseConfig.compilerOptions;
+
   for (const { name } of manifests) {
     const bin = path.join("node_modules", name, "bin/dbatc.js");
+    const runStarter = (...args: string[]) =>
+      execFileSync(process.execPath, args, { cwd: starter, encoding: "utf8" });
+    const types = path.join(starter, ".framework-types");
+    const modules = path.join(types, "modules.d.ts");
+    writeFileSync(
+      path.join(starter, "package.json"),
+      JSON.stringify({ type: "module", dependencies: { [name]: "*" } }),
+    );
+    runStarter(path.join("..", bin), "types");
+    const ambient = readFileSync(modules, "utf8");
+    assert.doesNotMatch(ambient, /^(?:import|export) /m);
+    assert.deepEqual(
+      ambient.trim().split("\n").slice(1),
+      ["", "/ui", "/session", "/flags", "/testing", "/testing/setup"].map(
+        (entry) => `declare module "framework${entry}" { export * from "${name}${entry}"; }`,
+      ),
+    );
+    assert.doesNotMatch(
+      readFileSync(path.join(types, "framework.d.ts"), "utf8"),
+      /store\/state|Session/,
+    );
+    assert.doesNotMatch(
+      readFileSync(path.join(types, "src/components/root/index.d.ts"), "utf8"),
+      /react-router/,
+    );
+    const checkStarter = (config: {
+      extends?: string;
+      compilerOptions?: object;
+    }) => {
+      writeFileSync(
+        path.join(starter, "tsconfig.json"),
+        JSON.stringify({
+          ...config,
+          compilerOptions: {
+            types: ["node", "react", "react-dom"],
+            ...config.compilerOptions,
+          },
+          include: ["src", ".framework-types/**/*.d.ts"],
+        }),
+      );
+      runStarter(path.join("..", bin), "check-types", "-p", ".");
+      runStarter("../node_modules/typescript/bin/tsc", "--noEmit");
+    };
+    rmSync(modules);
+    checkStarter({ extends: `${name}/tsconfig.json` });
+    runStarter(path.join("..", bin), "types");
+    checkStarter({
+      compilerOptions: {
+        ...compilerOptions,
+        plugins: [{ name: `${name}/typescript`, root: "src" }],
+      },
+    });
     const scan = execFileSync(
       process.execPath,
       [bin, "scan", "--root", "src"],

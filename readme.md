@@ -218,8 +218,17 @@ Use your chosen package prefix in imports (for example `@everything-dies/dbatc/p
 | `dbatc check-source`              | Verify source conventions across consumer layers                           |
 | `dbatc check-types -p <tsconfig>` | Type-check consumer folders through the framework TypeScript plugin        |
 | `dbatc check-transforms`          | Compile all folders and verify Vite transform output                       |
+| `dbatc check-styles`              | Flag styles and skins that target descendant component markup             |
+| `dbatc check-state-tests`         | Require a colocated test for each callable state layer                    |
+| `dbatc check-route-e2e`           | Check route coverage in browser specs and flag unconditional skips       |
+| `dbatc check-initial-entry`       | Flag calls to injected values on initial state entry and eventless paths  |
 | `dbatc dead`                      | Run Knip + mount-graph dead-code analysis across folders and skins         |
 | `dbatc scan --root src`           | Report unreferenced framework folders as JSON                              |
+
+The four new checks accept `--root <dir>` (default `src`). Route coverage also
+accepts `--e2e <dir>` (default `e2e`). Both paths resolve from the current
+working directory. The CLI supplies the installed runtime to `check-styles`,
+which also accepts `--runtime <file>` to override it.
 
 ### Exports
 

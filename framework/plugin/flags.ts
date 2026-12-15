@@ -22,11 +22,11 @@ import {
 } from "./markers.ts";
 import { locate } from "./paths.ts";
 import { expose } from "./route-data.ts";
-import type { Callable, FlagOptions as Options } from "./types.ts";
+import type { Callable, FlagOptions as Options, Property } from "./types.ts";
 
 export type { FlagOptions as Options } from "./types.ts";
 
-export const find = (callable: Callable) =>
+export const find = (callable: Callable): Property | undefined =>
   patternOf(callable)
     ?.properties.filter(isProperty)
     .find(hasKey.bind(undefined, "flags"));

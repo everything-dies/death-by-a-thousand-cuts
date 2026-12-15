@@ -40,6 +40,18 @@ Use your selected prefix in imports, such as `@everything-dies/dbatc/plugin` or 
 
 Run `npx dbatc explain src/components/example --json` to inspect a component. The CLI also provides `types`, `stories`, `check-source`, `check-types`, `check-transforms`, `dead`, and `scan`. The `death-by-a-thousand-cuts` command accepts the same arguments.
 
+| Command | Purpose |
+| --- | --- |
+| `dbatc check-styles` | Flag styles and skins that target descendant component markup |
+| `dbatc check-state-tests` | Require a colocated test for each callable state layer |
+| `dbatc check-route-e2e` | Check route coverage in browser specs and flag unconditional skips |
+| `dbatc check-initial-entry` | Flag calls to injected values on initial state entry and eventless paths |
+
+These checks accept `--root <dir>` (default `src`). Route coverage also accepts
+`--e2e <dir>` (default `e2e`). Both paths resolve from the current working
+directory. The CLI supplies the installed runtime to `check-styles`, which also
+accepts `--runtime <file>` to override it.
+
 ## Exports
 
 | Subpath                       | Purpose                                                      |

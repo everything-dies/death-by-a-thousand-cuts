@@ -137,6 +137,7 @@
     "knip": "6.52.0",
     "lightningcss": "1.33.0",
     "magic-string": "1.4.5",
+    "postcss": "8.5.34",
     "react-aria": "3.54.0",
     "react-aria-components": "1.23.0",
     "react-error-boundary": "6.1.6",

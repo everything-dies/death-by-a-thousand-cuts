@@ -1291,7 +1291,7 @@ export const verifyOutlets = async (context: TestContext) => {
         completeNavigation(router, resolve);
       };
       export const show = async (address) => {
-        const router = createMemoryRouter(createFrameworkRoutes({}), { basename: "/stockroom", initialEntries: [address] });
+        const router = createMemoryRouter(createFrameworkRoutes({}), { basename: "/example", initialEntries: [address] });
         await new Promise(waitForNavigation.bind(undefined, router));
         const stream = await renderToReadableStream(createElement(FrameworkProviders, null, createElement(RouterProvider, { router })));
         await stream.allReady;
@@ -1301,14 +1301,14 @@ export const verifyOutlets = async (context: TestContext) => {
         return html;
       };
 
-      assert.match(await show("/stockroom/"), /INDEX_ROUTE/);
-      const report = await show("/stockroom/report/42");
+      assert.match(await show("/example/"), /INDEX_ROUTE/);
+      const report = await show("/example/report/42");
       assert.match(report, /<main>/);
       assert.match(report, /REPORT_DATA/);
       assert.match(report, /TRADE_DATA/);
       assert.match(report, />42</);
       assert.doesNotMatch(report, /OTHER_ROUTE|INDEX_ROUTE/);
-      const other = await show("/stockroom/other");
+      const other = await show("/example/other");
       assert.match(other, /OTHER_ROUTE/);
       assert.doesNotMatch(other, /REPORT_DATA|TRADE_DATA|INDEX_ROUTE/);
     `,

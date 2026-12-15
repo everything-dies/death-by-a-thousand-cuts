@@ -1,0 +1,6 @@
+{
+  "components/app/render.tsx": "export default ({ routes: { outlet } }) => outlet;\n",
+  "components/app/routes/index/render.tsx": "export default () => null;\n",
+  "services/auth/index.ts": "export const permissions = () => () => Promise.resolve({ grants: { orders: [\"read\"] } });\nexport const signIn = () => (credentials: { password: string; username: string }, messages: { cookiesBlocked: string; refused: string }) => credentials.username ? Promise.resolve() : Promise.reject(new Error(messages.refused));\n",
+  "services/products/index.ts": "export const inventory = () => () => Promise.resolve([{ id: 1, stock: 3 }]);\nexport const setStock = () => (value: { id: number; stock: number }) => Promise.resolve(value);\n"
+}

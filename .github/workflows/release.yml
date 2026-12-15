@@ -1,0 +1,32 @@
+name: Release
+on:
+  workflow_dispatch:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: read
+  id-token: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci && npm run check
+      - name: Configure npm token if provided
+        env:
+          NPM_TOKEN: ${{ secrets.NPM_TOKEN }}
+        run: |
+          if [ -n "$NPM_TOKEN" ]; then
+            echo "//registry.npmjs.org/:_authToken=${NPM_TOKEN}" >> ~/.npmrc
+          fi
+      - name: Publish packages
+        run: |
+          npm publish ./packages/death-by-a-thousand-cuts --provenance --access public
+          npm publish ./packages/dbatc --provenance --access public
+          npm publish ./packages/dba1000c --provenance --access public

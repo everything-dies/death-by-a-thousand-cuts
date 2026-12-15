@@ -1,0 +1,101 @@
+{
+  "name": "@everything-dies/dbatc",
+  "version": "0.1.0",
+  "description": "Short npm alias for @everything-dies/death-by-a-thousand-cuts.",
+  "license": "Apache-2.0",
+  "type": "module",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/everything-dies/death-by-a-thousand-cuts.git",
+    "directory": "packages/dbatc"
+  },
+  "homepage": "https://github.com/everything-dies/death-by-a-thousand-cuts#readme",
+  "keywords": [
+    "react",
+    "vite",
+    "typescript",
+    "storybook"
+  ],
+  "exports": {
+    ".": {
+      "types": "./src/index.d.ts",
+      "default": "./src/index.js"
+    },
+    "./ui": {
+      "types": "./src/ui.d.ts",
+      "default": "./src/ui.js"
+    },
+    "./session": {
+      "types": "./src/session.d.ts",
+      "default": "./src/session.js"
+    },
+    "./flags": {
+      "types": "./src/flags.d.ts",
+      "default": "./src/flags.js"
+    },
+    "./testing": {
+      "types": "./src/testing.d.ts",
+      "default": "./src/testing.js"
+    },
+    "./testing/setup": {
+      "types": "./src/testing-setup.d.ts",
+      "default": "./src/testing-setup.js"
+    },
+    "./plugin": {
+      "types": "./src/plugin.d.ts",
+      "default": "./src/plugin.js"
+    },
+    "./folders": {
+      "types": "./src/folders.d.ts",
+      "default": "./src/folders.js"
+    },
+    "./typescript": {
+      "types": "./src/typescript.d.cts",
+      "default": "./src/typescript.cjs"
+    },
+    "./storybook": {
+      "types": "./src/storybook.d.ts",
+      "default": "./src/storybook.js"
+    },
+    "./storybook/setup": {
+      "types": "./src/storybook-setup.d.ts",
+      "default": "./src/storybook-setup.js"
+    },
+    "./microdata": {
+      "types": "./src/microdata.d.ts",
+      "default": "./src/microdata.js"
+    },
+    "./microdata/vocabulary.json": "./src/dist/framework/microdata/vocabulary.json",
+    "./eslint": {
+      "types": "./src/eslint.d.ts",
+      "default": "./src/eslint.js"
+    },
+    "./oxlint": {
+      "types": "./src/oxlint.d.ts",
+      "default": "./src/oxlint.js"
+    },
+    "./oxlint/effect": {
+      "types": "./src/oxlint-effect.d.ts",
+      "default": "./src/oxlint-effect.js"
+    }
+  },
+  "bin": {
+    "dbatc": "./bin/dbatc.js",
+    "death-by-a-thousand-cuts": "./bin/dbatc.js"
+  },
+  "files": [
+    "readme.md",
+    "license",
+    "src",
+    "bin"
+  ],
+  "publishConfig": {
+    "access": "public"
+  },
+  "engines": {
+    "node": "^22.18.0 || >=24.0.0"
+  },
+  "dependencies": {
+    "@everything-dies/death-by-a-thousand-cuts": "0.1.0"
+  }
+}

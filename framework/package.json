@@ -1,0 +1,13 @@
+{
+  "name": "framework-typescript-plugin",
+  "version": "0.0.0",
+  "private": true,
+  "description": "The framework's tsserver plugin: types the arguments the framework injects.",
+  "type": "module",
+  "main": "typescript/index.cjs",
+  "imports": {
+    "#framework/runtime/*": "./runtime/*.ts",
+    "#framework/runtime/*.tsx": "./runtime/*.tsx",
+    "#framework/*": "./*"
+  }
+}

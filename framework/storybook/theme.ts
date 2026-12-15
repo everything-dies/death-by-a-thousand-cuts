@@ -1,0 +1,38 @@
+import { create } from "storybook/theming/create";
+
+export const createTheme = ({
+  brandImage,
+  brandTitle = "Component Workshop",
+  brandUrl,
+}: { brandImage?: string; brandTitle?: string; brandUrl?: string } = {}) =>
+  create({
+    appBg: "#f4efe4",
+    appBorderColor: "#d8d0c0",
+    appBorderRadius: 2,
+    appContentBg: "#fbf9f4",
+    appPreviewBg: "#f6f1e6",
+    barBg: "#f4efe4",
+    barHoverColor: "#1b1a16",
+    barSelectedColor: "#ff5a00",
+    barTextColor: "#575248",
+    base: "light",
+    booleanBg: "#ebe4d5",
+    booleanSelectedBg: "#1b1a16",
+    brandImage,
+    brandTarget: "_self",
+    brandTitle,
+    brandUrl,
+    buttonBg: "#fbf9f4",
+    buttonBorder: "#c8bfb0",
+    colorPrimary: "#ff5a00",
+    colorSecondary: "#1b1a16",
+    fontBase: '"Inter Variable", "Inter", ui-sans-serif, system-ui, sans-serif',
+    fontCode: '"IBM Plex Mono", ui-monospace, "SF Mono", Menlo, monospace',
+    inputBg: "#fbf9f4",
+    inputBorder: "#c8bfb0",
+    inputBorderRadius: 2,
+    inputTextColor: "#1b1a16",
+    textColor: "#1b1a16",
+    textInverseColor: "#fbf9f4",
+    textMutedColor: "#5c574d",
+  });

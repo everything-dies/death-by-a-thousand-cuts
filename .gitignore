@@ -1,0 +1,14 @@
+node_modules
+dist
+.framework-types
+.cache/framework/
+storybook-static
+debug-storybook.log
+test-results
+playwright-report
+.playwright-cli/
+*.local
+.DS_Store
+perf/dist
+perf/out
+reports/

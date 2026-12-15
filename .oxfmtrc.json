@@ -1,0 +1,16 @@
+{
+  "$schema": "./node_modules/oxfmt/configuration_schema.json",
+  "printWidth": 80,
+  "singleQuote": false,
+  "trailingComma": "all",
+  "sortPackageJson": false,
+  "ignorePatterns": [
+    "package-lock.json",
+    "public/explainer/",
+    "framework/microdata/vocabulary.json",
+    "tools/oxlint/anti-slop/",
+    "public/authorship/experiment/data/",
+    "public/manifesto/backstage/data/",
+    "public/authorship/backstage/data/"
+  ]
+}

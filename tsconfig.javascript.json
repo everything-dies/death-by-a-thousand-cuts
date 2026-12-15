@@ -1,0 +1,16 @@
+{
+  "extends": "./tsconfig.node.json",
+  "compilerOptions": {
+    "checkJs": true,
+    "noImplicitAny": false,
+    "useUnknownInCatchVariables": false,
+    "tsBuildInfoFile": "./node_modules/.cache/tsc/javascript.tsbuildinfo"
+  },
+  "include": [
+    "framework/shared/*.cjs",
+    "framework/shared/*.mjs",
+    "framework/typescript/*.cjs",
+    "rules/eslint/*.mjs"
+  ],
+  "exclude": ["**/*.test.*", "**/*.test.helpers.*"]
+}

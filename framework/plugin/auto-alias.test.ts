@@ -116,6 +116,23 @@ await test("framework({ root }).config emits aliases, optimizeDeps.exclude, and 
     buildConfig.optimizeDeps?.exclude,
     FRAMEWORK_OPTIMIZE_EXCLUDE,
   );
+
+  const matchesNoExternal = (specifier: string) =>
+    FRAMEWORK_SSR_NO_EXTERNAL.some((rule) =>
+      typeof rule === "string" ? rule === specifier : rule.test(specifier),
+    );
+  assert.equal(matchesNoExternal("framework"), true);
+  assert.equal(matchesNoExternal("framework/testing/setup"), true);
+  assert.equal(
+    matchesNoExternal("@everything-dies/death-by-a-thousand-cuts/testing/setup"),
+    true,
+  );
+  assert.equal(
+    matchesNoExternal("@everything-dies/death-by-a-thousand-cuts/plugin"),
+    false,
+  );
+  assert.equal(matchesNoExternal("@everything-dies/dbatc/plugin"), false);
+  assert.equal(matchesNoExternal("@everything-dies/dba1000c/folders"), false);
 });
 
 await test("core({ root }) and framework({ root }) build without runtime or manual resolve.alias", async (context) => {

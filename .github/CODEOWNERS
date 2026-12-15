@@ -1,0 +1,5 @@
+# Protect CI/release workflows and package integrity checks from unreviewed weakening.
+/.github/workflows/ @fernandocamargo
+/packages/*/package.json @fernandocamargo
+/tools/build-packages.ts @fernandocamargo
+/tools/check-packages.test.ts @fernandocamargo

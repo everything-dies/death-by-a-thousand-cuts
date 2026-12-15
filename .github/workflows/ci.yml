@@ -3,6 +3,11 @@ on:
   push:
     branches: [main]
   pull_request:
+  merge_group:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   check:
@@ -35,3 +40,23 @@ jobs:
       - run: npm run test:framework
         env:
           NODE_OPTIONS: --test-shard=${{ matrix.shard }}/4
+
+  # Single required status check for branch protection across all check jobs and shards.
+  ci-gate:
+    if: always()
+    needs: [check, framework-tests]
+    runs-on: ubuntu-latest
+    steps:
+      - name: Evaluate CI gate
+        env:
+          NEEDS_JSON: ${{ toJson(needs) }}
+        run: |
+          node -e '
+            const needs = JSON.parse(process.env.NEEDS_JSON);
+            const required = ["check", "framework-tests"];
+            const bad = required.filter((name) => needs[name]?.result !== "success");
+            if (bad.length > 0) {
+              console.error("CI gate failed:", bad.map((name) => `${name}=${needs[name]?.result}`).join(", "));
+              process.exit(1);
+            }
+          '

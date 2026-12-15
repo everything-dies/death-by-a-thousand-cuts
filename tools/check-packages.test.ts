@@ -34,6 +34,7 @@ const subpaths = [
   "./storybook",
   "./storybook/setup",
   "./storybook/browser",
+  "./storybook/manager",
   "./storybook/parity",
   "./microdata",
   "./microdata/vocabulary.json",

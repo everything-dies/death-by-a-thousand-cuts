@@ -98,7 +98,7 @@ const installedReferences = (file: string, text: string) => {
   );
   if (file.startsWith("framework/plugin/")) {
     result = result.replace(
-      /(path\.(?:join|resolve)\(\s*(?:path\.dirname\((?:path\.resolve\()?(?:options\.)?runtime\)?\)|runtime|directory),\s*|\["(?:flags|session|testing|ui)", )(["'])([\w-]+\.tsx?)\2/g,
+      /(path\.(?:join|resolve)\(\s*(?:path\.dirname\((?:path\.resolve\()?(?:[\w.]+\.)?runtime\)?\)|runtime|directory),\s*|\["(?:flags|session|testing|ui)", )(["'])([\w-]+\.tsx?)\2/g,
       (literal, prefix: string, quote: string, name: string) =>
         runtimeNames.has(name)
           ? `${prefix}${quote}${name.replace(/\.tsx?$/, ".js")}${quote}`

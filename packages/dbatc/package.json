@@ -1,6 +1,6 @@
 {
   "name": "@everything-dies/dbatc",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "description": "Short npm alias for @everything-dies/death-by-a-thousand-cuts.",
   "license": "Apache-2.0",
   "type": "module",
@@ -65,6 +65,10 @@
       "types": "./src/storybook-browser.d.ts",
       "default": "./src/storybook-browser.js"
     },
+    "./storybook/manager": {
+      "types": "./src/storybook-manager.d.ts",
+      "default": "./src/storybook-manager.js"
+    },
     "./storybook/parity": {
       "types": "./src/storybook-parity.d.ts",
       "default": "./src/storybook-parity.js"
@@ -104,6 +108,6 @@
     "node": "^22.18.0 || >=24.0.0"
   },
   "dependencies": {
-    "@everything-dies/death-by-a-thousand-cuts": "0.1.1"
+    "@everything-dies/death-by-a-thousand-cuts": "0.1.2"
   }
 }

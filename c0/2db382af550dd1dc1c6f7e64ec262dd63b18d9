@@ -1,0 +1,34 @@
+packages/dba1000c/package.json
+  h_13ef50dd902405 3,68-71,111
+packages/dba1000c/src/storybook-manager.d.ts
+  h_13ef50dd902405 1
+packages/dba1000c/src/storybook-manager.js
+  h_13ef50dd902405 1
+packages/dbatc/package.json
+  h_13ef50dd902405 3,68-71,111
+packages/dbatc/src/storybook-manager.d.ts
+  h_13ef50dd902405 1
+packages/dbatc/src/storybook-manager.js
+  h_13ef50dd902405 1
+packages/death-by-a-thousand-cuts/package.json
+  h_13ef50dd902405 3,68-71
+packages/death-by-a-thousand-cuts/src/storybook-manager.d.ts
+  h_13ef50dd902405 1-11
+packages/death-by-a-thousand-cuts/src/storybook-manager.js
+  h_13ef50dd902405 1-11
+tools/build-packages.ts
+  h_13ef50dd902405 101
+tools/check-packages.test.ts
+  h_13ef50dd902405 37
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.6",
+  "base_commit_sha": "c02db382af550dd1dc1c6f7e64ec262dd63b18d9",
+  "prompts": {},
+  "humans": {
+    "h_13ef50dd902405": {
+      "author": "Fernando Camargo Del Buono <fernando.camargo@deliveryhero.com>"
+    }
+  }
+}

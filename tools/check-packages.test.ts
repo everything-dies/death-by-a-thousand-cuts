@@ -201,6 +201,10 @@ test("installed tarballs work in Node, TypeScript, and minimal apps", async (con
     );
     assert.equal(manifest.name, "packed-counter");
     assert.equal(manifest.dependencies[dbatc.name], dbatc.version);
+    assert.match(
+      readFileSync(path.join(generated, "src/main.tsx"), "utf8"),
+      /import \{ bootstrap \} from "framework";[\s\S]*void bootstrap\(Root\);/,
+    );
     assert.ok(
       readFileSync(
         path.join(generated, "src/components/app/state.test.ts"),
@@ -208,6 +212,30 @@ test("installed tarballs work in Node, TypeScript, and minimal apps", async (con
       ).length,
     );
     npm(generated, "run", "typecheck");
+  });
+
+  await context.test("Vitest automatically loads slices from a custom source root", () => {
+    const source = path.join(cwd, "client");
+    const slice = path.join(source, "store/slices/counter");
+    mkdirSync(path.join(slice, "helpers"), { recursive: true });
+    mkdirSync(path.join(slice, "index"));
+    writeFileSync(path.join(slice, "index/index.ts"), "export default () => 42;");
+    writeFileSync(path.join(slice, "helpers/index.ts"), "export const value = 0;");
+    writeFileSync(path.join(cwd, "vitest.config.ts"), `
+import { core } from "${dba1000c.name}/plugin";
+export default {
+  plugins: [core({ root: "client" })],
+  test: { setupFiles: ["framework/testing/auto"] },
+};
+`);
+    writeFileSync(path.join(source, "session.test.ts"), `
+import { expect, test } from "vitest";
+import { store } from "${dba1000c.name}/session";
+test("the generated setup restores the counter slice", () => {
+  expect(store.getState()).toMatchObject({ counter: 42 });
+});
+`);
+    npm(cwd, "exec", "--", "vitest", "run", "client/session.test.ts");
   });
 
   const imports = manifests.flatMap(({ name }) =>
@@ -221,8 +249,13 @@ test("installed tarballs work in Node, TypeScript, and minimal apps", async (con
   const cli = manifests.map(
     ({ name }) => `
 await import(${JSON.stringify(name + "/plugin")}).then(
-  ({ core, createFrameworkAliases, default: framework, runtime }) => {
+  ({ CORE_RUNTIME_PATTERN, core, createFrameworkAliases, default: framework, runtime }) => {
     assert.ok(existsSync(runtime));
+    const runtimePath = ${JSON.stringify(`/node_modules/${name}/src/dist/framework/runtime/`)};
+    assert.ok(CORE_RUNTIME_PATTERN.test(runtimePath + "mount.js"));
+    assert.ok(CORE_RUNTIME_PATTERN.test(runtimePath + "route.js"));
+    for (const optional of ["commands", "dialog", "popover", "toasts"])
+      assert.ok(!CORE_RUNTIME_PATTERN.test(runtimePath + optional + ".js"));
     const aliases = createFrameworkAliases();
     assert.deepEqual(
       aliases.map((entry) => String(entry.find)),
@@ -247,7 +280,21 @@ await import(${JSON.stringify(name + "/plugin")}).then(
     assert.ok(configured.optimizeDeps?.exclude?.includes("framework"));
     assert.ok(configured.ssr?.noExternal);
   },
-);`,
+);
+{
+  const { bootstrap, mount } = await import(${JSON.stringify(name)});
+  const start: (
+    root: import("react").ComponentType,
+    options?: import(${JSON.stringify(name)}).MountOptions,
+  ) => Promise<void> = bootstrap;
+  assert.equal(typeof start, "function");
+  assert.equal(typeof mount, "function");
+  const { ROOT_CLASS, portalContainer } = await import(${JSON.stringify(name + "/ui")});
+  const browser = await import(${JSON.stringify(name + "/storybook/browser")});
+  assert.equal(ROOT_CLASS, "components/root");
+  assert.equal(browser.ROOT_CLASS, ROOT_CLASS);
+  assert.equal(portalContainer(), null);
+}`,
   );
   const storybookAliases = [dbatc, dba1000c].map(
     ({ name }) => `assert.equal(
@@ -332,9 +379,12 @@ export default ({ children }: { children?: ReactNode }) => <main><App />{childre
     assert.doesNotMatch(ambient, /^(?:import|export) /m);
     assert.deepEqual(
       ambient.trim().split("\n").slice(1),
-      ["", "/ui", "/session", "/flags", "/testing", "/testing/setup"].map(
-        (entry) => `declare module "framework${entry}" { export * from "${name}${entry}"; }`,
-      ),
+      [
+        ...["", "/ui", "/session", "/flags", "/testing", "/testing/setup"].map(
+          (entry) => `declare module "framework${entry}" { export * from "${name}${entry}"; }`,
+        ),
+        'declare module "framework/testing/auto";',
+      ],
     );
     assert.doesNotMatch(
       readFileSync(path.join(types, "framework.d.ts"), "utf8"),

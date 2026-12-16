@@ -210,7 +210,7 @@ export const Wait = ({
   );
 
   const container =
-    typeof document === "undefined" ? null : (getContainer() ?? document.body);
+    typeof document === "undefined" ? null : (getContainer?.() ?? document.body);
 
   return container ? createPortal(overlay, container) : overlay;
 };

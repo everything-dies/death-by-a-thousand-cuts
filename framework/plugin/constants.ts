@@ -7,6 +7,9 @@ export const DEFAULT_RUNTIME = path.resolve(
   "../runtime/index.ts",
 );
 
+export const CORE_RUNTIME_PATTERN =
+  /(?:^|[\\/])@everything-dies[\\/](?:death-by-a-thousand-cuts|dbatc|dba1000c)[\\/]src[\\/]dist[\\/]framework[\\/]runtime[\\/](?:activity-bus|activity-hook|activity-listener|boundary|clients|constants|errors|failure|failure-listener|handler-guard|i18n|index|interim|loader|message-folder|mount|platform|prefetch|queries|render-cycles|route|session|skins|style|telemetry-bus|telemetry-scope|telemetry-sensors|transition)\.[jt]sx?$/;
+
 export const RENDER = "FrameworkRender";
 
 export const ICU_QUERY = "framework-icu";

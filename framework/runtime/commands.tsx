@@ -3,6 +3,7 @@ import { lazy, Suspense, useId, useState } from "react";
 
 import { markResource, report } from "./errors";
 import { Isolate } from "./isolate";
+import { portalContainer } from "./portal";
 import { queries } from "./queries";
 import type { Origin, CommandProps as Props } from "./types.ts";
 
@@ -94,7 +95,7 @@ export const open = (
   );
 };
 
-export const Show = (props: Props) => {
+export const Show = ({ getContainer = portalContainer, ...props }: Props) => {
   const { className, hotkey, label } = props;
   const [opening, setOpening] = useState(false);
   const [origin, setOrigin] = useState<null | Origin>(null);
@@ -145,6 +146,7 @@ export const Show = (props: Props) => {
         <Suspense fallback={null}>
           <Bindings
             {...props}
+            getContainer={getContainer}
             origin={origin}
             scope={scope}
             setOrigin={setOrigin}

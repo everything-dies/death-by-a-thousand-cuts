@@ -12,7 +12,7 @@ import { rootOf } from "./fixture.ts";
 
 export const identifiers: string[] = [];
 
-// Vite owns these two modules. The framework creates no virtual modules.
+// Vite adds these modules to the production build.
 export const VITE_MODULES = [
   "\0vite/modulepreload-polyfill.js",
   "\0vite/preload-helper.js",
@@ -95,7 +95,7 @@ export const verify = () => {
   assert.deepEqual(
     [...new Set(identifiers.flatMap(classify))].sort(),
     ALLOWED,
-    "the framework creates no virtual modules beyond those owned by Vite",
+    "the production build contains only Vite's virtual modules",
   );
 };
 

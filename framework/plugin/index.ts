@@ -25,6 +25,7 @@ import {
   rmSync,
   statSync,
 } from "node:fs";
+import { createRequire } from "node:module";
 import path from "node:path";
 import ts from "typescript";
 import type {
@@ -2884,8 +2885,14 @@ export function writeTypes(options: Options) {
   );
 
   const modulesFile = path.join(options.types, "modules.d.ts");
-  const modules = modulesDeclaration(options.cwd) ?? peek(modulesFile);
-  if (modules !== undefined) expected.set(modulesFile, modules);
+  const modules = modulesDeclaration(options.cwd) ?? peek(modulesFile) ?? HEADER;
+  const testingAuto = 'declare module "framework/testing/auto";';
+  expected.set(
+    modulesFile,
+    modules.includes(testingAuto)
+      ? modules
+      : `${modules.trimEnd()}\n${testingAuto}\n`,
+  );
 
   if (store) {
     expected.set(locateStateDeclaration(options), store.state);
@@ -3505,21 +3512,31 @@ export const preBundle = ({ optimizeDeps }: UserConfig) => ({
 });
 
 export const configureFramework = (
-  options: Pick<Options, "root" | "runtime">,
+  options: Pick<Options, "cwd" | "root" | "runtime">,
   config: UserConfig,
   env?: ConfigEnv,
 ): UserConfig => {
+  const alias = createFrameworkAliases(options.runtime);
   const configured: UserConfig = {
     ...preBundle(config),
-    resolve: {
-      alias: createFrameworkAliases(options.runtime),
-    },
+    resolve: { alias },
     ssr: {
       noExternal: FRAMEWORK_SSR_NO_EXTERNAL,
     },
   };
 
   if (env?.command !== "build") return configured;
+
+  const require = createRequire(
+    path.resolve(options.cwd, config.root ?? ".", "package.json"),
+  );
+  const replacement = "@formatjs/icu-messageformat-parser/no-parser.js";
+  try {
+    require.resolve(replacement);
+    alias.push({ find: /^@formatjs\/icu-messageformat-parser$/, replacement });
+  } catch {
+    // Older parser packages can lack the no-parser entry point.
+  }
 
   return {
     ...configured,

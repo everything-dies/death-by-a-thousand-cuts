@@ -243,7 +243,7 @@ export type Change = {
 };
 
 export type CoreOptions = {
-  root: string;
+  root?: string;
   runtime?: string;
   sessionStorageKey?: string;
 };

@@ -729,7 +729,7 @@ export type CommandCache = {
 
 export type CommandProps = {
   className: string;
-  getContainer: () => HTMLElement | null;
+  getContainer?: () => HTMLElement | null;
   hotkey?: "?" | "Mod+K";
   label: string;
   searchable?: boolean;

@@ -211,9 +211,26 @@ export default defineConfig({
 
 `framework()` automatically aliases `framework` and its subpaths (`framework/ui`, `framework/session`, `framework/flags`, `framework/testing`, `framework/testing/setup`) and configures `optimizeDeps.exclude` and `ssr.noExternal`. Use your chosen package prefix in imports (for example `@everything-dies/dbatc/plugin` or `@everything-dies/dba1000c/plugin`). Runtime entrypoints are built for Vite.
 
+Production builds use the FormatJS no-parser entry point when the app can resolve it. Use `CORE_RUNTIME_PATTERN` from `./plugin` as the `test` for a Rolldown chunk group that collects the shared framework runtime modules.
+
 Set `"extends": "@everything-dies/death-by-a-thousand-cuts/tsconfig.json"` in your `tsconfig.json` to inherit framework paths and the TypeScript plugin. Add `.framework-types/**/*.d.ts` to `include` alongside your source files and run `dbatc types` to generate declarations. In VS Code, select **Use Workspace Version** for TypeScript to enable injected parameter types, completions, and convention diagnostics.
 
 The [minimal starter](examples/minimal/) shows the complete setup and a counter with a statechart test.
+
+### App startup and test setup
+
+```tsx
+import { bootstrap } from "framework";
+import Root from "./components/root";
+
+void bootstrap(Root);
+```
+
+`bootstrap` prepares the initial route, mounts `Root` into `#root`, and reports startup failures. Both `bootstrap` and `mount` accept an `element` (a DOM element or its ID) and an `onBeforeMount` callback that can be async. Use `mount` to handle startup rejections yourself.
+
+`portalContainer()` from `framework/ui` finds the element with the `ROOT_CLASS` class and returns `null` when it is absent. `Commands` uses it by default. Import the same `ROOT_CLASS` from your package's `/storybook/browser` entry when setting up a Storybook preview.
+
+With `core()` enabled, add `"framework/testing/auto"` to Vitest's `test.setupFiles`. It discovers the TypeScript slices under `store/slices` in the configured source root (`src` by default) and restores the session before the tests run.
 
 ### CLI (`dbatc` / `death-by-a-thousand-cuts`)
 

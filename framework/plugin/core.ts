@@ -19,14 +19,16 @@ import readOptions from "./read-options.ts";
 import renderObserver from "./render-observer.ts";
 import routeData from "./route-data.ts";
 import session from "./session.ts";
+import testingAuto from "./testing-auto.ts";
 import throttle from "./throttle.ts";
 import type { CoreOptions as Options } from "./types.ts";
 
 export type { CoreOptions as Options } from "./types.ts";
 
-export default (options: Options) => {
+export default (options: Options = {}) => {
   const resolved = {
     ...options,
+    root: options.root ?? "src",
     runtime: options.runtime ?? DEFAULT_RUNTIME,
   };
 
@@ -38,6 +40,7 @@ export default (options: Options) => {
     examples(resolved),
     environment(resolved),
     session(resolved),
+    testingAuto(resolved),
     markers(resolved),
     forms(resolved),
     images(resolved),

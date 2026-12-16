@@ -162,7 +162,7 @@ test("installed tarballs work in Node, TypeScript, and minimal apps", async (con
       packages: { ...lock.packages, "": consumer },
     }),
   );
-  npm(cwd, "install", "--no-audit", "--no-fund", "--offline");
+  npm(cwd, "install", "--no-audit", "--no-fund", "--prefer-offline");
 
   await context.test("the minimal example passes with the installed tarballs", () => {
     const minimal = path.join(cwd, "minimal");

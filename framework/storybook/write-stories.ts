@@ -48,8 +48,13 @@ const configHost = {
   ...ts.sys,
   onUnRecoverableConfigFileDiagnostic: () => undefined,
 };
-const configured = (ts.getParsedCommandLineOfConfigFile(base, {}, configHost)
-  ?.options.plugins ?? []) as (ts.PluginImport & { root?: string })[];
+const parsed = ts.getParsedCommandLineOfConfigFile(base, {}, configHost);
+const configured = (parsed?.options.plugins ?? []) as (ts.PluginImport & {
+  root?: string;
+})[];
+// Preserve rootDirs resolved from the consumer tsconfig so inherited `${configDir}`
+// entries do not re-anchor to `.cache/framework/` when checking generated stories.
+const rootDirs = parsed?.options.rootDirs;
 
 // The checker resolves the plugin root relative to the generated config.
 const plugins = configured.some(isFrameworkPlugin)
@@ -68,6 +73,7 @@ writeFileSync(
     compilerOptions: {
       incremental: true,
       plugins,
+      ...(rootDirs?.length ? { rootDirs } : {}),
       tsBuildInfoFile: path.resolve(
         options.cwd,
         "node_modules/.cache/tsc/app.tsbuildinfo",

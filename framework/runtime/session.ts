@@ -29,13 +29,8 @@ import type {} from "#framework/storybook/vite.d.ts";
 import { SESSION_STORAGE_KEY } from "./constants.ts";
 import { isObject, report } from "./errors.ts";
 import { reducer } from "./reducers.ts";
-import type {
-  Defaults,
-  FlatSession,
-  Slice,
-  SliceActions,
-  SlicePath,
-} from "./types.ts";
+import type { Defaults, Slice } from "./session-types.ts";
+import type { FlatSession, SliceActions, SlicePath } from "./types.ts";
 
 const storage =
   "default" in storageModule
@@ -222,7 +217,8 @@ export const Session = (props: { children: ReactNode }) =>
 
 export { combine } from "./reducers.ts";
 
-export type { Defaults, Slice, SliceActions, SlicePath } from "./types.ts";
+export type { Defaults, Slice } from "./session-types.ts";
+export type { SliceActions, SlicePath } from "./types.ts";
 
 export const hasReducer = (
   module: ModuleNamespace | undefined,

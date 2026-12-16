@@ -1,9 +1,10 @@
 import type { ActionReducerMapBuilder, Reducer } from "@reduxjs/toolkit";
 import { combineSlices, createReducer } from "@reduxjs/toolkit";
 
-import type { FlatSession, Parent } from "./types.ts";
+import type { Parent } from "./session-types.ts";
+import type { FlatSession } from "./types.ts";
 
-export type { Parent } from "./types.ts";
+export type { Parent } from "./session-types.ts";
 
 export const hasParent = (module: {
   frameworkParent?: Parent;

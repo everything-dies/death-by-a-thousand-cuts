@@ -6,11 +6,6 @@
 
 import type { MessageFormatElement } from "@formatjs/icu-messageformat-parser";
 import type {
-  ConfigureStoreOptions,
-  Reducer,
-  UnknownAction,
-} from "@reduxjs/toolkit";
-import type {
   QueryKey,
   QueryObserver,
   QueryObserverOptions,
@@ -25,7 +20,6 @@ import type {
   ReactNode,
   Ref,
 } from "react";
-import type { ToastRegionProps } from "react-aria-components";
 import type { FallbackProps, useErrorBoundary } from "react-error-boundary";
 import type {
   FieldPath,
@@ -53,8 +47,6 @@ import type { RouteHooks } from "#framework/shared/route-hooks.ts";
 import type { whenIdle } from "./activity";
 import type { Clients as ReactClients } from "./clients";
 import type { RAW_ROUTER } from "./constants";
-import type { query as queryMessages } from "./i18n.ts";
-import type { persist } from "./session.ts";
 
 export type RoutePreloader = {
   restore?: () => Promise<void>;
@@ -415,10 +407,10 @@ export type Layers = {
   events?: unknown;
   handlers?: unknown;
   i18n?: unknown;
-  outlet?: boolean;
-  parameters?: string;
+  outlet?: boolean | undefined;
+  parameters?: string | undefined;
   passed?: unknown;
-  path?: string;
+  path?: string | undefined;
   route?: unknown;
   state?: unknown;
 };
@@ -629,11 +621,6 @@ export type FlagValues<Configuration> = {
     : never;
 };
 
-export type Parent = {
-  match: (action: unknown) => action is UnknownAction;
-  reduce: (state: FlatSession, action: UnknownAction) => void;
-};
-
 export type Rules = { path: string; rules: string; skin?: string };
 
 export type SkinModule = { default: () => string };
@@ -684,8 +671,6 @@ export type LoadedRouteError = {
   Component: ComponentType<FallbackProps> | ComponentType<RouteFailureProps>;
   fallback: boolean;
 };
-
-export type MessageQuery = (locale: string) => ReturnType<typeof queryMessages>;
 
 export type MessageFolderProps = {
   Component: ComponentType<Passed>;
@@ -891,14 +876,6 @@ export type QueryEvent = {
   options: QueryObserverOptions | undefined;
   type: "query";
 };
-
-export type Defaults = Parameters<
-  NonNullable<
-    ConfigureStoreOptions<ReturnType<ReturnType<typeof persist>>>["middleware"]
-  >
->[0];
-
-export type Slice = { reducer: Reducer<unknown>; reducerPath: string };
 
 export type WriteOperation = (...parameters: never[]) => QueryState["data"];
 
@@ -1352,17 +1329,6 @@ export type GatedState = { delivered: RouterState };
 
 export type GatedRouter = SnapshotRouter & {
   readonly [RAW_ROUTER]?: SnapshotRouter;
-};
-
-export type ToastItem = Parameters<
-  Exclude<ToastRegionProps<Error>["children"], ReactNode>
->[0];
-
-export type ToastOutletProps = {
-  className: string;
-  getContainer: () => HTMLElement | null;
-  notification: ComponentType<ToastItem>;
-  title: string;
 };
 
 export type SlicePath = Extract<keyof FlatSession, string>;

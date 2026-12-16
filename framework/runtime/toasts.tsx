@@ -3,7 +3,7 @@ import { lazy, Suspense, useSyncExternalStore } from "react";
 
 import { markResource, report, toasts } from "./errors";
 import { Isolate } from "./isolate";
-import type { ToastOutletProps } from "./types";
+import type { ToastOutletProps } from "./toast-region";
 
 export const subscribe = (listener: () => void) => toasts.subscribe(listener);
 

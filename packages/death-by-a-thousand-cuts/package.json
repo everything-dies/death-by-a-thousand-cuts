@@ -1,6 +1,6 @@
 {
   "name": "@everything-dies/death-by-a-thousand-cuts",
-  "version": "0.5.0",
+  "version": "0.5.1",
   "description": "React folder architecture with zero consumer hooks, compiler-wired layers, deterministic testing, and generated Storybook stories.",
   "license": "Apache-2.0",
   "type": "module",
@@ -163,7 +163,7 @@
     "react": "^19.0.0",
     "react-dom": "^19.0.0",
     "storybook": "^11.0.0",
-    "typescript": "^5.8.0",
+    "typescript": "^5.8.0 || ^6.0.0",
     "vite": "^8.0.0",
     "vitest": "^5.0.0"
   },
@@ -177,6 +177,9 @@
     "@testing-library/react": {
       "optional": true
     },
+    "@testing-library/react": {
+      "optional": true
+    },
     "msw": {
       "optional": true
     },
@@ -184,6 +187,9 @@
       "optional": true
     },
     "storybook": {
+      "optional": true
+    },
+    "vitest": {
       "optional": true
     }
   },

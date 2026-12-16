@@ -1,8 +1,23 @@
+import type { ComponentType, ReactNode } from "react";
+import type {
+  ToastRegionProps,
+  UNSTABLE_ToastQueue,
+} from "react-aria-components";
 import { UNSTABLE_ToastRegion as ToastRegion } from "react-aria-components";
 import { UNSAFE_PortalProvider as PortalProvider } from "react-aria/PortalProvider";
 
 import { toasts } from "./errors";
-import type { ToastItem, ToastOutletProps } from "./types";
+
+export type ToastItem = Parameters<
+  Exclude<ToastRegionProps<Error>["children"], ReactNode>
+>[0];
+
+export type ToastOutletProps = {
+  className: string;
+  getContainer: () => HTMLElement | null;
+  notification: ComponentType<ToastItem>;
+  title: string;
+};
 
 export const renderItem = (
   Notification: ToastOutletProps["notification"],
@@ -19,7 +34,11 @@ export const Region = ({
 
   return (
     <PortalProvider getContainer={getContainer}>
-      <ToastRegion className={className} aria-label={title} queue={toasts}>
+      <ToastRegion
+        className={className}
+        aria-label={title}
+        queue={toasts as unknown as UNSTABLE_ToastQueue<Error>}
+      >
         {render}
       </ToastRegion>
     </PortalProvider>

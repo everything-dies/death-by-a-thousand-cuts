@@ -181,7 +181,22 @@ export const failures: Failures = {
   removeEventListener: removeLegacyFailureListener,
 };
 
-export const toasts = new UNSTABLE_ToastQueue<Error>({ maxVisibleToasts: 3 });
+export type QueuedToast<T> = {
+  content: T;
+  key: string;
+};
+
+export type ToastQueue<T> = {
+  add: (content: T, options?: { timeout?: number }) => string;
+  clear: () => void;
+  close: (key: string) => void;
+  subscribe: (listener: () => void) => () => void;
+  visibleToasts: ReadonlyArray<QueuedToast<T>>;
+};
+
+export const toasts: ToastQueue<Error> = new UNSTABLE_ToastQueue<Error>({
+  maxVisibleToasts: 3,
+});
 
 export const REPORTED = Symbol.for("framework.reported");
 

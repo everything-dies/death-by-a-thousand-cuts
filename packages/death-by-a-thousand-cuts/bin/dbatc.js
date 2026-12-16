@@ -4,6 +4,7 @@ import { fileURLToPath } from "node:url";
 
 const [command, ...args] = process.argv.slice(2);
 const scripts = new Map([
+  ["init", "cli/init.js"],
   ["types", "plugin/write-types.js"],
   ["stories", "storybook/write-stories.js"],
   ["check-source", "typescript/check-source.js"],

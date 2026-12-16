@@ -176,6 +176,15 @@ See the [framework specification](framework/readme.md) for every layer (`ui`, `s
 
 Requires **Node `^22.18.0 || >=24.0.0`** on macOS, Linux, or WSL (route folders such as `routes/:id` contain a colon, which native Git for Windows cannot check out).
 
+Start with the minimal counter app.
+
+```sh
+npx --package @everything-dies/dbatc dbatc init my-app
+cd my-app
+npm install
+npm run dev
+```
+
 Choose one package name — both aliases pin the canonical version and expose identical subpaths and CLI commands:
 
 ```sh
@@ -210,6 +219,7 @@ The [minimal starter](examples/minimal/) shows the complete setup and a counter 
 
 | Command                           | Purpose                                                                    |
 | --------------------------------- | -------------------------------------------------------------------------- |
+| `dbatc init <dir>`                | Scaffold a minimal app with a counter and a statechart test                 |
 | `dbatc explain <folder> [--json]` | Inspect a component folder’s layers, inputs, bindings, and resolved wiring |
 | `dbatc types`                     | Generate folder and framework type declarations                            |
 | `dbatc stories --config <file>`   | Generate Storybook stories from component `mocks.ts` files                 |
@@ -223,10 +233,17 @@ The [minimal starter](examples/minimal/) shows the complete setup and a counter 
 | `dbatc dead`                      | Run Knip + mount-graph dead-code analysis across folders and skins         |
 | `dbatc scan --root src`           | Report unreferenced framework folders as JSON                              |
 
-The four new checks accept `--root <dir>` (default `src`). Route coverage also
-accepts `--e2e <dir>` (default `e2e`). Both paths resolve from the current
-working directory. The CLI supplies the installed runtime to `check-styles`,
-which also accepts `--runtime <file>` to override it.
+`dbatc init` defaults to `@everything-dies/dbatc` and derives the app name from
+the target directory. Use `--package <package>` to select an alias or the
+canonical package, `--name <name>` to set the app name, and `--force` to allow a
+non-empty target directory. Existing scaffold files are overwritten with
+`--force`.
+
+The style, state-test, route-coverage, and initial-entry checks accept
+`--root <dir>` (default `src`). Route coverage also accepts `--e2e <dir>`
+(default `e2e`). Both paths resolve from the current working directory. The CLI
+supplies the installed runtime to `check-styles`, which also accepts
+`--runtime <file>` to override it.
 
 ### Exports
 
@@ -254,6 +271,10 @@ which also accepts `--runtime <file>` to override it.
 | `./oxlint/effect`             | Effect-specific Oxlint rules plugin                          |
 
 Install optional peer dependencies for the integrations you enable: `./testing` uses `@testing-library/react`; `./storybook` uses `storybook`, `@storybook/addon-docs`, `msw`, and `msw-storybook-addon`; `./oxlint` uses `@oxlint/plugins`.
+
+Use `synchronize` from `@everything-dies/dbatc/storybook/browser` as a
+Storybook `beforeEach` hook. It restores the session, applies the story's
+`locale`, `mode`, and `skin` globals, and waits for resources to finish loading.
 
 ---
 

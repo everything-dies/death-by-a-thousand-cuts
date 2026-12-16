@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
 import {
+  cpSync,
   mkdirSync,
   mkdtempSync,
   readFileSync,
@@ -113,13 +114,19 @@ test("all three packages expose the same entry points and pack cleanly", () => {
   }
 });
 
-test("installed tarballs work in Node and TypeScript", (context) => {
+test("installed tarballs work in Node, TypeScript, and minimal apps", async (context) => {
   const cwd = mkdtempSync(path.join(tmpdir(), "dbatc-consumer-"));
   context.after(rmSync.bind(undefined, cwd, { recursive: true, force: true }));
 
   const dependencies = Object.fromEntries(
     Object.keys(canonical.peerDependencies)
-      .concat("@playwright/test", "@types/node", "@types/react", "@types/react-dom")
+      .concat(
+        "@playwright/test",
+        "@types/node",
+        "@types/react",
+        "@types/react-dom",
+        "@vitejs/plugin-react",
+      )
       .map((key) => [
         key,
         workspace.devDependencies[
@@ -156,6 +163,52 @@ test("installed tarballs work in Node and TypeScript", (context) => {
     }),
   );
   npm(cwd, "install", "--no-audit", "--no-fund", "--prefer-offline");
+
+  await context.test("the minimal example passes with the installed tarballs", () => {
+    const minimal = path.join(cwd, "minimal");
+    cpSync(path.join(root, "examples/minimal"), minimal, {
+      recursive: true,
+      filter: (source) =>
+        !["node_modules", "dist", ".framework-types", ".cache"].includes(
+          path.basename(source),
+        ),
+    });
+    for (const script of ["typecheck", "test", "build"])
+      npm(minimal, "run", script);
+    for (const check of [
+      "check-styles",
+      "check-state-tests",
+      "check-initial-entry",
+    ])
+      execFileSync(
+        process.execPath,
+        [path.join(cwd, "node_modules/.bin/dbatc"), check],
+        { cwd: minimal, encoding: "utf8" },
+      );
+  });
+
+  await context.test("npx dbatc init scaffolds an app from the packed CLI", () => {
+    const target = "Packed Counter";
+    const output = execFileSync(
+      "npx",
+      ["--offline", "--no", "dbatc", "init", target],
+      { cwd, encoding: "utf8" },
+    );
+    assert.match(output, /Created packed-counter in /);
+    const generated = path.join(cwd, target);
+    const manifest = JSON.parse(
+      readFileSync(path.join(generated, "package.json"), "utf8"),
+    );
+    assert.equal(manifest.name, "packed-counter");
+    assert.equal(manifest.dependencies[dbatc.name], dbatc.version);
+    assert.ok(
+      readFileSync(
+        path.join(generated, "src/components/app/state.test.ts"),
+        "utf8",
+      ).length,
+    );
+    npm(generated, "run", "typecheck");
+  });
 
   const imports = manifests.flatMap(({ name }) =>
     subpaths.map((subpath) => {
@@ -196,12 +249,24 @@ await import(${JSON.stringify(name + "/plugin")}).then(
   },
 );`,
   );
+  const storybookAliases = [dbatc, dba1000c].map(
+    ({ name }) => `assert.equal(
+      (await import(${JSON.stringify(name + "/storybook/browser")})).synchronize,
+      synchronize,
+    );`,
+  );
   writeFileSync(
     path.join(cwd, "smoke.ts"),
     [
       'import assert from "node:assert/strict";',
       'import { existsSync } from "node:fs";',
       ...imports,
+      `import { synchronize } from "${canonical.name}/storybook/browser";`,
+      `const beforeEach: (context: {
+        globals: { locale: string; mode: string; skin: string };
+      }) => Promise<void> = synchronize;`,
+      'assert.equal(typeof beforeEach, "function");',
+      ...storybookAliases,
       ...cli,
     ].join("\n"),
   );

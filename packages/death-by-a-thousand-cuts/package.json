@@ -1,6 +1,6 @@
 {
   "name": "@everything-dies/death-by-a-thousand-cuts",
-  "version": "0.5.1",
+  "version": "0.5.2",
   "description": "React folder architecture with zero consumer hooks, compiler-wired layers, deterministic testing, and generated Storybook stories.",
   "license": "Apache-2.0",
   "type": "module",
@@ -122,6 +122,7 @@
     "@babel/helper-validator-identifier": "7.29.7",
     "@formatjs/icu-messageformat-parser": "3.5.23",
     "@hookform/resolvers": "7.0.10",
+    "@openfeature/core": "1.12.0",
     "@openfeature/react-sdk": "1.4.1",
     "@openfeature/web-sdk": "1.10.0",
     "@reduxjs/toolkit": "2.16.0",

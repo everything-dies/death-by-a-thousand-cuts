@@ -1,16 +1,20 @@
-import type { ComponentType, ReactNode } from "react";
-import type {
-  ToastRegionProps,
-  UNSTABLE_ToastQueue,
-} from "react-aria-components";
+import type { ComponentType } from "react";
+import type { UNSTABLE_ToastQueue } from "react-aria-components";
 import { UNSTABLE_ToastRegion as ToastRegion } from "react-aria-components";
 import { UNSAFE_PortalProvider as PortalProvider } from "react-aria/PortalProvider";
 
 import { toasts } from "./errors";
 
-export type ToastItem = Parameters<
-  Exclude<ToastRegionProps<Error>["children"], ReactNode>
->[0];
+export type QueuedToastItem = {
+  content: Error;
+  key: string;
+  onClose?: () => void;
+  timeout?: number;
+};
+
+export type ToastItem = {
+  toast: QueuedToastItem;
+};
 
 export type ToastOutletProps = {
   className: string;

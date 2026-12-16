@@ -107,7 +107,7 @@ export const startFlow = <
 };
 
 /** The provider Root renders, so a test can render a folder that reads or writes `session`. */
-export { Session } from "./session";
+export { Session } from "./session-public";
 
 export { build, follow } from "./statechart";
 

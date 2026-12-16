@@ -9,6 +9,8 @@ import {
 import path from "node:path";
 import ts from "typescript";
 
+import { readTemplate } from "../framework/cli/init.ts";
+
 const root = path.resolve(import.meta.dirname, "..");
 const packages = path.join(root, "packages");
 const output = path.join(packages, "death-by-a-thousand-cuts/src/dist");
@@ -153,6 +155,11 @@ for (const file of files) {
     resolveImports(file, outputText),
   );
 }
+
+writeFileSync(
+  path.join(output, "framework/cli/init-template.json"),
+  JSON.stringify(readTemplate(root)),
+);
 
 for (const name of ["dbatc", "dba1000c"]) {
   const vocabulary = "framework/microdata/vocabulary.json";

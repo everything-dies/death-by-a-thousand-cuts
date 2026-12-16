@@ -1,6 +1,6 @@
 {
   "name": "@everything-dies/death-by-a-thousand-cuts",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "description": "React folder architecture with zero consumer hooks, compiler-wired layers, deterministic testing, and generated Storybook stories.",
   "license": "Apache-2.0",
   "type": "module",

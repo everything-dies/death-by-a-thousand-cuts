@@ -17,6 +17,7 @@ export { RESPONSES } from "./dist/framework/storybook/constants.js";
 export * from "./dist/framework/storybook/ready.js";
 export { ready as waitForStoryReady } from "./dist/framework/storybook/ready.js";
 export * from "./dist/framework/storybook/router.js";
+export { synchronize } from "./dist/framework/storybook/session.js";
 
 export declare const OverviewCatalog: LazyExoticComponent<typeof Catalog>;
 export type {

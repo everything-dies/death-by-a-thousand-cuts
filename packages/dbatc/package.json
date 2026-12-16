@@ -1,6 +1,6 @@
 {
   "name": "@everything-dies/dbatc",
-  "version": "0.4.0",
+  "version": "0.5.0",
   "description": "Short npm alias for @everything-dies/death-by-a-thousand-cuts.",
   "license": "Apache-2.0",
   "type": "module",
@@ -110,6 +110,6 @@
     "node": "^22.18.0 || >=24.0.0"
   },
   "dependencies": {
-    "@everything-dies/death-by-a-thousand-cuts": "0.4.0"
+    "@everything-dies/death-by-a-thousand-cuts": "0.5.0"
   }
 }

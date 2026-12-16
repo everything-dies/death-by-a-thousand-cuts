@@ -1,6 +1,7 @@
 import type { LazyExoticComponent } from "react";
 import type { OverviewCatalog as Catalog } from "./dist/framework/storybook/overview.js";
 
+export { ROOT_CLASS } from "./dist/framework/runtime/portal.js";
 export { createTheme } from "./dist/framework/storybook/theme.js";
 export {
   render,

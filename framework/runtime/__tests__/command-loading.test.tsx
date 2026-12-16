@@ -19,10 +19,10 @@ import type {
 } from "#framework/runtime/commands.tsx";
 import { OPTIONS } from "#framework/runtime/shortcuts";
 
+import { ROOT_CLASS, portalContainer } from "../portal";
+
 export const run = vi.fn<() => void>();
 export const dismiss = vi.fn<(isOpen: boolean) => void>();
-
-export const find = () => document.querySelector<HTMLElement>("#probe-root");
 
 export const renderCommand = (
   onSelect: CommandViewProps["onSelect"],
@@ -65,10 +65,9 @@ export function Render() {
   );
 
   return (
-    <div id="probe-root">
+    <div className={ROOT_CLASS}>
       <Commands
         className="palette"
-        getContainer={find}
         hotkey="Mod+K"
         label="Commands"
         view={View}
@@ -137,7 +136,9 @@ export async function verifyPendingPanel() {
   render(<Render />);
   await act(loadBindings);
   await act(open);
-  expect(screen.getByText("Commands…")).toBeTruthy();
+  const container = portalContainer();
+  expect(container).not.toBeNull();
+  expect(container?.contains(screen.getByText("Commands…"))).toBe(true);
   act(next);
   const commandsDuringLoad = run.mock.calls.length;
   act(escape);

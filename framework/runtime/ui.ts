@@ -15,6 +15,8 @@ export { default as Deferred, deferred } from "./deferred";
 
 export { default as PopoverBody } from "./popover";
 
+export { ROOT_CLASS, portalContainer } from "./portal";
+
 export const load = () => import("./dialog");
 
 export const DialogScope = lazy(load);

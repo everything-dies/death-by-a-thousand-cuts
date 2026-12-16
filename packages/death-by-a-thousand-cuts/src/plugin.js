@@ -23,4 +23,4 @@ export const runtime = fileURLToPath(
   new URL("./dist/framework/runtime/index.js", import.meta.url),
 );
 
-export { RENDER } from "./dist/framework/plugin/constants.js";
+export { CORE_RUNTIME_PATTERN, RENDER } from "./dist/framework/plugin/constants.js";

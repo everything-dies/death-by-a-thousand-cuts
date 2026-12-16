@@ -113,7 +113,10 @@ export const transformImages = (
   };
 };
 
-export default ({ root, runtime = DEFAULT_RUNTIME }: Options): Plugin => ({
+export default ({
+  root,
+  runtime = DEFAULT_RUNTIME,
+}: Options & { root: string }): Plugin => ({
   enforce: "pre",
   name: "framework:images",
   transform: transformImages.bind(

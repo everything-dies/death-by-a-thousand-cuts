@@ -22,4 +22,4 @@ export type {
 } from "./dist/framework/plugin/types.js";
 export declare const runtime: string;
 
-export { RENDER } from "./dist/framework/plugin/constants.js";
+export { CORE_RUNTIME_PATTERN, RENDER } from "./dist/framework/plugin/constants.js";

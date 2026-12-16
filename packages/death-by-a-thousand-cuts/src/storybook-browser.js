@@ -1,5 +1,6 @@
 import { lazy } from "react";
 
+export { ROOT_CLASS } from "./dist/framework/runtime/portal.js";
 export { createTheme } from "./dist/framework/storybook/theme.js";
 export {
   render,

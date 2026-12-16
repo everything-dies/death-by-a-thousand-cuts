@@ -45,6 +45,10 @@ export type {
 
 export type { I18n, Intl, Message } from "./i18n-types";
 
+export { bootstrap, mount } from "./mount";
+
+export type { MountOptions } from "./mount";
+
 export { identify, queries } from "./queries";
 
 export { isObservingRenderCycles, observeRenderCycles } from "./render-cycles";

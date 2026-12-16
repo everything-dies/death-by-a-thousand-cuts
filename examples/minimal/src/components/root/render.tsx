@@ -1,3 +1,3 @@
-import type { ReactNode } from "react";
+import App from "../app";
 
-export default ({ children }: { children?: ReactNode }) => <>{children}</>;
+export default () => <App />;

@@ -135,6 +135,29 @@ await test("framework({ root }).config emits aliases, optimizeDeps.exclude, and 
   assert.equal(matchesNoExternal("@everything-dies/dba1000c/folders"), false);
 });
 
+await test("framework aliases the ICU parser only for builds that can resolve no-parser", (context) => {
+  const parser = "@formatjs/icu-messageformat-parser";
+  const matches = (entry: { find: string | RegExp }) =>
+    entry.find instanceof RegExp && entry.find.test(parser);
+  const build = { command: "build", mode: "production" } as const;
+  const plugin = framework({ root: "src" });
+  const serveAliases = plugin.config({}).resolve?.alias;
+  assert.ok(Array.isArray(serveAliases));
+  assert.equal(serveAliases.find(matches), undefined);
+
+  const buildAliases = plugin.config({}, build).resolve?.alias;
+  assert.ok(Array.isArray(buildAliases));
+  assert.equal(
+    buildAliases.find(matches)?.replacement,
+    `${parser}/no-parser.js`,
+  );
+
+  const absent = framework({ cwd: rootOf(context), root: "src" });
+  const absentAliases = absent.config({}, build).resolve?.alias;
+  assert.ok(Array.isArray(absentAliases));
+  assert.equal(absentAliases.find(matches), undefined);
+});
+
 await test("core({ root }) and framework({ root }) build without runtime or manual resolve.alias", async (context) => {
   const root = realpathSync(
     rootOf(context, {

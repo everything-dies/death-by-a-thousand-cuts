@@ -7,10 +7,6 @@
  * `declare module 'framework' { interface Env { API_URL: string } }`.
  */
 
-import { installRenderObserver } from "./render-cycles";
-
-installRenderObserver();
-
 export { emitActivity, matchesActivity } from "./activity-bus";
 
 export { wait as whenIdle } from "./activity-hook";

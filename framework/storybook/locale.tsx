@@ -1,8 +1,8 @@
 import type { PropsWithChildren } from "react";
-import { I18nProvider } from "react-aria-components";
 import { useSelector } from "react-redux";
 
 import { SOURCE_LOCALE } from "#framework/runtime/constants";
+import { LocaleProvider } from "#framework/runtime/i18n";
 import type { FlatSession } from "#framework/runtime/types";
 
 export const read = (
@@ -12,5 +12,5 @@ export const read = (
 export const WithLocale = ({ children }: PropsWithChildren) => {
   const locale = useSelector(read);
 
-  return <I18nProvider locale={locale}>{children}</I18nProvider>;
+  return <LocaleProvider locale={locale}>{children}</LocaleProvider>;
 };

@@ -1472,7 +1472,7 @@ export const verifyProviders = async (context: TestContext) => {
     "components/root/render.tsx":
       'export default () => { throw new Error("Root view must not render in the shared providers"); };',
     "locale.test.tsx":
-      'import { useLocale } from "react-aria-components"; export default () => useLocale().locale;',
+      `import { useLocale } from ${JSON.stringify(path.resolve(import.meta.dirname, "../runtime/i18n.ts"))}; export default () => useLocale().locale;`,
     "main.test.ts": `
       import assert from "node:assert/strict";
       import { createElement } from "react";

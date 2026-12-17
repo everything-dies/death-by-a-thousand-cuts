@@ -2,15 +2,19 @@ import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
 import {
   cpSync,
+  existsSync,
   mkdirSync,
   mkdtempSync,
   readFileSync,
   rmSync,
+  statSync,
   writeFileSync,
 } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { test } from "node:test";
+import { pathToFileURL } from "node:url";
+import ts from "typescript";
 
 import canonical from "../packages/death-by-a-thousand-cuts/package.json" with { type: "json" };
 import baseConfig from "../packages/death-by-a-thousand-cuts/tsconfig.json" with { type: "json" };
@@ -439,4 +443,308 @@ export default ({ children }: { children?: ReactNode }) => <main><App />{childre
       });
     }
   }
+});
+
+const packageRoot = path.join(root, "packages/death-by-a-thousand-cuts");
+
+/** The audited value exports of each runtime and lint subpath: adding or removing one means updating this list. */
+const PUBLIC_EXPORTS: Record<string, string[]> = {
+  ".": [
+    "FieldError",
+    "SOURCE_LOCALE",
+    "TelemetryAnchor",
+    "TelemetryScope",
+    "bootstrap",
+    "callbacks",
+    "clearTelemetry",
+    "css",
+    "describeError",
+    "dispatchTelemetry",
+    "emitActivity",
+    "emitRoutePageview",
+    "failures",
+    "getTelemetryHistory",
+    "getTelemetrySession",
+    "identify",
+    "isObservingRenderCycles",
+    "matchesActivity",
+    "matchesTelemetry",
+    "mount",
+    "observeRenderCycles",
+    "prepareRoute",
+    "queries",
+    "readyRoute",
+    "report",
+    "rootTelemetryTarget",
+    "subscribeTelemetryHistory",
+    "toasts",
+    "transition",
+    "useTelemetryHistory",
+    "useTelemetryListener",
+    "useTelemetryRef",
+    "useTelemetryTarget",
+    "whenIdle",
+  ],
+  "./ui": [
+    "Activity",
+    "Commands",
+    "Deferred",
+    "DialogScope",
+    "PopoverBody",
+    "ROOT_CLASS",
+    "ShortcutScope",
+    "TelemetryAnchor",
+    "ToastOutlet",
+    "ViewTransition",
+    "deferred",
+    "load",
+    "portalContainer",
+  ],
+  "./session": [
+    "Session",
+    "isBootstrapped",
+    "readSlice",
+    "restoreSession",
+    "session",
+    "store",
+    "writeSlice",
+  ],
+  "./flags": ["capture", "connect", "evaluate", "include", "read"],
+  "./testing": [
+    "Clients",
+    "FlagProvider",
+    "Interim",
+    "QueryClientProvider",
+    "Session",
+    "TestProviders",
+    "build",
+    "clearActivity",
+    "createTestForm",
+    "follow",
+    "intlOf",
+    "invokeOperation",
+    "loadAccess",
+    "make",
+    "messagesOf",
+    "queries",
+    "read",
+    "readAccess",
+    "registerActivityListener",
+    "renderFolder",
+    "reset",
+    "startFlow",
+    "useBooleanFlagValue",
+  ],
+  "./testing/setup": ["setupSession"],
+  "./folders": [
+    "default",
+    "findLayer",
+    "findRenderSkinOwner",
+    "layerOf",
+    "listComponentFolders",
+    "listRenderSkins",
+    "listSkins",
+    "scanRoutes",
+  ],
+  "./eslint": [
+    "default",
+    "destructureLayerInputs",
+    "exportModuleDeclarations",
+    "noDefaultExportInNamedLayers",
+    "noDirectCssImport",
+    "noForbiddenHooks",
+    "noI18nInProps",
+    "nonemptyMapContainer",
+    "rules",
+    "serviceOperations",
+    "sortJsxProps",
+    "typesInTypesFile",
+  ],
+  "./oxlint": ["default"],
+  "./oxlint/effect": ["default"],
+};
+
+const entryOf = (subpath: string, kind: "default" | "types") => {
+  const target = canonical.exports[subpath as keyof typeof canonical.exports];
+  assert.ok(typeof target === "object", `${subpath} has conditions`);
+  return path.join(packageRoot, target[kind]);
+};
+
+/** The value (not type-only) exports a declaration file offers. */
+const declaredValues = (declaration: string) => {
+  const program = ts.createProgram([declaration], {
+    module: ts.ModuleKind.NodeNext,
+    moduleResolution: ts.ModuleResolutionKind.NodeNext,
+    noEmit: true,
+    skipLibCheck: true,
+    types: [],
+  });
+  const checker = program.getTypeChecker();
+  const source = program.getSourceFile(declaration);
+  assert.ok(source, declaration);
+  const module = checker.getSymbolAtLocation(source);
+  assert.ok(module, `${declaration} is a module`);
+
+  return checker
+    .getExportsOfModule(module)
+    .filter((symbol) => {
+      const [declaration] = symbol.declarations ?? [];
+      if (
+        declaration &&
+        ts.isExportSpecifier(declaration) &&
+        (declaration.isTypeOnly || declaration.parent.parent.isTypeOnly)
+      )
+        return false;
+
+      const target =
+        symbol.flags & ts.SymbolFlags.Alias
+          ? checker.getAliasedSymbol(symbol)
+          : symbol;
+      return Boolean(target.flags & ts.SymbolFlags.Value);
+    })
+    .map((symbol) => symbol.name)
+    .sort();
+};
+
+test("each runtime and lint subpath exports exactly its audited allowlist, matching its declarations 1:1", async () => {
+  for (const [subpath, allowed] of Object.entries(PUBLIC_EXPORTS)) {
+    const actual = Object.keys(
+      await import(pathToFileURL(entryOf(subpath, "default")).href),
+    ).sort();
+
+    assert.deepEqual(actual, [...allowed].sort(), `${subpath} runtime exports`);
+    assert.deepEqual(
+      declaredValues(entryOf(subpath, "types")),
+      actual,
+      `${subpath} .js and .d.ts exports differ`,
+    );
+  }
+});
+
+const FORBIDDEN_CORE_IMPORTS =
+  /^(?:react-aria(?:-components)?(?:\/|$)|@tanstack\/react-hotkeys(?:\/|$)|msw(?:-storybook-addon)?(?:\/|$)|storybook(?:\/|$)|@storybook\/|.*microdata)/;
+
+const IMPORT_SPECIFIER =
+  /(?:\bfrom\s*|\bimport\s*\(\s*|\bimport\s+|\brequire\s*\(\s*)(["'])([^"'\n]+)\1/g;
+
+const resolveDist = (from: string, specifier: string) => {
+  const base = specifier.startsWith("#framework-js/")
+    ? path.join(
+        packageRoot,
+        "src/dist/framework",
+        specifier.slice("#framework-js/".length),
+      )
+    : path.resolve(path.dirname(from), specifier);
+
+  return [base, `${base}.js`, `${base}.cjs`, path.join(base, "index.js")].find(
+    (candidate) => existsSync(candidate) && statSync(candidate).isFile(),
+  );
+};
+
+/** Every module and bare package reachable from an entry through static and dynamic imports. */
+const reachable = (entry: string) => {
+  const files = new Set<string>();
+  const packages = new Map<string, string>();
+  const pending = [entry];
+
+  for (let file = pending.pop(); file; file = pending.pop()) {
+    if (files.has(file)) continue;
+    files.add(file);
+
+    for (const [, , specifier = ""] of readFileSync(file, "utf8").matchAll(
+      IMPORT_SPECIFIER,
+    )) {
+      if (specifier.startsWith(".") || specifier.startsWith("#framework-js/")) {
+        const next = resolveDist(file, specifier);
+        if (next) pending.push(next);
+      } else if (!specifier.startsWith("node:"))
+        packages.set(specifier, path.relative(packageRoot, file));
+    }
+  }
+
+  return { files, packages };
+};
+
+test("the core runtime entry points never reach UI widget, workshop, or domain-validator modules", () => {
+  for (const entry of ["src/index.js", "src/session.js"]) {
+    const { files, packages } = reachable(path.join(packageRoot, entry));
+
+    assert.ok(files.size > 1, `${entry} reaches its runtime`);
+
+    for (const [specifier, importer] of packages)
+      assert.doesNotMatch(
+        specifier,
+        FORBIDDEN_CORE_IMPORTS,
+        `${entry} imports ${specifier} from ${importer}`,
+      );
+
+    for (const file of files)
+      assert.doesNotMatch(
+        path.relative(packageRoot, file),
+        /\/(?:microdata|storybook)\//,
+        `${entry} reaches ${file}`,
+      );
+  }
+});
+
+/** Object keys that repeat inside one object of a JSON text, which `JSON.parse` silently collapses. */
+const duplicateKeys = (text: string) => {
+  const scopes: Set<string>[] = [];
+  const duplicates: string[] = [];
+  const token = /"(?:[^"\\]|\\.)*"|[{}[\]:,]|[^\s"{}[\]:,]+/g;
+  const stack: ("array" | "object")[] = [];
+  let previous = "";
+  let expectKey = false;
+
+  for (const [value] of text.matchAll(token)) {
+    if (value === "{") {
+      stack.push("object");
+      scopes.push(new Set());
+      expectKey = true;
+    } else if (value === "[") stack.push("array");
+    else if (value === "}") {
+      stack.pop();
+      scopes.pop();
+      expectKey = false;
+    } else if (value === "]") stack.pop();
+    else if (value === ",") expectKey = stack.at(-1) === "object";
+    else if (value !== ":" && expectKey && stack.at(-1) === "object") {
+      const keys = scopes.at(-1);
+      if (keys?.has(value)) duplicates.push(value);
+      keys?.add(value);
+      expectKey = false;
+    }
+    previous = value;
+  }
+  assert.ok(previous);
+
+  return duplicates;
+};
+
+/** Packages the shipped plugin and lint rules import directly, so they must stay installed with the package. */
+const SHIPPED_TOOLING_DEPENDENCIES = new Set([
+  "@babel/core",
+  "@babel/helper-validator-identifier",
+  "@types/babel__core",
+]);
+
+test("package manifests have no duplicate keys and keep tooling types out of dependencies", () => {
+  for (const directory of ["death-by-a-thousand-cuts", "dbatc", "dba1000c"])
+    assert.deepEqual(
+      duplicateKeys(
+        readFileSync(
+          path.join(root, "packages", directory, "package.json"),
+          "utf8",
+        ),
+      ),
+      [],
+      `${directory}/package.json repeats a key`,
+    );
+
+  for (const name of Object.keys(canonical.dependencies))
+    if (/^(?:@babel\/|@types\/)/.test(name))
+      assert.ok(
+        SHIPPED_TOOLING_DEPENDENCIES.has(name),
+        `${name} must not be a dependency`,
+      );
 });

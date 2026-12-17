@@ -1,8 +1,7 @@
 import { Suspense, useDeferredValue } from "react";
-import { useLocale } from "react-aria-components";
 import { IntlProvider } from "react-intl";
 
-import { useMessages } from "./i18n.ts";
+import { useLocale, useMessages } from "./i18n.ts";
 import { useInterim } from "./interim.ts";
 import type { MessageFolderProps, MessagesSpec, Passed } from "./types.ts";
 

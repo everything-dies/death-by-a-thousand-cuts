@@ -16,7 +16,6 @@ import {
 import { tmpdir } from "node:os";
 import path from "node:path";
 import * as React from "react";
-import * as ReactAria from "react-aria-components";
 import * as Boundary from "react-error-boundary";
 import * as HookForm from "react-hook-form";
 import * as ReactIntl from "react-intl";
@@ -234,7 +233,6 @@ function compile(
     ["react-redux", Redux],
     ["react/jsx-runtime", JSXRuntime],
     ["react/compiler-runtime", CompilerRuntime],
-    ["react-aria-components", ReactAria],
     ["react-intl", ReactIntl],
     ["react-error-boundary", Boundary],
     // What the fixtures call to report what they did.
@@ -469,11 +467,11 @@ test("compiled render receives shaped props, keeps its state and language, and c
 
   const page = (locale: string, label: string) => (
     <Query.QueryClientProvider client={queries}>
-      <ReactAria.I18nProvider locale={locale}>
+      <messages.LocaleProvider locale={locale}>
         <React.Suspense>
           <Folder label={label} className="wide" />
         </React.Suspense>
-      </ReactAria.I18nProvider>
+      </messages.LocaleProvider>
     </Query.QueryClientProvider>
   );
 
@@ -711,11 +709,11 @@ test("suspending queries load the current locale before the consumer render read
     const shown = await act(async () =>
       render(
         <Query.QueryClientProvider client={queries}>
-          <ReactAria.I18nProvider locale="pt-BR">
+          <messages.LocaleProvider locale="pt-BR">
             <React.Suspense fallback={<span>Loading</span>}>
               <Folder />
             </React.Suspense>
-          </ReactAria.I18nProvider>
+          </messages.LocaleProvider>
         </Query.QueryClientProvider>,
       ),
     );
@@ -770,9 +768,9 @@ export const showSelection = (
 ) => (
   <Redux.Provider store={store}>
     <Query.QueryClientProvider client={queries}>
-      <ReactAria.I18nProvider locale={locale}>
+      <messages.LocaleProvider locale={locale}>
         <Folder />
-      </ReactAria.I18nProvider>
+      </messages.LocaleProvider>
     </Query.QueryClientProvider>
   </Redux.Provider>
 );
@@ -883,11 +881,11 @@ export const showKept = (
   locale: string,
 ) => (
   <Query.QueryClientProvider client={queries}>
-    <ReactAria.I18nProvider locale={locale}>
+    <messages.LocaleProvider locale={locale}>
       <React.Suspense fallback={<span>Above</span>}>
         <Folder />
       </React.Suspense>
-    </ReactAria.I18nProvider>
+    </messages.LocaleProvider>
   </Query.QueryClientProvider>
 );
 
@@ -3872,11 +3870,11 @@ test("render/skins/<name>.tsx lazy-loads on switch, receives props/i18n/handlers
   const shown = render(
     <Redux.Provider store={store}>
       <Query.QueryClientProvider client={queries}>
-        <ReactAria.I18nProvider locale="en-US">
+        <messages.LocaleProvider locale="en-US">
           <React.Suspense fallback="Loading">
             <Folder label="hello" />
           </React.Suspense>
-        </ReactAria.I18nProvider>
+        </messages.LocaleProvider>
       </Query.QueryClientProvider>
     </Redux.Provider>,
   );

@@ -1,4 +1,3 @@
-import { UNSTABLE_ToastQueue } from "react-aria-components";
 import type { FallbackProps } from "react-error-boundary";
 import { isRouteErrorResponse } from "react-router";
 
@@ -181,22 +180,152 @@ export const failures: Failures = {
   removeEventListener: removeLegacyFailureListener,
 };
 
+export type ToastTimer = {
+  pause: () => void;
+  reset: (delay: number) => void;
+  resume: () => void;
+};
+
 export type QueuedToast<T> = {
   content: T;
   key: string;
+  onClose?: () => void;
+  timeout?: number;
+  timer?: ToastTimer;
+};
+
+export type ToastOptions = {
+  onClose?: () => void;
+  timeout?: number;
 };
 
 export type ToastQueue<T> = {
-  add: (content: T, options?: { timeout?: number }) => string;
+  add: (content: T, options?: ToastOptions) => string;
   clear: () => void;
   close: (key: string) => void;
+  pauseAll: () => void;
+  resumeAll: () => void;
   subscribe: (listener: () => void) => () => void;
   visibleToasts: ReadonlyArray<QueuedToast<T>>;
 };
 
-export const toasts: ToastQueue<Error> = new UNSTABLE_ToastQueue<Error>({
-  maxVisibleToasts: 3,
-});
+/** A pausable countdown: it starts when a toast's region resumes it, and closes the toast when it ends. */
+export class ToastCountdown implements ToastTimer {
+  callback: () => void;
+  remaining: number;
+  startTime = 0;
+  timerId: ReturnType<typeof setTimeout> | undefined;
+
+  constructor(callback: () => void, delay: number) {
+    this.callback = callback;
+    this.remaining = delay;
+  }
+
+  reset(delay: number) {
+    this.remaining = delay;
+    this.resume();
+  }
+
+  pause() {
+    if (this.timerId === undefined) return;
+
+    clearTimeout(this.timerId);
+    this.timerId = undefined;
+    this.remaining -= Date.now() - this.startTime;
+  }
+
+  resume() {
+    if (this.remaining <= 0) return;
+
+    this.startTime = Date.now();
+    this.timerId = setTimeout(this.finish.bind(this), this.remaining);
+  }
+
+  finish() {
+    this.timerId = undefined;
+    this.remaining = 0;
+    this.callback();
+  }
+}
+
+/**
+ * A headless toast queue with the contract of `@react-stately/toast`'s: newest first, at most
+ * `maxVisibleToasts` visible, and `visibleToasts` replaced on every change so subscribers can compare it.
+ */
+export class HeadlessToastQueue<T> implements ToastQueue<T> {
+  maxVisibleToasts: number;
+  queue: QueuedToast<T>[] = [];
+  sequence = 0;
+  subscriptions = new Set<() => void>();
+  visibleToasts: ReadonlyArray<QueuedToast<T>> = [];
+
+  constructor(maxVisibleToasts = Infinity) {
+    this.maxVisibleToasts = maxVisibleToasts;
+  }
+
+  subscribe(listener: () => void) {
+    this.subscriptions.add(listener);
+
+    return () => {
+      this.subscriptions.delete(listener);
+    };
+  }
+
+  add(content: T, options: ToastOptions = {}) {
+    this.sequence += 1;
+
+    const key = `_${this.sequence.toString(36)}${Math.random().toString(36).slice(2)}`;
+    const toast: QueuedToast<T> = {
+      ...options,
+      content,
+      key,
+      timer: options.timeout
+        ? new ToastCountdown(this.close.bind(this, key), options.timeout)
+        : undefined,
+    };
+
+    this.queue.unshift(toast);
+    this.publish();
+
+    return key;
+  }
+
+  close(key: string) {
+    const index = this.queue.findIndex((toast) => toast.key === key);
+    const closing = this.queue[index];
+
+    if (closing) {
+      closing.timer?.pause();
+      closing.onClose?.();
+      this.queue.splice(index, 1);
+    }
+
+    this.publish();
+  }
+
+  pauseAll() {
+    for (const toast of this.visibleToasts) toast.timer?.pause();
+  }
+
+  resumeAll() {
+    for (const toast of this.visibleToasts) toast.timer?.resume();
+  }
+
+  clear() {
+    for (const toast of this.queue) toast.timer?.pause();
+
+    this.queue = [];
+    this.publish();
+  }
+
+  publish() {
+    this.visibleToasts = this.queue.slice(0, this.maxVisibleToasts);
+
+    for (const listener of [...this.subscriptions]) listener();
+  }
+}
+
+export const toasts: ToastQueue<Error> = new HeadlessToastQueue<Error>(3);
 
 export const REPORTED = Symbol.for("framework.reported");
 

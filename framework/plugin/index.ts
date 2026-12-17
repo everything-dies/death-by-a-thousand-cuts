@@ -1579,7 +1579,10 @@ function componentModuleAst(input: ComponentInputs) {
       ...(simpleMessageFolder
         ? []
         : [
-            importStatement("react-aria-components", { named: ["useLocale"] }),
+            importStatement(
+              path.join(path.dirname(options.runtime), "i18n.ts"),
+              { named: ["useLocale"] },
+            ),
             importStatement("react-intl", { named: ["IntlProvider"] }),
           ]),
       importStatement(input.i18n, {

@@ -8,7 +8,8 @@ import { parse } from "@formatjs/icu-messageformat-parser";
 import type { Action, Dispatch, ListenerEffectAPI } from "@reduxjs/toolkit";
 import { keepPreviousData } from "@tanstack/query-core";
 import { queryOptions } from "@tanstack/react-query";
-import { use } from "react";
+import type { PropsWithChildren } from "react";
+import { createContext, createElement, use, useSyncExternalStore } from "react";
 import type { MessageDescriptor } from "react-intl";
 import { REHYDRATE } from "redux-persist";
 
@@ -244,6 +245,54 @@ export const readLocale = (state: FlatSession) =>
   isString(state["settings/i18n/locale"])
     ? state["settings/i18n/locale"]
     : undefined;
+
+export type LocaleInfo = { direction: "ltr" | "rtl"; locale: string };
+
+export const RTL_LANGUAGE = /^(?:ar|ckb|dv|fa|he|ps|sd|ug|ur|yi)$/;
+
+export const RTL_SCRIPT = /^(?:Adlm|Arab|Hebr|Nkoo|Thaa)$/;
+
+/** The reading direction of a locale tag, from its script when it names one and its language otherwise. */
+export const directionOf = (locale: string): LocaleInfo["direction"] => {
+  try {
+    const { language, script } = new globalThis.Intl.Locale(locale);
+
+    return (script ? RTL_SCRIPT.test(script) : RTL_LANGUAGE.test(language))
+      ? "rtl"
+      : "ltr";
+  } catch {
+    return "ltr";
+  }
+};
+
+/** A locale given to its subtree, ahead of the session's own. */
+export const LocaleContext = createContext<string | undefined>(undefined);
+
+export const LocaleProvider = ({
+  children,
+  locale,
+}: PropsWithChildren<{ locale: string }>) =>
+  createElement(LocaleContext, { value: locale }, children);
+
+export const subscribeLocale = (notify: () => void) =>
+  store.subscribe(notify);
+
+export const readStoredLocale = () => readLocale(store.getState());
+
+export const readSourceLocale = () => undefined;
+
+/** The active locale: a `LocaleProvider`'s, else the session's `settings/i18n/locale`, else the source locale. */
+export const useLocale = (): LocaleInfo => {
+  const provided = use(LocaleContext);
+  const stored = useSyncExternalStore(
+    subscribeLocale,
+    readStoredLocale,
+    readSourceLocale,
+  );
+  const locale = provided ?? stored ?? SOURCE_LOCALE;
+
+  return { direction: directionOf(locale), locale };
+};
 
 export const hasLocaleReady = (
   action: Action,

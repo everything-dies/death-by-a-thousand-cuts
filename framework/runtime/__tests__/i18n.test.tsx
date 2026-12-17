@@ -11,13 +11,14 @@ import {
   useState,
 } from "react";
 import type { ProfilerOnRenderCallback } from "react";
-import { I18nProvider, useLocale } from "react-aria-components";
 import { createIntl, IntlProvider, useIntl } from "react-intl";
 
 import { isBusy, whenIdle } from "#framework/runtime/activity";
 import {
   flatten,
+  LocaleProvider,
   show as keep,
+  useLocale,
   query,
   remove,
   translate,
@@ -74,11 +75,11 @@ export function Title({ spec }: { spec: MessagesSpec }) {
 
 export const show = (spec: MessagesSpec, locale: string) => (
   <QueryClientProvider client={queries}>
-    <I18nProvider locale={locale}>
+    <LocaleProvider locale={locale}>
       <Suspense fallback={<span>Waiting</span>}>
         <Read spec={spec} />
       </Suspense>
-    </I18nProvider>
+    </LocaleProvider>
   </QueryClientProvider>
 );
 
@@ -103,11 +104,11 @@ export const showBoundary = (
   report: ProfilerOnRenderCallback,
 ) => (
   <QueryClientProvider client={queries}>
-    <I18nProvider locale={locale}>
+    <LocaleProvider locale={locale}>
       <Profiler id="boundary" onRender={report}>
         <Boundary spec={spec} />
       </Profiler>
-    </I18nProvider>
+    </LocaleProvider>
   </QueryClientProvider>
 );
 

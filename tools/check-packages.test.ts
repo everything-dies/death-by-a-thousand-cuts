@@ -5,6 +5,7 @@ import {
   existsSync,
   mkdirSync,
   mkdtempSync,
+  readdirSync,
   readFileSync,
   rmSync,
   statSync,
@@ -168,79 +169,100 @@ test("installed tarballs work in Node, TypeScript, and minimal apps", async (con
   );
   npm(cwd, "install", "--no-audit", "--no-fund", "--prefer-offline");
 
-  await context.test("the minimal example passes with the installed tarballs", () => {
-    const minimal = path.join(cwd, "minimal");
-    cpSync(path.join(root, "examples/minimal"), minimal, {
-      recursive: true,
-      filter: (source) =>
-        !["node_modules", "dist", ".framework-types", ".cache"].includes(
-          path.basename(source),
-        ),
-    });
-    for (const script of ["typecheck", "test", "build"])
-      npm(minimal, "run", script);
-    for (const check of [
-      "check-styles",
-      "check-state-tests",
-      "check-initial-entry",
-    ])
-      execFileSync(
-        process.execPath,
-        [path.join(cwd, "node_modules/.bin/dbatc"), check],
-        { cwd: minimal, encoding: "utf8" },
+  await context.test(
+    "the minimal example passes with the installed tarballs",
+    () => {
+      const minimal = path.join(cwd, "minimal");
+      cpSync(path.join(root, "examples/minimal"), minimal, {
+        recursive: true,
+        filter: (source) =>
+          !["node_modules", "dist", ".framework-types", ".cache"].includes(
+            path.basename(source),
+          ),
+      });
+      for (const script of ["typecheck", "test", "build"])
+        npm(minimal, "run", script);
+      for (const check of [
+        "check-styles",
+        "check-state-tests",
+        "check-initial-entry",
+      ])
+        execFileSync(
+          process.execPath,
+          [path.join(cwd, "node_modules/.bin/dbatc"), check],
+          { cwd: minimal, encoding: "utf8" },
+        );
+    },
+  );
+
+  await context.test(
+    "npx dbatc init scaffolds an app from the packed CLI",
+    () => {
+      const target = "Packed Counter";
+      const output = execFileSync(
+        "npx",
+        ["--offline", "--no", "dbatc", "init", target],
+        { cwd, encoding: "utf8" },
       );
-  });
+      assert.match(output, /Created packed-counter in /);
+      const generated = path.join(cwd, target);
+      const manifest = JSON.parse(
+        readFileSync(path.join(generated, "package.json"), "utf8"),
+      );
+      assert.equal(manifest.name, "packed-counter");
+      assert.equal(manifest.dependencies[dbatc.name], dbatc.version);
+      assert.match(
+        readFileSync(path.join(generated, "src/main.tsx"), "utf8"),
+        /import \{ bootstrap \} from "framework";[\s\S]*void bootstrap\(Root\);/,
+      );
+      assert.ok(
+        readFileSync(
+          path.join(generated, "src/components/app/state.test.ts"),
+          "utf8",
+        ).length,
+      );
+      npm(generated, "run", "typecheck");
+    },
+  );
 
-  await context.test("npx dbatc init scaffolds an app from the packed CLI", () => {
-    const target = "Packed Counter";
-    const output = execFileSync(
-      "npx",
-      ["--offline", "--no", "dbatc", "init", target],
-      { cwd, encoding: "utf8" },
-    );
-    assert.match(output, /Created packed-counter in /);
-    const generated = path.join(cwd, target);
-    const manifest = JSON.parse(
-      readFileSync(path.join(generated, "package.json"), "utf8"),
-    );
-    assert.equal(manifest.name, "packed-counter");
-    assert.equal(manifest.dependencies[dbatc.name], dbatc.version);
-    assert.match(
-      readFileSync(path.join(generated, "src/main.tsx"), "utf8"),
-      /import \{ bootstrap \} from "framework";[\s\S]*void bootstrap\(Root\);/,
-    );
-    assert.ok(
-      readFileSync(
-        path.join(generated, "src/components/app/state.test.ts"),
-        "utf8",
-      ).length,
-    );
-    npm(generated, "run", "typecheck");
-  });
-
-  await context.test("Vitest automatically loads slices from a custom source root", () => {
-    const source = path.join(cwd, "client");
-    const slice = path.join(source, "store/slices/counter");
-    mkdirSync(path.join(slice, "helpers"), { recursive: true });
-    mkdirSync(path.join(slice, "index"));
-    writeFileSync(path.join(slice, "index/index.ts"), "export default () => 42;");
-    writeFileSync(path.join(slice, "helpers/index.ts"), "export const value = 0;");
-    writeFileSync(path.join(cwd, "vitest.config.ts"), `
+  await context.test(
+    "Vitest automatically loads slices from a custom source root",
+    () => {
+      const source = path.join(cwd, "client");
+      const slice = path.join(source, "store/slices/counter");
+      mkdirSync(path.join(slice, "helpers"), { recursive: true });
+      mkdirSync(path.join(slice, "index"));
+      writeFileSync(
+        path.join(slice, "index/index.ts"),
+        "export default () => 42;",
+      );
+      writeFileSync(
+        path.join(slice, "helpers/index.ts"),
+        "export const value = 0;",
+      );
+      writeFileSync(
+        path.join(cwd, "vitest.config.ts"),
+        `
 import { core } from "${dba1000c.name}/plugin";
 export default {
   plugins: [core({ root: "client" })],
   test: { setupFiles: ["framework/testing/auto"] },
 };
-`);
-    writeFileSync(path.join(source, "session.test.ts"), `
+`,
+      );
+      writeFileSync(
+        path.join(source, "session.test.ts"),
+        `
 import { expect, test } from "vitest";
 import { store } from "${dba1000c.name}/session";
 test("the generated setup restores the counter slice", () => {
   expect(store.getState()).toMatchObject({ counter: 42 });
 });
-`);
-    npm(cwd, "exec", "--", "vitest", "run", "client/session.test.ts");
-  });
+`,
+      );
+      npm(cwd, "exec", "--", "vitest", "run", "client/session.test.ts");
+    },
+  );
 
   const imports = manifests.flatMap(({ name }) =>
     subpaths.map((subpath) => {
@@ -344,7 +366,10 @@ await import(${JSON.stringify(name + "/plugin")}).then(
   const component = path.join(cwd, "app/components/example");
   mkdirSync(component, { recursive: true });
   mkdirSync(path.join(cwd, "browser"));
-  writeFileSync(path.join(component, "render.tsx"), "export default () => <div />;");
+  writeFileSync(
+    path.join(component, "render.tsx"),
+    "export default () => <div />;",
+  );
   writeFileSync(
     path.join(component, "style.ts"),
     'import { css } from "framework"; export default () => css`div { color: red; }`;',
@@ -364,7 +389,7 @@ export default ({ children }: { children?: ReactNode }) => <main><App />{childre
   );
   writeFileSync(
     path.join(source, "app/render.tsx"),
-    'export default () => <p>Starter</p>;',
+    "export default () => <p>Starter</p>;",
   );
   const { paths, plugins, ...compilerOptions } = baseConfig.compilerOptions;
 
@@ -381,15 +406,13 @@ export default ({ children }: { children?: ReactNode }) => <main><App />{childre
     runStarter(path.join("..", bin), "types");
     const ambient = readFileSync(modules, "utf8");
     assert.doesNotMatch(ambient, /^(?:import|export) /m);
-    assert.deepEqual(
-      ambient.trim().split("\n").slice(1),
-      [
-        ...["", "/ui", "/session", "/flags", "/testing", "/testing/setup"].map(
-          (entry) => `declare module "framework${entry}" { export * from "${name}${entry}"; }`,
-        ),
-        'declare module "framework/testing/auto";',
-      ],
-    );
+    assert.deepEqual(ambient.trim().split("\n").slice(1), [
+      ...["", "/ui", "/session", "/flags", "/testing", "/testing/setup"].map(
+        (entry) =>
+          `declare module "framework${entry}" { export * from "${name}${entry}"; }`,
+      ),
+      'declare module "framework/testing/auto";',
+    ]);
     assert.doesNotMatch(
       readFileSync(path.join(types, "framework.d.ts"), "utf8"),
       /store\/state|Session/,
@@ -526,12 +549,14 @@ const PUBLIC_EXPORTS: Record<string, string[]> = {
     "loadAccess",
     "make",
     "messagesOf",
+    "modelPaths",
     "queries",
     "read",
     "readAccess",
     "registerActivityListener",
     "renderFolder",
     "reset",
+    "runModelPaths",
     "startFlow",
     "useBooleanFlagValue",
   ],
@@ -683,6 +708,54 @@ test("the core runtime entry points never reach UI widget, workshop, or domain-v
         path.relative(packageRoot, file),
         /\/(?:microdata|storybook)\//,
         `${entry} reaches ${file}`,
+      );
+  }
+});
+
+/** Gate D: no visual stylesheet, no consumer design token, and no editorial brand literal ships in framework JS. */
+const VISUAL_CSS_AND_TOKENS = new Map([
+  // A keyframes block. The skin compiler's own matcher for consumer-authored `@keyframes` (hoisting) is not one.
+  ["@keyframes", /@keyframes\s+[\w-]+\s*\{/],
+  ["!important", /!important/],
+  ["--interim-*", /--interim-/],
+  ["--paper", /--paper\b/],
+  ["--ink", /--ink\b/],
+  ["--root-hue", /--root-hue/],
+  ["--border-strong", /--border-strong/],
+  ["#document-reset", /#document-reset/],
+  ["hex color literal", /#[0-9a-f]{3,8}\b/i],
+  ["IBM Plex Mono", /IBM Plex Mono/],
+  ["Inter Variable", /Inter Variable/],
+]);
+
+const scriptsUnder = (directory: string): string[] =>
+  existsSync(directory)
+    ? readdirSync(directory, { withFileTypes: true }).flatMap((entry) => {
+        const file = path.join(directory, entry.name);
+
+        return entry.isDirectory()
+          ? scriptsUnder(file)
+          : entry.name.endsWith(".js")
+            ? [file]
+            : [];
+      })
+    : [];
+
+test("the runtime, plugin, and workshop modules ship no visual CSS or consumer design tokens", () => {
+  const files = ["runtime", "plugin", "storybook"].flatMap((directory) =>
+    scriptsUnder(path.join(packageRoot, "src/dist/framework", directory)),
+  );
+
+  assert.ok(files.length > 50, "the built framework modules are scanned");
+
+  for (const file of files) {
+    const source = readFileSync(file, "utf8");
+
+    for (const [name, pattern] of VISUAL_CSS_AND_TOKENS)
+      assert.doesNotMatch(
+        source,
+        pattern,
+        `${path.relative(packageRoot, file)} contains ${name}`,
       );
   }
 });

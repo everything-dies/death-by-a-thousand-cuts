@@ -63,7 +63,10 @@ const plugins = configured.some(isFrameworkPlugin)
         ? { ...plugin, root: path.resolve(options.cwd, plugin.root ?? ".") }
         : plugin,
     )
-  : [...configured, { name: "framework-typescript-plugin", root: options.root }];
+  : [
+      ...configured,
+      { name: "framework-typescript-plugin", root: options.root },
+    ];
 
 mkdirSync(path.dirname(project), { recursive: true });
 

@@ -72,7 +72,7 @@ const skinRoot = (context: TestContext) =>
 
 export const verifyExtraction = (context: TestContext) => {
   const root = skinRoot(context);
-  const config = extractPrepaint(root, "/fixture/");
+  const config = extractPrepaint(root, "/fixture/", undefined, "--root-hue");
 
   assert.ok(config);
   assert.equal(config.b, "/fixture");
@@ -108,7 +108,7 @@ export const verifyExtraction = (context: TestContext) => {
 
 export const verifyExecution = (context: TestContext) => {
   const root = skinRoot(context);
-  const config = extractPrepaint(root, "/fixture/");
+  const config = extractPrepaint(root, "/fixture/", undefined, "--root-hue");
 
   assert.ok(config);
   const script = buildPrepaintScript(config);
@@ -192,12 +192,15 @@ export const verifyNamedModes = () => {
   const skins = new Map([
     [
       "paper",
-      parseSkinCanvas(`
+      parseSkinCanvas(
+        `
       :root:has(&) { --root-hue: 12; color-scheme: light; }
       :root:has(& a[href$="/report"]) { --root-hue: 62; }
       :root:has(&[data-mode="evening"]) { color-scheme: dark; }
       :root:has(&[data-mode="evening"] a[href$="/report/weekly"]) { --root-hue: 233; }
-    `),
+    `,
+        "--root-hue",
+      ),
     ],
     [
       "linen",
@@ -224,6 +227,7 @@ export const verifyNamedModes = () => {
     d: "linen",
     k: "persist:example",
     m: "evening",
+    p: "--root-hue",
     s: { linen: completeModes(canvas) },
   });
 
@@ -235,20 +239,26 @@ export const verifyNamedModes = () => {
 
 export const verifyInjection = () => {
   const html =
-    '<html><head><style id="document-reset">:root{}</style></head></html>';
+    '<html><head><style id="consumer-reset">:root{}</style></head></html>';
 
   const script = '<script id="framework-prepaint"></script>';
-  const injected = injectPrepaint(html, script);
+  const anchored = injectPrepaint(html, script, "consumer-reset");
 
   assert.match(
-    injected,
-    /<style id="document-reset">:root\{\}<\/style>\n {4}<script id="framework-prepaint"><\/script>/,
+    anchored,
+    /<style id="consumer-reset">:root\{\}<\/style>\n {4}<script id="framework-prepaint"><\/script>/,
   );
-  assert.equal(injectPrepaint(injected, script), injected);
+  assert.equal(injectPrepaint(anchored, script, "consumer-reset"), anchored);
+  assert.equal(injectPrepaint(html, script, "missing"), html);
+
+  const plain = injectPrepaint("<html><head></head></html>", script);
+
   assert.equal(
-    injectPrepaint("<html><head></head></html>", script),
-    "<html><head></head></html>",
+    plain,
+    '<html><head>    <script id="framework-prepaint"></script>\n  </head></html>',
   );
+  assert.equal(injectPrepaint(plain, script), plain);
+  assert.equal(injectPrepaint("<html></html>", script), "<html></html>");
 };
 
 await test(
@@ -267,6 +277,21 @@ await test(
 );
 
 await test(
-  "prepaint injects once after document-reset and skips documents without it",
+  "prepaint injects once after the configured anchor or before </head>",
   verifyInjection,
 );
+
+await test("prepaint ignores hue declarations without a configured hue property", (context) => {
+  const root = skinRoot(context);
+  const config = extractPrepaint(root, "/fixture/");
+
+  assert.ok(config);
+  assert.equal(config.p, undefined);
+  assert.equal(config.s.default?.h, undefined);
+
+  const script = buildPrepaintScript(config);
+  const style = runPrepaint(script, { pathname: "/fixture/observatory" });
+
+  assert.doesNotMatch(style?.textContent ?? "", /--root-hue/);
+  assert.match(style?.textContent ?? "", /color-scheme:light/);
+});

@@ -245,6 +245,10 @@ export type Change = {
 export type CoreOptions = {
   root?: string;
   runtime?: string;
+  /** Element id of a consumer `<style>` tag the prepaint script is injected after; defaults to just before `</head>`. */
+  prepaintAnchor?: string;
+  /** Custom property carrying the consumer's per-route hue, such as a CSS variable name; hue restoration is off when unset. */
+  prepaintHueProperty?: string;
   sessionStorageKey?: string;
 };
 
@@ -444,5 +448,6 @@ export type PrepaintConfig = {
   d: string;
   k: string;
   m?: string;
+  p?: string;
   s: Record<string, PrepaintSkin>;
 };

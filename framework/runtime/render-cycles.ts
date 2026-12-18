@@ -140,8 +140,8 @@ export const highlightElement = (
   box.style.top = `${rect.top}px`;
   box.style.width = `${rect.width}px`;
   box.style.height = `${rect.height}px`;
-  box.style.border = "1.5px solid #ff5a00";
-  box.style.background = "rgb(255 90 0 / 6%)";
+  box.style.border = "1.5px solid Highlight";
+  box.style.background = "color-mix(in srgb, Highlight 6%, transparent)";
   box.style.boxSizing = "border-box";
   box.style.pointerEvents = "none";
 
@@ -151,10 +151,9 @@ export const highlightElement = (
   tag.style.top = "0";
   tag.style.left = "0";
   tag.style.padding = "1px 5px";
-  tag.style.background = "#ff5a00";
-  tag.style.color = "#fff";
-  tag.style.font =
-    '600 10px / 14px var(--mono, ui-monospace, "SFMono-Regular", monospace)';
+  tag.style.background = "Highlight";
+  tag.style.color = "HighlightText";
+  tag.style.font = "600 10px / 14px ui-monospace, monospace";
   tag.style.whiteSpace = "nowrap";
   tag.style.maxWidth = "100%";
   tag.style.overflow = "hidden";

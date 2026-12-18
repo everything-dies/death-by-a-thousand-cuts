@@ -1,31 +1,25 @@
 export const DOCS_ISOLATION_STYLE = `<style id="storybook-docs-isolation">
 html:has(.sbdocs-wrapper) {
-  color-scheme: light !important;
-  background: #fbf9f4 !important;
+  color-scheme: light dark;
+  background: Canvas;
 }
 .sbdocs.sbdocs-wrapper {
-  background: #fbf9f4 !important;
-  color: #1b1a16 !important;
+  background: Canvas;
+  color: CanvasText;
 }
 .sbdocs .docs-story {
-  background: #f6f1e6;
+  background: color-mix(in srgb, CanvasText 3%, Canvas);
 }
 .sbdocs .docs-story [class~="components/root"] {
-  min-block-size: auto !important;
-  background: var(--bg, var(--paper));
-  color: var(--text, var(--ink));
+  min-block-size: auto;
 }
 .sbdocs .docs-story [class~="components/app"] {
-  min-block-size: auto !important;
+  min-block-size: auto;
 }
 </style>`;
 
-export const read = (document: string) => {
-  const reset = document.match(
-    /<style id="document-reset">[\s\S]*?<\/style>/,
-  )?.[0];
+const RESET_PATTERN = /<style\s+id="document-reset">[\s\S]*?<\/style>/u;
 
-  if (!reset) throw new Error("Expected the document reset in index.html");
-
-  return reset;
-};
+/** The app document's reset stylesheet when it has one, otherwise an empty string. */
+export const read = (document: string) =>
+  document.match(RESET_PATTERN)?.[0] ?? "";

@@ -5,6 +5,7 @@ import { DocsContext, Unstyled } from "@storybook/addon-docs/blocks";
 import { useContext, useState } from "react";
 import type { ChangeEvent, CSSProperties, MouseEvent } from "react";
 
+import { paletteStyle, token } from "./palette.ts";
 import { displayTitle, humanizeSegment } from "./titles.ts";
 import type {
   OverviewBrand,
@@ -29,17 +30,17 @@ export const LAYER_LABELS = new Map(
 );
 
 export const PAGE_STYLE: CSSProperties = {
-  backgroundColor: "#fbf9f4",
-  color: "#1b1a16",
-  fontFamily: '"Inter Variable", "Inter", ui-sans-serif, system-ui, sans-serif',
+  backgroundColor: token("surface"),
+  color: token("ink"),
+  fontFamily: token("fontBase"),
   margin: "0 auto",
   maxWidth: "1120px",
   padding: "8px 4px 56px",
 };
 
 export const EYEBROW_STYLE: CSSProperties = {
-  color: "#ff5a00",
-  fontFamily: '"IBM Plex Mono", ui-monospace, "SF Mono", Menlo, monospace',
+  color: token("accent"),
+  fontFamily: token("fontCode"),
   fontSize: "11px",
   fontWeight: 600,
   letterSpacing: "0.1em",
@@ -56,7 +57,7 @@ export const HEADING_STYLE: CSSProperties = {
 };
 
 export const LEAD_STYLE: CSSProperties = {
-  color: "#575248",
+  color: token("inkMuted"),
   fontSize: "15px",
   lineHeight: 1.55,
   margin: "0 0 24px",
@@ -64,15 +65,15 @@ export const LEAD_STYLE: CSSProperties = {
 };
 
 export const STATS_GRID_STYLE: CSSProperties = {
-  borderBottom: "1px solid #1b1a16",
-  borderTop: "1px solid #1b1a16",
+  borderBottom: `1px solid ${token("ink")}`,
+  borderTop: `1px solid ${token("ink")}`,
   display: "grid",
   gridTemplateColumns: "repeat(auto-fit, minmax(150px, 1fr))",
   marginBottom: "24px",
 };
 
 export const STAT_CELL_STYLE: CSSProperties = {
-  borderRight: "1px solid #d8d0c0",
+  borderRight: `1px solid ${token("line")}`,
   padding: "14px 16px",
 };
 
@@ -85,8 +86,8 @@ export const STAT_VALUE_STYLE: CSSProperties = {
 };
 
 export const STAT_LABEL_STYLE: CSSProperties = {
-  color: "#5c574d",
-  fontFamily: '"IBM Plex Mono", ui-monospace, "SF Mono", Menlo, monospace',
+  color: token("inkMuted"),
+  fontFamily: token("fontCode"),
   fontSize: "11px",
   letterSpacing: "0.06em",
   marginTop: "4px",
@@ -94,8 +95,8 @@ export const STAT_LABEL_STYLE: CSSProperties = {
 };
 
 export const GUIDE_GRID_STYLE: CSSProperties = {
-  backgroundColor: "#f4efe4",
-  border: "1px solid #d8d0c0",
+  backgroundColor: token("surfaceAlt"),
+  border: `1px solid ${token("line")}`,
   display: "grid",
   gap: "16px",
   gridTemplateColumns: "repeat(auto-fit, minmax(220px, 1fr))",
@@ -110,7 +111,7 @@ export const GUIDE_TITLE_STYLE: CSSProperties = {
 };
 
 export const GUIDE_TEXT_STYLE: CSSProperties = {
-  color: "#575248",
+  color: token("inkMuted"),
   fontSize: "13px",
   lineHeight: 1.45,
   margin: 0,
@@ -132,10 +133,10 @@ export const FILTER_BAR_STYLE: CSSProperties = {
 };
 
 export const SEARCH_INPUT_STYLE: CSSProperties = {
-  backgroundColor: "#ffffff",
-  border: "1px solid #1b1a16",
+  backgroundColor: token("raised"),
+  border: `1px solid ${token("ink")}`,
   borderRadius: "2px",
-  color: "#1b1a16",
+  color: token("ink"),
   fontFamily: "inherit",
   fontSize: "13px",
   minWidth: "280px",
@@ -143,21 +144,21 @@ export const SEARCH_INPUT_STYLE: CSSProperties = {
 };
 
 export const FILTER_BUTTON_STYLE: CSSProperties = {
-  backgroundColor: "#f4efe4",
-  border: "1px solid #d8d0c0",
+  backgroundColor: token("surfaceAlt"),
+  border: `1px solid ${token("line")}`,
   borderRadius: "2px",
-  color: "#1b1a16",
+  color: token("ink"),
   cursor: "pointer",
-  fontFamily: '"IBM Plex Mono", ui-monospace, "SF Mono", Menlo, monospace',
+  fontFamily: token("fontCode"),
   fontSize: "12px",
   padding: "6px 10px",
 };
 
 export const FILTER_ACTIVE_STYLE: CSSProperties = {
   ...FILTER_BUTTON_STYLE,
-  backgroundColor: "#1b1a16",
-  borderColor: "#1b1a16",
-  color: "#fbf9f4",
+  backgroundColor: token("ink"),
+  borderColor: token("ink"),
+  color: token("surface"),
 };
 
 export const GRID_STYLE: CSSProperties = {
@@ -167,8 +168,8 @@ export const GRID_STYLE: CSSProperties = {
 };
 
 export const CARD_STYLE: CSSProperties = {
-  backgroundColor: "#ffffff",
-  border: "1px solid #d8d0c0",
+  backgroundColor: token("raised"),
+  border: `1px solid ${token("line")}`,
   borderRadius: "2px",
   display: "flex",
   flexDirection: "column",
@@ -192,20 +193,20 @@ export const CARD_TITLE_STYLE: CSSProperties = {
 };
 
 export const CARD_SUB_STYLE: CSSProperties = {
-  color: "#6b655a",
-  fontFamily: '"IBM Plex Mono", ui-monospace, "SF Mono", Menlo, monospace',
+  color: token("inkMuted"),
+  fontFamily: token("fontCode"),
   fontSize: "11px",
   margin: "2px 0 0",
   overflowWrap: "anywhere",
 };
 
 export const COUNT_TAG_STYLE: CSSProperties = {
-  backgroundColor: "#f4efe4",
-  border: "1px solid #d8d0c0",
+  backgroundColor: token("surfaceAlt"),
+  border: `1px solid ${token("line")}`,
   borderRadius: "2px",
-  color: "#575248",
+  color: token("inkMuted"),
   flexShrink: 0,
-  fontFamily: '"IBM Plex Mono", ui-monospace, "SF Mono", Menlo, monospace',
+  fontFamily: token("fontCode"),
   fontSize: "11px",
   padding: "2px 6px",
 };
@@ -217,29 +218,29 @@ export const PILL_ROW_STYLE: CSSProperties = {
 };
 
 export const PILL_STYLE: CSSProperties = {
-  backgroundColor: "#f6f1e6",
+  backgroundColor: token("surfaceStage"),
   borderRadius: "2px",
-  color: "#4f4b42",
-  fontFamily: '"IBM Plex Mono", ui-monospace, "SF Mono", Menlo, monospace',
+  color: token("inkSoft"),
+  fontFamily: token("fontCode"),
   fontSize: "11px",
   padding: "2px 6px",
 };
 
 export const STATE_PILL_STYLE: CSSProperties = {
   ...PILL_STYLE,
-  backgroundColor: "#fff0e6",
-  color: "#b83b00",
+  backgroundColor: token("accentSurface"),
+  color: token("accentInk"),
 };
 
 export const CARD_FOOTER_STYLE: CSSProperties = {
-  borderTop: "1px solid #ebe4d5",
+  borderTop: `1px solid ${token("surfaceAlt")}`,
   display: "flex",
   gap: "12px",
   paddingTop: "10px",
 };
 
 export const PRIMARY_LINK_STYLE: CSSProperties = {
-  color: "#1b1a16",
+  color: token("ink"),
   fontSize: "13px",
   fontWeight: 600,
   textDecoration: "underline",
@@ -247,16 +248,16 @@ export const PRIMARY_LINK_STYLE: CSSProperties = {
 };
 
 export const SECONDARY_LINK_STYLE: CSSProperties = {
-  color: "#5c574d",
+  color: token("inkMuted"),
   fontSize: "13px",
   textDecoration: "underline",
   textUnderlineOffset: "3px",
 };
 
 export const EMPTY_STYLE: CSSProperties = {
-  backgroundColor: "#f4efe4",
-  border: "1px solid #d8d0c0",
-  color: "#575248",
+  backgroundColor: token("surfaceAlt"),
+  border: `1px solid ${token("line")}`,
+  color: token("inkMuted"),
   fontSize: "14px",
   padding: "24px",
   textAlign: "center",
@@ -411,8 +412,8 @@ export const renderFolderCard = (
 };
 
 export const CREDIT_BAR_STYLE: CSSProperties = {
-  borderTop: "1px solid #d8d0c0",
-  color: "#575248",
+  borderTop: `1px solid ${token("line")}`,
+  color: token("inkMuted"),
   fontSize: "12px",
   lineHeight: 1.5,
   marginTop: "36px",
@@ -420,7 +421,7 @@ export const CREDIT_BAR_STYLE: CSSProperties = {
 };
 
 export const CREDIT_LINK_STYLE: CSSProperties = {
-  color: "#1b1a16",
+  color: token("ink"),
   fontWeight: 600,
   textDecoration: "underline",
 };
@@ -430,6 +431,7 @@ export function OverviewCatalog({
   designSystem,
   folders,
   localeCount = 0,
+  palette,
   skinCount = 0,
 }: OverviewBrand & { folders: OverviewFolder[] }) {
   const docsContext = useContext(DocsContext);
@@ -485,7 +487,7 @@ export function OverviewCatalog({
 
   return (
     <Unstyled>
-      <div style={PAGE_STYLE}>
+      <div style={{ ...PAGE_STYLE, ...paletteStyle(palette) }}>
         <p style={EYEBROW_STYLE}>{brand}</p>
         <h1 style={HEADING_STYLE}>Browse every component, live</h1>
         <p style={LEAD_STYLE}>

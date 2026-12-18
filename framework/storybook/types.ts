@@ -27,7 +27,7 @@ export type NetworkOptions = {
 
 export type OverviewBrand = Pick<
   StoriesOptionsInput,
-  "brand" | "designSystem" | "localeCount" | "skinCount"
+  "brand" | "designSystem" | "localeCount" | "palette" | "skinCount"
 >;
 
 export type OverviewFolder = {
@@ -44,12 +44,7 @@ export type OverviewFolder = {
 };
 
 export type OverviewFilter =
-  | "all"
-  | "async"
-  | "Compositions"
-  | "Pages"
-  | "Primitives"
-  | "state";
+  "all" | "async" | "Compositions" | "Pages" | "Primitives" | "state";
 
 export type StoryChannel = {
   emit: (
@@ -64,7 +59,7 @@ export type StoriesOptions = OverviewBrand &
   Required<
     Omit<
       StoriesOptionsInput,
-      "brand" | "designSystem" | "localeCount" | "skinCount"
+      "brand" | "designSystem" | "localeCount" | "palette" | "skinCount"
     >
   > & {
     docs: string;

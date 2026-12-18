@@ -933,12 +933,16 @@ export const verifyHead = () => {
 
   assert.ok(reset);
   assert.equal(read(document), reset);
-  assert.throws(read.bind(undefined, ""), /document reset/);
+  assert.equal(read(""), "");
+  assert.equal(read("<html><head></head></html>"), "");
   assert.match(reset, /@layer reset, styles;/);
   assert.doesNotMatch(document, /framework:style|installStyle/);
 };
 
-await test("the preview copies only the layered document reset", verifyHead);
+await test(
+  "the preview copies the layered document reset when present and nothing otherwise",
+  verifyHead,
+);
 
 export const verifyStates = (context: TestContext) => {
   const cwd = mkdtempSync(path.join(tmpdir(), "framework-story-states-"));

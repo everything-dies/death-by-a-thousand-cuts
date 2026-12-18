@@ -14,18 +14,19 @@ import { Suspense, use, useState } from "react";
 import type { CSSProperties } from "react";
 
 import { JOBS } from "./constants.ts";
+import { token } from "./palette.ts";
 import { displayTitle, humanizeSegment, titleOf } from "./titles.ts";
 import type { Folder } from "./types.ts";
 
 export const DOC_HEADER_STYLE: CSSProperties = {
-  borderBottom: "1px solid #1b1a16",
+  borderBottom: `1px solid ${token("ink")}`,
   marginBottom: "24px",
   paddingBottom: "18px",
 };
 
 export const DOC_EYEBROW_STYLE: CSSProperties = {
-  color: "#ff5a00",
-  fontFamily: '"IBM Plex Mono", ui-monospace, "SF Mono", Menlo, monospace',
+  color: token("accent"),
+  fontFamily: token("fontCode"),
   fontSize: "11px",
   fontWeight: 600,
   letterSpacing: "0.08em",
@@ -34,8 +35,8 @@ export const DOC_EYEBROW_STYLE: CSSProperties = {
 };
 
 export const DOC_TITLE_STYLE: CSSProperties = {
-  color: "#1b1a16",
-  fontFamily: '"Inter Variable", "Inter", ui-sans-serif, system-ui, sans-serif',
+  color: token("ink"),
+  fontFamily: token("fontBase"),
   fontSize: "30px",
   fontWeight: 700,
   letterSpacing: "-0.02em",
@@ -44,15 +45,15 @@ export const DOC_TITLE_STYLE: CSSProperties = {
 };
 
 export const DOC_PATH_STYLE: CSSProperties = {
-  color: "#5c574d",
-  fontFamily: '"IBM Plex Mono", ui-monospace, "SF Mono", Menlo, monospace',
+  color: token("inkMuted"),
+  fontFamily: token("fontCode"),
   fontSize: "12px",
   margin: "0 0 14px",
 };
 
 export const DOC_SUMMARY_STYLE: CSSProperties = {
-  color: "#3d3a33",
-  fontFamily: '"Inter Variable", "Inter", ui-sans-serif, system-ui, sans-serif',
+  color: token("inkSoft"),
+  fontFamily: token("fontBase"),
   fontSize: "14px",
   lineHeight: 1.5,
   margin: "0 0 12px",
@@ -65,26 +66,26 @@ export const READS_ROW_STYLE: CSSProperties = {
 };
 
 export const READ_CHIP_STYLE: CSSProperties = {
-  backgroundColor: "#f4efe4",
-  border: "1px solid #d8d0c0",
+  backgroundColor: token("surfaceAlt"),
+  border: `1px solid ${token("line")}`,
   borderRadius: "2px",
-  color: "#1b1a16",
-  fontFamily: '"IBM Plex Mono", ui-monospace, "SF Mono", Menlo, monospace',
+  color: token("ink"),
+  fontFamily: token("fontCode"),
   fontSize: "11px",
   padding: "3px 8px",
 };
 
 export const PURE_CHIP_STYLE: CSSProperties = {
   ...READ_CHIP_STYLE,
-  backgroundColor: "#eaf4ec",
-  borderColor: "#b8d9c0",
-  color: "#176b2f",
+  backgroundColor: token("successSurface"),
+  borderColor: token("successLine"),
+  color: token("success"),
 };
 
 export const SECTION_HEADING_STYLE: CSSProperties = {
-  borderTop: "1px solid #d8d0c0",
-  color: "#1b1a16",
-  fontFamily: '"Inter Variable", "Inter", ui-sans-serif, system-ui, sans-serif',
+  borderTop: `1px solid ${token("line")}`,
+  color: token("ink"),
+  fontFamily: token("fontBase"),
   fontSize: "18px",
   fontWeight: 700,
   letterSpacing: "-0.01em",
@@ -94,15 +95,15 @@ export const SECTION_HEADING_STYLE: CSSProperties = {
 
 export const TABLE_STYLE: CSSProperties = {
   borderCollapse: "collapse",
-  fontFamily: '"Inter Variable", "Inter", ui-sans-serif, system-ui, sans-serif',
+  fontFamily: token("fontBase"),
   fontSize: "13px",
   width: "100%",
 };
 
 export const TH_STYLE: CSSProperties = {
-  borderBottom: "1px solid #1b1a16",
-  color: "#5c574d",
-  fontFamily: '"IBM Plex Mono", ui-monospace, "SF Mono", Menlo, monospace',
+  borderBottom: `1px solid ${token("ink")}`,
+  color: token("inkMuted"),
+  fontFamily: token("fontCode"),
   fontSize: "11px",
   fontWeight: 600,
   letterSpacing: "0.06em",
@@ -112,17 +113,17 @@ export const TH_STYLE: CSSProperties = {
 };
 
 export const TD_STYLE: CSSProperties = {
-  borderBottom: "1px solid #e5dfd2",
-  color: "#1b1a16",
+  borderBottom: `1px solid ${token("lineSoft")}`,
+  color: token("ink"),
   padding: "9px 10px",
   verticalAlign: "top",
 };
 
 export const LAYER_BADGE_STYLE: CSSProperties = {
-  backgroundColor: "#f4efe4",
+  backgroundColor: token("surfaceAlt"),
   borderRadius: "2px",
-  color: "#4f4b42",
-  fontFamily: '"IBM Plex Mono", ui-monospace, "SF Mono", Menlo, monospace',
+  color: token("inkSoft"),
+  fontFamily: token("fontCode"),
   fontSize: "11px",
   padding: "2px 6px",
   whiteSpace: "nowrap",
@@ -136,21 +137,21 @@ export const TAB_ROW_STYLE: CSSProperties = {
 };
 
 export const TAB_BUTTON_STYLE: CSSProperties = {
-  backgroundColor: "#f4efe4",
-  border: "1px solid #d8d0c0",
+  backgroundColor: token("surfaceAlt"),
+  border: `1px solid ${token("line")}`,
   borderRadius: "2px",
-  color: "#1b1a16",
+  color: token("ink"),
   cursor: "pointer",
-  fontFamily: '"IBM Plex Mono", ui-monospace, "SF Mono", Menlo, monospace',
+  fontFamily: token("fontCode"),
   fontSize: "12px",
   padding: "5px 10px",
 };
 
 export const TAB_ACTIVE_STYLE: CSSProperties = {
   ...TAB_BUTTON_STYLE,
-  backgroundColor: "#1b1a16",
-  borderColor: "#1b1a16",
-  color: "#fbf9f4",
+  backgroundColor: token("ink"),
+  borderColor: token("ink"),
+  color: token("surface"),
 };
 
 export const language = (name: string) =>
@@ -201,11 +202,11 @@ export const renderSourceTab = (
 );
 
 export const TAXONOMY_BADGE_STYLE: CSSProperties = {
-  backgroundColor: "#1b1a16",
+  backgroundColor: token("ink"),
   borderRadius: "2px",
-  color: "#fbf9f4",
+  color: token("surface"),
   display: "inline-block",
-  fontFamily: '"IBM Plex Mono", ui-monospace, "SF Mono", Menlo, monospace',
+  fontFamily: token("fontCode"),
   fontSize: "10px",
   fontWeight: 600,
   letterSpacing: "0.08em",
@@ -216,15 +217,15 @@ export const TAXONOMY_BADGE_STYLE: CSSProperties = {
 };
 
 export const ANATOMY_DETAILS_STYLE: CSSProperties = {
-  borderTop: "1px solid #d8d0c0",
+  borderTop: `1px solid ${token("line")}`,
   marginTop: "32px",
   paddingTop: "16px",
 };
 
 export const ANATOMY_SUMMARY_STYLE: CSSProperties = {
-  color: "#1b1a16",
+  color: token("ink"),
   cursor: "pointer",
-  fontFamily: '"Inter Variable", "Inter", ui-sans-serif, system-ui, sans-serif',
+  fontFamily: token("fontBase"),
   fontSize: "16px",
   fontWeight: 700,
   letterSpacing: "-0.01em",

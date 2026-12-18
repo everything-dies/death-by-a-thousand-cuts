@@ -1,5 +1,3 @@
-import "./interim.ts";
-
 export const finishImage = (
   node: HTMLImageElement,
   state: { generation: number },

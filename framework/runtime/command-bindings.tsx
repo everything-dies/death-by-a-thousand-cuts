@@ -153,15 +153,6 @@ export const Hint = ({ hotkey }: Required<Pick<Props, "hotkey">>) => {
   });
 };
 
-export const WAIT_HEADER_STYLE: CSSProperties = Object.freeze({
-  alignItems: "center",
-  borderBlockEnd: "1px solid var(--line, var(--border-strong, currentColor))",
-  display: "flex",
-  gap: "12px",
-  justifyContent: "space-between",
-  padding: "14px 16px",
-});
-
 export const WAIT_STATUS_STYLE: CSSProperties = Object.freeze({
   blockSize: "1px",
   clipPath: "inset(50%)",
@@ -193,14 +184,21 @@ export const Wait = ({
       ref={telemetryRef}
     >
       <div aria-busy="true" className="react-aria-Modal">
-        <header style={WAIT_HEADER_STYLE}>
-          <strong>{label}</strong>
-          <output style={WAIT_STATUS_STYLE}>{label}…</output>
-          <button aria-label="Close" onClick={onClose} type="button">
+        <header data-command-header="">
+          <strong data-command-title="">{label}</strong>
+          <output data-command-status="" style={WAIT_STATUS_STYLE}>
+            {label}…
+          </output>
+          <button
+            aria-label="Close"
+            data-command-close=""
+            onClick={onClose}
+            type="button"
+          >
             ×
           </button>
         </header>
-        <ul aria-hidden="true">
+        <ul aria-hidden="true" data-command-skeleton="">
           <li />
           <li />
           <li />
@@ -210,7 +208,9 @@ export const Wait = ({
   );
 
   const container =
-    typeof document === "undefined" ? null : (getContainer?.() ?? document.body);
+    typeof document === "undefined"
+      ? null
+      : (getContainer?.() ?? document.body);
 
   return container ? createPortal(overlay, container) : overlay;
 };

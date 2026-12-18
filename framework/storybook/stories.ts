@@ -67,6 +67,7 @@ export const storiesOptionsSchema = Schema.Struct({
     }),
   ),
   localeCount: Schema.optional(Schema.Number),
+  palette: Schema.optional(Schema.Record(Schema.String, Schema.String)),
   skinCount: Schema.optional(Schema.Number),
   network: Schema.optional(Schema.String),
   out: Schema.optional(Schema.String),
@@ -81,6 +82,7 @@ export function resolveStoriesOptions({
   cwd = process.cwd(),
   designSystem,
   localeCount,
+  palette,
   skinCount,
   network = path.resolve(import.meta.dirname, "network.ts"),
   out = ".cache/framework/stories",
@@ -92,6 +94,7 @@ export function resolveStoriesOptions({
     cwd,
     designSystem,
     localeCount,
+    palette,
     skinCount,
     docs: path.resolve(import.meta.dirname, "docs.tsx"),
     network: path.resolve(cwd, network),
@@ -204,7 +207,9 @@ export const readDefault = (file: string): ESTree.ObjectExpression[] => {
   return [];
 };
 
-export const returnObjects = (statement: ESTree.Directive | ESTree.Statement) =>
+export const returnObjects = (
+  statement: ESTree.Directive | ESTree.Statement,
+) =>
   statement.type === "ReturnStatement" ? objectsOf(statement.argument) : [];
 
 /** The dotted paths of all states, including states inside literal spreads and branches. */
@@ -983,7 +988,7 @@ export const overviewFile = (
     "",
     '<Meta title="Workshop/Overview" />',
     "",
-    `<OverviewCatalog folders={${JSON.stringify(folders)}} {...${JSON.stringify({ brand: options.brand, designSystem: options.designSystem, localeCount: options.localeCount, skinCount: options.skinCount })}} />`,
+    `<OverviewCatalog folders={${JSON.stringify(folders)}} {...${JSON.stringify({ brand: options.brand, designSystem: options.designSystem, localeCount: options.localeCount, palette: options.palette, skinCount: options.skinCount })}} />`,
     "",
   ].join("\n");
 

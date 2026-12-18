@@ -20,10 +20,7 @@ import type { Chart, DeepPartial, Form, I18n, MessageSource } from "./types.ts";
 
 export { load as loadAccess } from "./acl";
 
-export {
-  clearActivity,
-  registerActivityListener,
-} from "./activity-bus";
+export { clearActivity, registerActivityListener } from "./activity-bus";
 
 /** The clients' context Root provides, so a test can render what reads the services with the clients it needs. */
 export { Clients } from "./clients";
@@ -33,6 +30,9 @@ export { default as FlagProvider } from "./flag-provider";
 export { useBooleanFlagValue } from "./flags";
 
 export { Interim } from "./interim";
+
+export { modelPaths, runModelPaths } from "./mbt";
+export type { ModelPath, ModelPathsOptions, ModelStep } from "./mbt";
 
 export { read as readAccess } from "./loader";
 

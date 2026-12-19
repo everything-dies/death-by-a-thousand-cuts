@@ -1,7 +1,7 @@
 // How the framework reads folders. Shared by the Vite plugin (plugin/index.ts) and the
 // TypeScript plugin (typescript/), so both agree on what is a component, a client or a service.
 // CommonJS, because tsserver loads its plugins with `require`.
-const { existsSync, readdirSync, readFileSync, statSync } = require("node:fs");
+const { readdirSync, readFileSync, statSync } = require("node:fs");
 const { createRequire } = require("node:module");
 const path = require("node:path");
 
@@ -14,15 +14,48 @@ const TEST = /\.(?:test|spec)\.[cm]?[jt]sx?$/;
 const posix = (file) => file.split(path.sep).join("/");
 /** @param {string} file */
 
-const isDirectory = (file) => existsSync(file) && statSync(file).isDirectory();
+const isDirectory = (file) => {
+  try {
+    return statSync(file, { throwIfNoEntry: false })?.isDirectory() === true;
+  } catch {
+    return false;
+  }
+};
 
 /** @param {import("node:fs").Dirent} left @param {import("node:fs").Dirent} right */
 const compareEntry = (left, right) =>
   left.name < right.name ? -1 : left.name > right.name ? 1 : 0;
 
-/** @param {string} dir */
-const readEntries = (dir) =>
-  readdirSync(dir, { withFileTypes: true }).sort(compareEntry);
+/** A listing is trusted for a folder that has been quiet this long: a later change cannot share its timestamp. */
+const SETTLED_MS = 2000;
+
+/** @type {Map<string, { change: number; entries: import("node:fs").Dirent[]; modified: number }>} */
+const listings = new Map();
+
+/** The sorted entries of a folder, kept while the folder's own timestamps stay as they were. @param {string} dir */
+const readEntries = (dir) => {
+  const status = statSync(dir, { throwIfNoEntry: false });
+  const known = status && listings.get(dir);
+
+  if (
+    known &&
+    known.modified === status.mtimeMs &&
+    known.change === status.ctimeMs
+  )
+    return known.entries;
+
+  const entries = readdirSync(dir, { withFileTypes: true }).sort(compareEntry);
+
+  if (status && Date.now() - status.mtimeMs > SETTLED_MS)
+    listings.set(dir, {
+      change: status.ctimeMs,
+      entries,
+      modified: status.mtimeMs,
+    });
+  else listings.delete(dir);
+
+  return entries;
+};
 
 /** @param {string} dir @param {import("node:fs").Dirent} entry */
 const isEntryDirectory = (dir, entry) =>
@@ -1937,16 +1970,19 @@ const readTyped = (
   version,
   ...parameters
 ) => {
-  const source = read(file, version, ...parameters);
+  if (!transformer.isLayer(file)) return read(file, version, ...parameters);
 
-  return source && transformer.isLayer(file)
-    ? typescript.createSourceFile(
+  // A layer is parsed once, as the transformer rewrites it, never as it was written.
+  const text = typescript.sys.readFile(file);
+
+  return text === undefined
+    ? undefined
+    : typescript.createSourceFile(
         file,
-        transformer.transform(file, source.text).text,
+        transformer.transform(file, text).text,
         version,
         true,
-      )
-    : source;
+      );
 };
 
 const promisesOnly = (typescript, checker, type) => {

@@ -4014,7 +4014,7 @@ export function createFrameworkPlugin(
   const options = resolveOptions(userOptions);
   const tiatEnabled = Boolean(userOptions.tiat || process.env.TIAT_BRIDGE === "1");
   const tiatOptions = typeof userOptions.tiat === "object" ? userOptions.tiat : {};
-  const tiatBuildId = tiatOptions.buildId ?? (tiatEnabled ? randomUUID() : "");
+  const tiatBuildId = tiatOptions.buildId || (tiatEnabled ? randomUUID() : "");
   const markers = new Map<string, TiatMarkers>();
   const routePatterns = () => {
     const routes = scanRoutes(options.root);
@@ -4090,7 +4090,7 @@ export function createFrameworkPlugin(
     },
     closeServer: closeServers.bind(undefined, watching),
 
-    config(this: void, config: UserConfig, env?: ConfigEnv) {
+    config(this: void, config: UserConfig, env?: ConfigEnv): UserConfig {
       const declared = tiatEnabled ? tiatDeclarations() : { folders: [], sources: [] };
       return { ...configureFramework(options, config, env), define: {
         __DBATC_TIAT_BRIDGE__: JSON.stringify(tiatEnabled),
@@ -4105,7 +4105,14 @@ export function createFrameworkPlugin(
     },
     generateBundle() {
       if (!tiatEnabled) return;
-      const manifest = buildTiatManifest(tiatBuildId, tiatOptions.app, routePatterns(), markers.values());
+      let app = tiatOptions.app;
+      if (!app) {
+        try {
+          const name: unknown = JSON.parse(readFileSync(path.join(options.cwd, "package.json"), "utf8")).name;
+          if (typeof name === "string") app = name;
+        } catch { /* A missing or invalid package name uses the default. */ }
+      }
+      const manifest = buildTiatManifest(tiatBuildId, app, routePatterns(), markers.values());
       this.emitFile({ type: "asset", fileName: tiatOptions.manifestFile ?? "recorder-manifest.json", source: JSON.stringify(manifest, null, 2) });
     },
     configResolved(

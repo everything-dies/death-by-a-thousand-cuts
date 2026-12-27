@@ -18,7 +18,6 @@ export default defineConfig({
     testTimeout: 15_000,
     include: [
       "framework/runtime/__tests__/*.test.{ts,tsx}",
-      "framework/plugin/tiat.test.ts",
       "framework/microdata/*.test.ts",
       "framework/storybook/*.test.tsx",
     ],

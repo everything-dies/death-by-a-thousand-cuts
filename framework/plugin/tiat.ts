@@ -4,7 +4,7 @@ import { createHash } from "node:crypto";
 
 export type TiatMarkers = {
   code: string;
-  targets: Record<string, { folder: string }>;
+  targets: Record<string, { folder: string; kind: "field" | "action"; form?: string; field?: string; handler?: string }>;
   lists: Record<string, { folder: string; hasEmpty: boolean }>;
 };
 
@@ -74,7 +74,7 @@ export function stampTiatMarkers(
         const base = `${folder}:${name}`;
         const count = (slots.get(base) ?? 0) + 1;
         const id = count === 1 ? base : `${base}:${count}`;
-        if (add(p.node, "data-flow-id", id)) { slots.set(base, count); targets[id] = { folder }; }
+        if (add(p.node, "data-flow-id", id)) { slots.set(base, count); targets[id] = binding ? { folder, kind: "field", form: name.split(".")[0], field: name.slice(name.indexOf(".") + 1) } : { folder, kind: "action", handler: name }; }
         break;
       }
     },
@@ -87,5 +87,5 @@ export function buildTiatManifest(buildId: string, app: string | undefined, rout
   const targets = Object.fromEntries(all.flatMap(value => Object.entries(value.targets)).sort(([a], [b]) => a < b ? -1 : a > b ? 1 : 0).map(([id, value]) => [id, { ...value, fingerprint: createHash("sha256").update(id).digest("hex") }]));
   const lists = Object.fromEntries(all.flatMap(value => Object.entries(value.lists)).sort(([a], [b]) => a < b ? -1 : a > b ? 1 : 0));
   const routes = Object.fromEntries(Object.entries(routePatterns).map(([folder, pattern]) => [pattern, { folder }]));
-  return { version: "tiat-manifest@1", buildId, ...(app ? { app } : {}), routes, targets, lists };
+  return { schema: "tiat-manifest@1", buildId, app: app || "app", routes, targets, lists };
 }

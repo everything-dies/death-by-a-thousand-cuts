@@ -213,7 +213,7 @@ export default defineConfig({
 
 ### Test recorder bridge
 
-Enable the [test recorder](https://github.com/everything-dies/this-is-a-test) with `framework({ root: "src", tiat: true })` or `TIAT_BRIDGE=1`. The compiler synthesizes static `data-flow-id`, `data-tiat-item`, and `data-tiat-empty` markers and emits `recorder-manifest.json`; the runtime exposes `window.__framework.tiat`. Pass `tiat: { buildId, manifestFile, app }` to set build metadata. The bridge and markers are omitted when disabled, the default.
+Enable the [test recorder](https://github.com/everything-dies/this-is-a-test) with `framework({ root: "src", tiat: true })` or `TIAT_BRIDGE=1`. The compiler synthesizes static `data-flow-id`, `data-tiat-item`, and `data-tiat-empty` markers and emits `recorder-manifest.json` with `schema: "tiat-manifest@1"`, an app name, build ID, routes, targets, and lists; the runtime exposes `window.__framework.tiat`. Pass `tiat: { buildId, manifestFile, app }` to set build metadata and the output filename. The app defaults to the project `package.json` name or `"app"`, and the build ID defaults to a generated UUID. The bridge and markers are omitted when disabled, the default.
 
 Production builds use the FormatJS no-parser entry point when the app can resolve it. Use `CORE_RUNTIME_PATTERN` from `./plugin` as the `test` for a Rolldown chunk group that collects the shared framework runtime modules.
 

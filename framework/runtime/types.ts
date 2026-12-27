@@ -71,7 +71,7 @@ export declare class Entity {}
 
 declare global {
   interface Window {
-    __framework?: { idle?: typeof whenIdle };
+    __framework?: { idle?: typeof whenIdle; tiat?: import("./tiat-bridge.ts").TiatBridge };
   }
 }
 

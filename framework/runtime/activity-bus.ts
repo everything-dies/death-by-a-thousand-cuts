@@ -5,7 +5,7 @@ import type {
 } from "@tanstack/query-core";
 
 import { isFunction } from "./errors.ts";
-import { queries } from "./queries.ts";
+import { folderOf, queries, sourceOfMeta } from "./queries.ts";
 import type {
   ActivityBusState,
   ActivityEvent,
@@ -159,6 +159,22 @@ export const queryStatusOf = (
   }
 };
 
+export const statusCodeOf = (value: unknown) => {
+  try {
+    if (typeof value !== "object" || value === null || !("statusCode" in value))
+      return undefined;
+
+    const { statusCode } = value;
+
+    return typeof statusCode === "number" && Number.isInteger(statusCode) &&
+      statusCode >= 100 && statusCode <= 599
+      ? statusCode
+      : undefined;
+  } catch {
+    return undefined;
+  }
+};
+
 export const handleQueryEvent = (event: QueryCacheNotifyEvent) => {
   if (event.type !== "updated") return;
 
@@ -179,6 +195,10 @@ export const handleQueryEvent = (event: QueryCacheNotifyEvent) => {
     live: event.query.meta?.frameworkLive === true,
     service,
     status: mapped.status,
+    statusCode: statusCodeOf(
+      event.action.type === "success" ? event.action.data :
+        event.action.type === "error" ? event.action.error : undefined,
+    ),
     text,
   });
 };
@@ -186,7 +206,9 @@ export const handleQueryEvent = (event: QueryCacheNotifyEvent) => {
 export const handleMutationEvent = (event: MutationCacheNotifyEvent) => {
   if (event.type !== "updated") return;
 
-  const key = event.mutation.options.mutationKey ?? ["write"];
+  const folder = folderOf(event.mutation.meta);
+  const source = sourceOfMeta(event.mutation.meta);
+  const key = event.mutation.options.mutationKey ?? [source ?? "write"];
   const text = JSON.stringify(key);
 
   const service =
@@ -197,6 +219,7 @@ export const handleMutationEvent = (event: MutationCacheNotifyEvent) => {
   if (event.action.type === "pending")
     emitActivity({
       id: `mutation:${event.mutation.mutationId}`,
+      folder,
       kind: "write",
       live: false,
       service,
@@ -206,20 +229,24 @@ export const handleMutationEvent = (event: MutationCacheNotifyEvent) => {
   else if (event.action.type === "success")
     emitActivity({
       id: `mutation:${event.mutation.mutationId}`,
+      folder,
       kind: "write",
       live: false,
       service,
       status: "settled",
+      statusCode: statusCodeOf(event.action.data),
       text,
     });
   else if (event.action.type === "error")
     emitActivity({
       error: event.action.error,
       id: `mutation:${event.mutation.mutationId}`,
+      folder,
       kind: "write",
       live: false,
       service,
       status: "failed",
+      statusCode: statusCodeOf(event.action.error),
       text,
     });
 };

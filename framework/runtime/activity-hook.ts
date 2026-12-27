@@ -1,3 +1,9 @@
+declare const __DBATC_TIAT_BRIDGE__: boolean;
+declare const __DBATC_TIAT_BUILD_ID__: string;
+declare const __DBATC_TIAT_ROUTES__: Record<string, string>;
+declare const __DBATC_TIAT_FOLDERS__: string[];
+declare const __DBATC_TIAT_SOURCES__: string[];
+
 import type { SnapshotRouter as Router } from "./types.ts";
 
 export const load = () => import("./activity");
@@ -20,7 +26,15 @@ export const subscribe = (router: Router, _receive: () => void) => {
   window.__framework ??= {};
   window.__framework.idle = idle;
 
-  return restore.bind(undefined, idle);
+  if (typeof __DBATC_TIAT_BRIDGE__ === "undefined" || !__DBATC_TIAT_BRIDGE__)
+    return restore.bind(undefined, idle);
+
+  let dispose: (() => void) | undefined;
+  let active = true;
+  void import("./tiat-bridge.ts").then(({ installTiatBridge }) => {
+      if (active) dispose = installTiatBridge({ buildId: __DBATC_TIAT_BUILD_ID__, routePatterns: __DBATC_TIAT_ROUTES__, staticFolders: __DBATC_TIAT_FOLDERS__, staticSources: __DBATC_TIAT_SOURCES__, router });
+    });
+  return () => { active = false; dispose?.(); restore(idle); };
 };
 
 if (typeof window !== "undefined") {

@@ -16,7 +16,7 @@
 import { parse as parseMessage } from "@formatjs/icu-messageformat-parser";
 import { Fiber, Queue, Schema, Stream } from "effect";
 import MagicString from "magic-string";
-import { createHash } from "node:crypto";
+import { createHash, randomUUID } from "node:crypto";
 import type { Dirent } from "node:fs";
 import {
   existsSync,
@@ -58,6 +58,7 @@ import {
 } from "#framework/shared/environment/environment.ts";
 import folders from "#framework/shared/folders.cjs";
 import { storeOf } from "#framework/shared/session.cjs";
+import { scanRoutes } from "#framework/shared/routes.ts";
 
 import { enhance as enhanceAcl } from "./acl.ts";
 import { enhance as enhanceActivity } from "./activity.ts";
@@ -109,6 +110,7 @@ import {
   enhanceStatechart,
   importAsync,
   operationsOf,
+  pathOf as servicePathOf,
   provideRead,
 } from "./services.ts";
 import { declareState } from "./store.ts";
@@ -135,6 +137,7 @@ import {
   string,
 } from "./syntax.ts";
 import { enhance as enhanceTelemetry } from "./telemetry.ts";
+import { buildTiatManifest, stampTiatMarkers, type TiatMarkers } from "./tiat.ts";
 import type {
   Alias,
   BoundaryInputs,
@@ -4009,6 +4012,34 @@ export function createFrameworkPlugin(
   { skipChecks = false, staticScan = false }: FrameworkPluginMode = {},
 ) {
   const options = resolveOptions(userOptions);
+  const tiatEnabled = Boolean(userOptions.tiat || process.env.TIAT_BRIDGE === "1");
+  const tiatOptions = typeof userOptions.tiat === "object" ? userOptions.tiat : {};
+  const tiatBuildId = tiatOptions.buildId ?? (tiatEnabled ? randomUUID() : "");
+  const markers = new Map<string, TiatMarkers>();
+  const routePatterns = () => {
+    const routes = scanRoutes(options.root);
+    const pattern = (folder: string): string => {
+      const route = routes.find(entry => entry.folder === folder);
+      if (!route) return "";
+      const parent = pattern(route.owner);
+      return route.name === "index" ? parent || "/" : `${parent}/${route.name}`;
+    };
+    return Object.fromEntries(routes.map(route => [route.folder, pattern(route.folder)]));
+  };
+  const tiatDeclarations = () => {
+    const folders = listComponentFolders(options.root);
+    const services = listServices(options.root);
+    return {
+      folders: [...folders.map(dir => componentPath(options.root, dir)), ...services.map(service => `services/${servicePathOf(service)}`)],
+      sources: [
+        ...folders.flatMap(dir => {
+          const file = findLayer(dir, "handlers");
+          return file ? runtimeExports(readFileSync(file, "utf8"), file).map(([name]) => `handlers.${name}`) : [];
+        }),
+        ...services.flatMap(service => runtimeExports(readFileSync(service.index, "utf8"), service.index).map(([name]) => `services/${servicePathOf(service)}.${name}`)),
+      ],
+    };
+  };
   const isInside = (file: string) => file.startsWith(options.root + path.sep);
 
   const target = resolveTarget.bind(undefined, options);
@@ -4029,6 +4060,7 @@ export function createFrameworkPlugin(
   return {
     buildStart() {
       cachedServices = undefined;
+      markers.clear();
 
       if (skipChecks) return;
 
@@ -4058,7 +4090,24 @@ export function createFrameworkPlugin(
     },
     closeServer: closeServers.bind(undefined, watching),
 
-    config: configureFramework.bind(undefined, options),
+    config(this: void, config: UserConfig, env?: ConfigEnv) {
+      const declared = tiatEnabled ? tiatDeclarations() : { folders: [], sources: [] };
+      return { ...configureFramework(options, config, env), define: {
+        __DBATC_TIAT_BRIDGE__: JSON.stringify(tiatEnabled),
+        __DBATC_TIAT_BUILD_ID__: JSON.stringify(tiatBuildId),
+        __DBATC_TIAT_ROUTES__: JSON.stringify(tiatEnabled ? routePatterns() : {}),
+        __DBATC_TIAT_FOLDERS__: JSON.stringify(declared.folders),
+        __DBATC_TIAT_SOURCES__: JSON.stringify(declared.sources),
+      } };
+    },
+    transformIndexHtml(this: void) {
+      return tiatEnabled ? [{ tag: "meta", attrs: { name: "recorder-build", content: tiatBuildId }, injectTo: "head" as const }] : [];
+    },
+    generateBundle() {
+      if (!tiatEnabled) return;
+      const manifest = buildTiatManifest(tiatBuildId, tiatOptions.app, routePatterns(), markers.values());
+      this.emitFile({ type: "asset", fileName: tiatOptions.manifestFile ?? "recorder-manifest.json", source: JSON.stringify(manifest, null, 2) });
+    },
     configResolved(
       this: void,
       config: Pick<ResolvedConfig, "command"> & {
@@ -4418,6 +4467,16 @@ export function createFrameworkPlugin(
       const { dir, layer, skin } = locate(file);
 
       if (TRANSFORMED_LAYERS.has(layer) && isComponentFolder(options, dir)) {
+        if (tiatEnabled && !query && layer === "render" && !skin && path.basename(file) === "render.tsx" && features) {
+          const handlerFile = features.handlers.file;
+          const stamped = stampTiatMarkers(code, {
+            folder: componentPath(options.root, dir),
+            handlers: handlerFile ? runtimeExports(readFileSync(handlerFile, "utf8"), handlerFile).map(([name]) => name) : [],
+            forms: features.forms.map(form => form.name),
+          });
+          markers.set(file, stamped);
+          code = stamped.code;
+        }
         const program = Effect.gen(
           transformLayer.bind(
             undefined,

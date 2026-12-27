@@ -1,3 +1,5 @@
+declare const __DBATC_TIAT_BRIDGE__: boolean;
+
 /**
  * The state layer, a draft: a folder's `state.ts` holds its flow as
  * a statechart, which XState runs. The prototype shape is not yet confirmed by the owner:
@@ -591,7 +593,9 @@ export function useStatechart<
     built.machine,
     {
       input: props,
-      inspect: inspect.bind(undefined, chart.id, router),
+      inspect: typeof __DBATC_TIAT_BRIDGE__ !== "undefined" && __DBATC_TIAT_BRIDGE__
+        ? tiatInspect.bind(undefined, chart.id, router, built.events)
+        : inspect.bind(undefined, chart.id, router),
       snapshot: built.snapshot,
     },
     observer,
@@ -817,3 +821,22 @@ export const canPersist = (
 ): actor is AnyActorRef =>
   "getPersistedSnapshot" in actor &&
   typeof actor.getPersistedSnapshot === "function";
+
+export type TiatTransition = Readonly<{ chartId: string; stateBefore?: string; stateAfter?: string; eventType: string }>;
+const tiatListeners = typeof __DBATC_TIAT_BRIDGE__ !== "undefined" && __DBATC_TIAT_BRIDGE__ ? new Set<(transition: TiatTransition) => void>() : undefined;
+const tiatStates = tiatListeners && new WeakMap<object, string>();
+export const subscribeTiatTransitions = (listener: (transition: TiatTransition) => void) => {
+  tiatListeners?.add(listener);
+  return () => { tiatListeners?.delete(listener); };
+};
+export const tiatInspect = (folder: string, router: Router | undefined, names: Flags, event: InspectionEvent) => {
+  inspect(folder, router, event);
+  if (!tiatListeners?.size || event.type !== "@xstate.snapshot" || event.actorRef.sessionId !== event.rootId) return;
+  const snapshot = event.snapshot;
+  const after = Predicate.isObject(snapshot) && Predicate.hasProperty(snapshot, "value") && isStateValue(snapshot.value) ? describeState(snapshot.value) : undefined;
+  const before = tiatStates?.get(event.actorRef);
+  if (after) tiatStates?.set(event.actorRef, after);
+  if (!names.includes(event.event.type)) return;
+  const transition = Object.freeze({ chartId: folder, ...(before ? { stateBefore: before } : {}), ...(after ? { stateAfter: after } : {}), eventType: event.event.type });
+  tiatListeners.forEach(listener => listener(transition));
+};

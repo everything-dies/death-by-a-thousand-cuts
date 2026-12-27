@@ -1,12 +1,12 @@
 import { effectTsResolver } from "@hookform/resolvers/effect-ts";
 import type { Schema } from "effect";
-import { createFormControl } from "react-hook-form";
+import { createFormControl } from "@everything-dies/paso-inferior";
 import type {
   DefaultValues,
   FieldPath,
   FieldValues,
   UseFormProps,
-} from "react-hook-form";
+} from "@everything-dies/paso-inferior";
 import { createIntl } from "react-intl";
 import { createActor } from "xstate";
 
@@ -78,8 +78,9 @@ export const createTestForm = <
     resolver: effectTsResolver(schema),
   });
 
-  // SAFETY: `bind` populates every key of `defaults`, which matches `Names`.
-  return bind(control, defaults) as Form<Input, Output, Names, never>;
+  // SAFETY: `bind` populates every key of `defaults`, which matches `Names`,
+  // while compile-time `paso-inferior` macro handles have zero runtime representation.
+  return bind(control, defaults) as unknown as Form<Input, Output, Names, never>;
 };
 
 /** Builds and starts an XState actor from a folder chart and partial props or flags in one step. */

@@ -1,0 +1,53 @@
+framework/plugin/index.ts
+  s_7037e1587a1fad::t_433c23b0c5ce4a 19,61,113,140,4015-4042,4063,4093-4110,4470-4479
+framework/plugin/tiat.test.ts
+  s_7037e1587a1fad::t_66be1a94d1016e 1-70
+framework/plugin/tiat.ts
+  s_7037e1587a1fad::t_b3ff23176e17d4 1-91
+framework/plugin/types.ts
+  s_7037e1587a1fad::t_7b75bb64716500 24,32
+framework/runtime/__tests__/activity-bus.test.tsx
+  s_91045c2630f580::t_fe70b96ebe6f9b 2,7-8,22-51
+framework/runtime/__tests__/tiat-bridge.test.ts
+  s_7037e1587a1fad::t_1437fc1aa3e00f 1-33
+framework/runtime/__tests__/tiat-transition.test.ts
+  s_7037e1587a1fad::t_5c430f0dad4702 1-20
+framework/runtime/activity-bus.ts
+  s_91045c2630f580::t_6ff48db6ee122a 8,162-177,198-201,209-211,222,232,237,244,249
+framework/runtime/activity-hook.ts
+  s_7037e1587a1fad::t_21d22abca6cea1 1-6,29-37
+framework/runtime/statechart.ts
+  s_7037e1587a1fad::t_f67c44e28136cc 1-2,596-598,824-842
+framework/runtime/tiat-bridge.ts
+  s_7037e1587a1fad::t_c4b3e56cb6428c 1-81
+framework/runtime/types.ts
+  s_7037e1587a1fad::t_379fbe2b53389f 74
+readme.md
+  s_7037e1587a1fad::t_df0c3bb5dee6dd 214-217
+vitest.config.ts
+  s_7037e1587a1fad::t_7d7aa6a03b0b33 21
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.6",
+  "base_commit_sha": "7a96a37aebda62acb9de21bca0116977beebdd35",
+  "prompts": {},
+  "sessions": {
+    "s_7037e1587a1fad": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a2b8f8-1442-7d90-b7f6-ba004197f95a",
+        "model": "gpt-6.1-terra"
+      },
+      "human_author": "Fernando Camargo <camargodelbuono@gmail.com>"
+    },
+    "s_91045c2630f580": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a2b8da-23b2-7d03-811d-e808cf3c5809",
+        "model": "gpt-6.1-terra"
+      },
+      "human_author": "Fernando Camargo <camargodelbuono@gmail.com>"
+    }
+  }
+}

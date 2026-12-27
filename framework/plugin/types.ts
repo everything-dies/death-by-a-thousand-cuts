@@ -21,6 +21,7 @@ export type UserOptions = {
   root: string;
   runtime?: string;
   types?: string;
+  tiat?: boolean | { buildId?: string; manifestFile?: string; app?: string };
 };
 
 export type FrameworkPluginMode = {
@@ -28,7 +29,7 @@ export type FrameworkPluginMode = {
   staticScan?: boolean;
 };
 
-export type Options = Required<UserOptions>;
+export type Options = Required<Omit<UserOptions, "tiat">>;
 
 export type ImportBindings = {
   defaultName?: string;

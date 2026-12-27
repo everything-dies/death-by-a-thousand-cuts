@@ -211,6 +211,10 @@ export default defineConfig({
 
 `framework()` automatically aliases `framework` and its subpaths (`framework/ui`, `framework/session`, `framework/flags`, `framework/testing`, `framework/testing/setup`) and configures `optimizeDeps.exclude` and `ssr.noExternal`. Use your chosen package prefix in imports (for example `@everything-dies/dbatc/plugin` or `@everything-dies/dba1000c/plugin`). Runtime entrypoints are built for Vite.
 
+### Test recorder bridge
+
+Enable the [test recorder](https://github.com/everything-dies/this-is-a-test) with `framework({ root: "src", tiat: true })` or `TIAT_BRIDGE=1`. The compiler synthesizes static `data-flow-id`, `data-tiat-item`, and `data-tiat-empty` markers and emits `recorder-manifest.json` with `schema: "tiat-manifest@1"`, an app name, build ID, routes, targets, and lists; the runtime exposes `window.__framework.tiat`. Pass `tiat: { buildId, manifestFile, app }` to set build metadata and the output filename. The app defaults to the project `package.json` name or `"app"`, and the build ID defaults to a generated UUID. The bridge and markers are omitted when disabled, the default.
+
 Production builds use the FormatJS no-parser entry point when the app can resolve it. Use `CORE_RUNTIME_PATTERN` from `./plugin` as the `test` for a Rolldown chunk group that collects the shared framework runtime modules.
 
 Set `"extends": "@everything-dies/death-by-a-thousand-cuts/tsconfig.json"` in your `tsconfig.json` to inherit framework paths and the TypeScript plugin. Add `.framework-types/**/*.d.ts` to `include` alongside your source files and run `dbatc types` to generate declarations. In VS Code, select **Use Workspace Version** for TypeScript to enable injected parameter types, completions, and convention diagnostics.

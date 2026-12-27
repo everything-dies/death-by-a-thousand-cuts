@@ -1,8 +1,11 @@
 import { act, cleanup, render } from "@testing-library/react";
+import { QueryClient } from "@tanstack/query-core";
 
 import {
   clearActivity,
   emitActivity,
+  handleMutationEvent,
+  handleQueryEvent,
   matchesActivity,
   registerActivityListener,
 } from "#framework/runtime/activity-bus";
@@ -15,6 +18,36 @@ export const reset = () => {
 };
 
 afterEach(reset);
+
+test("cache activity uses write metadata and forwards numeric status codes", async () => {
+  const client = new QueryClient();
+  const events: ActivityEvent[] = [];
+  const stop = registerActivityListener("components/root", (event) => events.push(event));
+  const stopMutations = client.getMutationCache().subscribe(handleMutationEvent);
+  const stopQueries = client.getQueryCache().subscribe(handleQueryEvent);
+
+  try {
+    await client.getMutationCache().build(client, {
+      meta: { frameworkFolder: "components/app", frameworkSource: "services/orders.save" },
+      mutationFn: async () => ({ statusCode: 201 }),
+    }).execute(undefined);
+    await client.fetchQuery({
+      queryFn: async () => { throw Object.assign(new Error("private"), { statusCode: 404 }); },
+      queryKey: ["framework", "read", "components/app"],
+      retry: false,
+    }).catch(() => undefined);
+
+    expect(events.find((event) => event.kind === "write" && event.status === "settled"))
+      .toMatchObject({ folder: "components/app", service: "services/orders.save", statusCode: 201 });
+    expect(events.find((event) => event.kind === "read" && event.status === "failed"))
+      .toMatchObject({ statusCode: 404 });
+  } finally {
+    stop();
+    stopMutations();
+    stopQueries();
+    client.clear();
+  }
+});
 
 test("matchesActivity supports declarative matchers, wildcards, folder scoping, and predicate functions", () => {
   const productWrite: ActivityEvent = {

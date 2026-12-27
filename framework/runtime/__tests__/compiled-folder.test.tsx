@@ -204,6 +204,7 @@ function compile(
   const dependencies = new Map<string, unknown>([
     ["react", React],
     ["framework", formsRuntime],
+    ["@everything-dies/paso-inferior", HookForm],
     ["react-hook-form", HookForm],
     ["effect", { Predicate, Schema }],
     [path.join(runtime, "forms.ts"), formsRuntime],
@@ -3370,6 +3371,76 @@ export async function verifySharedForms() {
 test(
   "props, handlers, state and render share stable form bindings",
   verifySharedForms,
+);
+
+export async function verifyPasoInferiorForm() {
+  const rendered = vi.fn<() => void>();
+  const submitted = vi.fn<(values: { username: string }) => void>();
+
+  const Folder = compile(
+    "paso-form",
+    {
+      "forms/sign-in/index.ts": 'export default { username: "" };',
+      "forms/sign-in/schema.ts": `import { Schema } from "effect";
+        export default Schema.Struct({
+          username: Schema.String.check(Schema.isNonEmpty({ message: "Username required" })),
+        });`,
+      "handlers.ts":
+        'import spies from "test:spies"; export const submit = ({ forms: { signIn: { submit } } }) => submit(spies.services.submitted);',
+      "render.tsx": `import spies from "test:spies";
+        export default ({ forms: { signIn }, handlers: { submit } }) => {
+          spies.services.rendered();
+          return (
+            <form aria-label="Paso" noValidate onSubmit={submit}>
+              <label>
+                Username
+                <input bind={signIn.username} aria-invalid={!!signIn.username.error} />
+              </label>
+              <output data-testid="live">{signIn.username.value}</output>
+              {signIn.username.error && <span data-testid="err">{signIn.username.error}</span>}
+              <button disabled={signIn.isSubmitting} type="submit">Go</button>
+            </form>
+          );
+        };`,
+    },
+    { rendered, submitted },
+    {},
+    true,
+  );
+
+  const shown = render(
+    <Provided>
+      <Folder />
+    </Provided>,
+  );
+
+  const input = await shown.findByLabelText("Username");
+  expect(rendered).toHaveBeenCalledTimes(1);
+  expect(input.getAttribute("aria-invalid")).toBe("false");
+
+  // Submit empty -> isolated error leaf updates without re-rendering consumer component
+  await act(submitForm.bind(undefined, shown.getByRole("form")));
+  expect((await shown.findByTestId("err")).textContent).toBe(
+    "Username required",
+  );
+  expect(input.getAttribute("aria-invalid")).toBe("true");
+  expect(submitted).not.toHaveBeenCalled();
+
+  const afterError = rendered.mock.calls.length;
+  await act(type.bind(undefined, input, "ada"));
+  expect(shown.getByTestId("live").textContent).toBe("ada");
+  expect(rendered.mock.calls.length).toBe(afterError);
+
+  await act(submitForm.bind(undefined, shown.getByRole("form")));
+  expect(submitted).toHaveBeenCalledExactlyOnceWith(
+    { username: "ada" },
+    expect.objectContaining({ type: "submit" }),
+  );
+}
+
+test(
+  "a compiled form lowers paso-inferior bind, inline error, value, and formState macros with zero consumer hooks",
+  verifyPasoInferiorForm,
 );
 
 export async function verifyInterimChildren() {

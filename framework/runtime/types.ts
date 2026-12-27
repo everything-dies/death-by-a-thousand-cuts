@@ -22,14 +22,18 @@ import type {
 } from "react";
 import type { FallbackProps, useErrorBoundary } from "react-error-boundary";
 import type {
+  FieldHandles,
   FieldPath,
   FieldValues,
+  FormHandle,
+  FormState,
+  FormStateShortcuts,
   SubmitErrorHandler,
   SubmitHandler,
   UseFormProps,
   UseFormRegisterReturn,
   UseFormReturn,
-} from "react-hook-form";
+} from "@everything-dies/paso-inferior";
 import type { createIntl, MessageTag } from "react-intl";
 import type { RouterProviderProps } from "react-router";
 import type {
@@ -1012,11 +1016,21 @@ export type Form<
   Output = Input,
   Names extends FieldPath<Input> = FieldPath<Input>,
   Issues extends string = string,
-> = {
-  control: Control<Input, Output>;
-  fields: Fields<Input, Output, Names, Issues>;
-  submit: FormSubmit<Input, Output>;
-};
+> = FormHandle &
+  FormStateShortcuts<Input> &
+  Omit<
+    FieldHandles<Input>,
+    | "control"
+    | "fields"
+    | "state"
+    | "submit"
+    | keyof FormStateShortcuts<Input>
+  > & {
+    control: Control<Input, Output>;
+    fields: Fields<Input, Output, Names, Issues>;
+    readonly state: FormState<Input>;
+    submit: FormSubmit<Input, Output>;
+  };
 
 export type FormFromSchema<
   Validation extends Schema.Top,
@@ -1462,17 +1476,9 @@ declare global {
   var __REACT_DEVTOOLS_GLOBAL_HOOK__: DevToolsHook | undefined;
 }
 
-declare module "react" {
-  interface InputHTMLAttributes<T> {
-    field?: NativeField;
-  }
-
-  interface SelectHTMLAttributes<T> {
-    field?: NativeField;
-  }
-
-  interface TextareaHTMLAttributes<T> {
-    field?: NativeField;
+declare module "@everything-dies/paso-inferior" {
+  interface PasoFieldAttributeTypes {
+    framework: NativeField;
   }
 }
 

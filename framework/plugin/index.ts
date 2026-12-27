@@ -3504,6 +3504,7 @@ export const preBundle = ({ optimizeDeps }: UserConfig) => ({
       ? {}
       : {
           include: [
+            "@everything-dies/paso-inferior",
             "@hookform/resolvers/effect-ts",
             "@xstate/react",
             "effect/Predicate",

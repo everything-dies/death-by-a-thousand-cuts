@@ -9,8 +9,8 @@ import type {
   SubmitErrorHandler,
   SubmitHandler,
   UseFormProps,
-} from "react-hook-form";
-import { useForm } from "react-hook-form";
+} from "@everything-dies/paso-inferior";
+import { useForm } from "@everything-dies/paso-inferior";
 
 import { clear } from "./field-error.ts";
 import type {

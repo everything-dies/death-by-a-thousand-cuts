@@ -1,3 +1,5 @@
+import { transformSource } from "@everything-dies/paso-inferior/transform";
+import type { ExternalFormConfig } from "@everything-dies/paso-inferior/transform";
 import MagicString from "magic-string";
 import { readFileSync } from "node:fs";
 import path from "node:path";
@@ -32,7 +34,7 @@ export const prepare = (
 
   const setup: ts.Statement[] = forms.length
     ? [
-        importStatement("react-hook-form", {
+        importStatement("@everything-dies/paso-inferior", {
           named: [["createFormControl", alias("createFormControl")]],
         }),
         importStatement("react", {
@@ -375,15 +377,156 @@ export const lower = (
   ts.forEachChild(node, lower.bind(undefined, edits, source, control));
 };
 
+export const bindingPropertyName = (
+  source: ts.SourceFile,
+  element: ts.BindingElement,
+): string | undefined => {
+  if (element.dotDotDotToken) return undefined;
+
+  if (!element.propertyName)
+    return ts.isIdentifier(element.name) ? element.name.text : undefined;
+
+  if (
+    ts.isIdentifier(element.propertyName) ||
+    ts.isStringLiteralLike(element.propertyName)
+  )
+    return element.propertyName.text;
+
+  return element.propertyName.getText(source);
+};
+
+export const collectAliasEntries = (
+  source: ts.SourceFile,
+  pattern: ts.ObjectBindingPattern,
+  prefix: string[],
+  out: Record<string, string>,
+): void => {
+  for (const element of pattern.elements) {
+    const key = bindingPropertyName(source, element);
+
+    if (!key) continue;
+    const next = [...prefix, key];
+
+    if (ts.isIdentifier(element.name)) out[element.name.text] = next.join(".");
+    else if (ts.isObjectBindingPattern(element.name))
+      collectAliasEntries(source, element.name, next, out);
+  }
+};
+
+export const describeExternalForm = (
+  source: ts.SourceFile,
+  element: ts.BindingElement,
+): ExternalFormConfig[] => {
+  if (element.dotDotDotToken) return [];
+
+  if (ts.isIdentifier(element.name))
+    return [
+      {
+        controlExpr: `${element.name.text}.control`,
+        formId: element.name.text,
+        nativeAttr: "bind",
+        noHooks: true,
+        preserveRuntimeRefs: true,
+      },
+    ];
+
+  if (!ts.isObjectBindingPattern(element.name)) return [];
+
+  let controlExpr: string | undefined;
+  let fieldsRootId: string | undefined;
+  let stateId: string | undefined;
+  const fieldAliases: Record<string, string> = {};
+  const stateAliases: Record<string, string> = {};
+
+  for (const child of element.name.elements) {
+    const key = bindingPropertyName(source, child);
+
+    if (key === "control" && ts.isIdentifier(child.name))
+      controlExpr = child.name.text;
+    else if (key === "fields") {
+      if (ts.isIdentifier(child.name)) fieldsRootId = child.name.text;
+      else if (ts.isObjectBindingPattern(child.name))
+        collectAliasEntries(source, child.name, [], fieldAliases);
+    } else if (key === "state") {
+      if (ts.isIdentifier(child.name)) stateId = child.name.text;
+      else if (ts.isObjectBindingPattern(child.name))
+        collectAliasEntries(source, child.name, [], stateAliases);
+    }
+  }
+
+  if (controlExpr)
+    return [
+      {
+        controlExpr,
+        ...(Object.keys(fieldAliases).length ? { fieldAliases } : {}),
+        ...(fieldsRootId ? { fieldsRootId } : {}),
+        nativeAttr: "bind",
+        noHooks: true,
+        preserveRuntimeRefs: true,
+        ...(Object.keys(stateAliases).length ? { stateAliases } : {}),
+        ...(stateId ? { stateId } : {}),
+      },
+    ];
+
+  return Object.entries(fieldAliases).map(createFieldExternalForm);
+};
+
+export const createFieldExternalForm = ([
+  localName,
+  dotPath,
+]: [string, string]): ExternalFormConfig => ({
+  controlExpr: `${localName}.form`,
+  fieldAliases: { [localName]: dotPath },
+  nativeAttr: "bind",
+  noHooks: true,
+  preserveRuntimeRefs: true,
+});
+
+export const extractExternalForms = (
+  source: ts.SourceFile,
+): ExternalFormConfig[] => {
+  const declaration = source.statements.find(ts.isExportAssignment)?.expression;
+
+  if (
+    !declaration ||
+    !(ts.isArrowFunction(declaration) || ts.isFunctionExpression(declaration))
+  )
+    return [];
+
+  const firstParam = declaration.parameters[0]?.name;
+
+  if (!firstParam || !ts.isObjectBindingPattern(firstParam)) return [];
+
+  const formsBinding = firstParam.elements.find(
+    matchesFormsKey.bind(undefined, source),
+  );
+
+  if (!formsBinding || !ts.isObjectBindingPattern(formsBinding.name)) return [];
+
+  return formsBinding.name.elements.flatMap(
+    describeExternalForm.bind(undefined, source),
+  );
+};
+
+export const matchesFormsKey = (
+  source: ts.SourceFile,
+  element: ts.BindingElement,
+) => bindingPropertyName(source, element) === "forms";
+
 export const transform = (root: string, code: string, id: string) => {
   if (
     !id.startsWith(root + path.sep) ||
     !/\.[jt]sx$/.test(id) ||
-    !code.includes("field")
+    !(
+      code.includes("field") ||
+      code.includes("forms") ||
+      code.includes("bind") ||
+      code.includes("@everything-dies/paso-inferior")
+    )
   )
     return null;
 
-  const source = ts.createSourceFile(
+  const initialSource = ts.createSourceFile(
     id,
     code,
     ts.ScriptTarget.Latest,
@@ -391,7 +534,7 @@ export const transform = (root: string, code: string, id: string) => {
     ts.ScriptKind.TSX,
   );
 
-  const issue = diagnostics.collect(source, root).find(isFieldIssue);
+  const issue = diagnostics.collect(initialSource, root).find(isFieldIssue);
 
   if (issue)
     throw Object.assign(
@@ -399,8 +542,30 @@ export const transform = (root: string, code: string, id: string) => {
       diagnostics.toVite(issue),
     );
 
-  const edits = new MagicString(code);
-  const control = reserve(code.match(/\w+/g) ?? [], "FrameworkControl");
+  const externalForms = extractExternalForms(initialSource);
+  const paso =
+    externalForms.length || code.includes("@everything-dies/paso-inferior")
+      ? transformSource(code, {
+          externalForms,
+          filename: id,
+          runtimeSource: "@everything-dies/paso-inferior",
+        })
+      : { changed: false, code };
+
+  const currentCode = paso.changed ? paso.code : code;
+
+  const source = paso.changed
+    ? ts.createSourceFile(
+        id,
+        currentCode,
+        ts.ScriptTarget.Latest,
+        true,
+        ts.ScriptKind.TSX,
+      )
+    : initialSource;
+
+  const edits = new MagicString(currentCode);
+  const control = reserve(currentCode.match(/\w+/g) ?? [], "FrameworkControl");
   lower(edits, source, control, source);
 
   if (edits.hasChanged())
@@ -408,12 +573,12 @@ export const transform = (root: string, code: string, id: string) => {
       `import { RenderControl as ${control} } from ${JSON.stringify(path.resolve(import.meta.dirname, "../runtime/forms.ts"))};\n`,
     );
 
-  return edits.hasChanged()
-    ? {
-        code: edits.toString(),
-        map: edits.generateMap({ hires: true, source: id }),
-      }
-    : null;
+  if (!edits.hasChanged() && !paso.changed) return null;
+
+  return {
+    code: edits.toString(),
+    map: edits.generateMap({ hires: true, source: id }),
+  };
 };
 
 export const isFieldIssue = (

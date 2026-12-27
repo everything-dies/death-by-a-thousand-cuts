@@ -1204,6 +1204,7 @@ export const configure = (options: StoriesOptions) => ({
     ],
     // Vite's source scan cannot see the imports that framework transforms add.
     include: [
+      "@everything-dies/paso-inferior",
       "@formatjs/icu-messageformat-parser",
       "@hookform/resolvers/effect-ts",
       "@tanstack/query-core",

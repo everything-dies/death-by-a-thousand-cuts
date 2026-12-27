@@ -1,0 +1,43 @@
+package-lock.json
+  s_143c10a4930755::t_c8db5c80ab9cf5 12,949-970
+package.json
+  s_900eaee46d8ce8::t_b2944cd9f6c830 19
+packages/dba1000c/package.json
+  s_68ecab818b16cf::t_8735b39fba970f 3,113
+packages/dbatc/package.json
+  s_68ecab818b16cf::t_9d47f224bb03ec 3,113
+packages/death-by-a-thousand-cuts/package.json
+  s_900eaee46d8ce8::t_7c4c26ad7502fc 3,123
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.6",
+  "base_commit_sha": "b3fd7778c1ec9beff00c8274a13552ba40b5d0d1",
+  "prompts": {},
+  "sessions": {
+    "s_143c10a4930755": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "1754cdc5-12a9-4d45-bf2d-b62766a2f505",
+        "model": "claude-sonnet-5-6"
+      },
+      "human_author": "Fernando Camargo Del Buono <fernando.camargo@deliveryhero.com>"
+    },
+    "s_68ecab818b16cf": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "30705c7f-fae2-4c13-b6da-87298258ec3b",
+        "model": "claude-opus-5-6"
+      },
+      "human_author": "Fernando Camargo Del Buono <fernando.camargo@deliveryhero.com>"
+    },
+    "s_900eaee46d8ce8": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "dc311432-1f9a-4ab9-a01f-c3f59b178888",
+        "model": "claude-opus-5-6"
+      },
+      "human_author": "Fernando Camargo Del Buono <fernando.camargo@deliveryhero.com>"
+    }
+  }
+}

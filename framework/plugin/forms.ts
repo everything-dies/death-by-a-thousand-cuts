@@ -1,4 +1,7 @@
-import { transformSource } from "@everything-dies/paso-inferior/transform";
+import {
+  MacroTransformError,
+  transformSource,
+} from "@everything-dies/paso-inferior/transform";
 import type { ExternalFormConfig } from "@everything-dies/paso-inferior/transform";
 import MagicString from "magic-string";
 import { readFileSync } from "node:fs";
@@ -482,13 +485,22 @@ export const createFieldExternalForm = ([
   preserveRuntimeRefs: true,
 });
 
+export const unwrapExpression = (expression: ts.Expression): ts.Expression =>
+  ts.isParenthesizedExpression(expression) ||
+  ts.isAsExpression(expression) ||
+  ts.isSatisfiesExpression(expression)
+    ? unwrapExpression(expression.expression)
+    : expression;
+
 export const extractExternalForms = (
   source: ts.SourceFile,
 ): ExternalFormConfig[] => {
-  const declaration = source.statements.find(ts.isExportAssignment)?.expression;
+  const raw = source.statements.find(ts.isExportAssignment)?.expression;
+
+  if (!raw) return [];
+  const declaration = unwrapExpression(raw);
 
   if (
-    !declaration ||
     !(ts.isArrowFunction(declaration) || ts.isFunctionExpression(declaration))
   )
     return [];
@@ -506,6 +518,31 @@ export const extractExternalForms = (
   return formsBinding.name.elements.flatMap(
     describeExternalForm.bind(undefined, source),
   );
+};
+
+export const runPasoTransform = (
+  code: string,
+  id: string,
+  externalForms: ExternalFormConfig[],
+) => {
+  try {
+    return transformSource(code, {
+      externalForms,
+      filename: id,
+      runtimeSource: "@everything-dies/paso-inferior",
+    });
+  } catch (cause) {
+    if (cause instanceof MacroTransformError && cause.loc)
+      throw Object.assign(cause, {
+        id,
+        loc: {
+          column: cause.loc.start.column,
+          file: id,
+          line: cause.loc.start.line,
+        },
+      });
+    throw cause;
+  }
 };
 
 export const matchesFormsKey = (
@@ -545,11 +582,7 @@ export const transform = (root: string, code: string, id: string) => {
   const externalForms = extractExternalForms(initialSource);
   const paso =
     externalForms.length || code.includes("@everything-dies/paso-inferior")
-      ? transformSource(code, {
-          externalForms,
-          filename: id,
-          runtimeSource: "@everything-dies/paso-inferior",
-        })
+      ? runPasoTransform(code, id, externalForms)
       : { changed: false, code };
 
   const currentCode = paso.changed ? paso.code : code;

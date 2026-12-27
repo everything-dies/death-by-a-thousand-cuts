@@ -3443,6 +3443,96 @@ test(
   verifyPasoInferiorForm,
 );
 
+export async function verifyPasoControlledAndMixed() {
+  const rendered = vi.fn<() => void>();
+  const submitted = vi.fn<
+    (values: { note: string; role: string; title: string }) => void
+  >();
+
+  const Folder = compile(
+    "paso-mixed",
+    {
+      "forms/item/index.ts":
+        'export default { note: "", role: "editor", title: "" };',
+      "forms/item/schema.ts": `import { Schema } from "effect";
+        export default Schema.Struct({
+          note: Schema.String,
+          role: Schema.String,
+          title: Schema.String.check(Schema.isNonEmpty({ message: "missing" })),
+        });`,
+      "handlers.ts":
+        'import spies from "test:spies"; export const submit = ({ forms: { item: { submit } } }) => submit(spies.services.submitted);',
+      "render.tsx": `import spies from "test:spies";
+        import { FieldError } from "framework";
+        const RolePicker = ({ onChange, value }) => (
+          <button
+            data-testid="role-picker"
+            onClick={() => onChange(value === "editor" ? "admin" : "editor")}
+            type="button"
+          >
+            {value}
+          </button>
+        );
+        export default ({ forms: { item }, handlers: { submit } }) => {
+          spies.services.rendered();
+          const { fields: { title } } = item;
+          return (
+            <form aria-label="Mixed" noValidate onSubmit={submit}>
+              <label>Title<input field={title} /></label>
+              <FieldError field={title}>{{ default: "Invalid", missing: "Title required" }}</FieldError>
+              <label>Note<input bind={item.note} /></label>
+              <item.role as={RolePicker} />
+              <button type="submit">Save</button>
+            </form>
+          );
+        };`,
+    },
+    { rendered, submitted },
+    {},
+    true,
+  );
+
+  const shown = render(
+    <Provided>
+      <Folder />
+    </Provided>,
+  );
+
+  const titleInput = await shown.findByLabelText("Title");
+  const noteInput = shown.getByLabelText("Note");
+  const roleButton = shown.getByTestId("role-picker");
+
+  expect(rendered).toHaveBeenCalledTimes(1);
+  expect(roleButton.textContent).toBe("editor");
+
+  await act(async () => roleButton.click());
+  expect(roleButton.textContent).toBe("admin");
+  expect(rendered).toHaveBeenCalledTimes(1);
+
+  await act(submitForm.bind(undefined, shown.getByRole("form")));
+  expect(await shown.findByText("Title required")).toBeDefined();
+  expect(titleInput.getAttribute("aria-invalid")).toBe("true");
+  expect(titleInput.getAttribute("aria-errormessage")).toBe(
+    shown.getByText("Title required").id,
+  );
+
+  const baseline = rendered.mock.calls.length;
+  await act(type.bind(undefined, titleInput, "Lamp"));
+  await act(type.bind(undefined, noteInput, "Fragile"));
+  expect(rendered.mock.calls.length).toBe(baseline);
+
+  await act(submitForm.bind(undefined, shown.getByRole("form")));
+  expect(submitted).toHaveBeenCalledExactlyOnceWith(
+    { note: "Fragile", role: "admin", title: "Lamp" },
+    expect.objectContaining({ type: "submit" }),
+  );
+}
+
+test(
+  "controlled <as>, native bind, and framework field+FieldError compose in one React-Compiler folder with zero keystroke rerenders",
+  verifyPasoControlledAndMixed,
+);
+
 export async function verifyInterimChildren() {
   const read = vi.fn<() => Promise<string>>().mockResolvedValue("Real answer");
 

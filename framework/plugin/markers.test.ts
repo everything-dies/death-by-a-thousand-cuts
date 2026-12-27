@@ -967,6 +967,104 @@ export const verifyLiteralSpread = (wrap: (expression: string) => string) => {
 
 export const keep = (expression: string) => expression;
 
+export const verifyPasoFormTransforms = async () => {
+  const pure = transformFields(
+    "/source",
+    `export default (({ forms: { signIn } }) => (
+      <form noValidate>
+        <input bind={signIn.username} aria-invalid={!!signIn.username.error} />
+        <signIn.role as={RolePicker} label="Role" />
+        <output>{signIn.username.value}</output>
+        <button disabled={signIn.isSubmitting} type="submit">Go</button>
+      </form>
+    ));`,
+    "/source/render.tsx",
+  );
+
+  assert.ok(pure);
+  assert.doesNotMatch(pure.code, /RenderControl/);
+  assert.match(pure.code, /\.\.\.signIn\.control\.register\("username"\)/);
+  assert.match(pure.code, /from "@everything-dies\/paso-inferior"/);
+  assert.doesNotMatch(
+    pure.code,
+    /\buse(?:Form|Watch|FormState|FieldArray|Controller)\b/,
+  );
+  assert.deepEqual(
+    await lint(process.cwd(), [
+      { code: pure.code, name: "src/components/probe/render.tsx" },
+    ]),
+    [],
+  );
+
+  const mixed = transformFields(
+    "/source",
+    `import { FieldError } from "framework";
+    export default ({ forms: { signIn } }) => {
+      const { fields: { password } } = signIn;
+      return (
+        <form noValidate>
+          <input bind={signIn.username} />
+          <input field={password} type="password" />
+          <FieldError field={password}>Required</FieldError>
+        </form>
+      );
+    };`,
+    "/source/render.tsx",
+  );
+
+  assert.ok(mixed);
+  assert.match(mixed.code, /\.\.\.signIn\.control\.register\("username"\)/);
+  assert.match(mixed.code, /tag="input" field=\{password\}/);
+  assert.match(mixed.code, /<FieldError field=\{password\}>Required<\/FieldError>/);
+  assert.deepEqual(
+    await lint(process.cwd(), [
+      { code: mixed.code, name: "src/components/probe/render.tsx" },
+    ]),
+    [],
+  );
+
+  assert.throws(
+    transformFields.bind(
+      undefined,
+      "/source",
+      "export default ({ forms: { signIn } }) => { const current = signIn.username.value; return <p>{current}</p>; };",
+      "/source/render.tsx",
+    ),
+    (cause: unknown) =>
+      cause instanceof Error &&
+      cause.message.includes("[RHF_HOOKS_DISALLOWED]") &&
+      "loc" in cause &&
+      typeof cause.loc === "object" &&
+      cause.loc !== null &&
+      "line" in cause.loc,
+  );
+
+  assert.throws(
+    transformFields.bind(
+      undefined,
+      "/source",
+      "export default ({ forms: { signIn } }) => <div bind={signIn.username} />;",
+      "/source/render.tsx",
+    ),
+    /\[RHF_INVALID_NATIVE_ELEMENT\]/,
+  );
+
+  assert.throws(
+    transformFields.bind(
+      undefined,
+      "/source",
+      "export default ({ key, forms: { signIn } }) => <input bind={signIn[key]} />;",
+      "/source/render.tsx",
+    ),
+    /\[RHF_DYNAMIC_FIELD_PATH\]/,
+  );
+};
+
+await test(
+  "injected forms lower paso-inferior macros without hooks, compose with field controls, and report Vite locations on invalid usage",
+  verifyPasoFormTransforms,
+);
+
 await test(
   "literal spreads reject a second field key and preserve current refusals",
   verifyLiteralSpread.bind(undefined, keep),

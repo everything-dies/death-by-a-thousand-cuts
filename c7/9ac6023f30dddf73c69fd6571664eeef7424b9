@@ -1,0 +1,23 @@
+packages/dba1000c/package.json
+  s_0203d23bcf7dc1::t_4ba2af456d7b12 3,113
+packages/dbatc/package.json
+  s_0203d23bcf7dc1::t_83b12f4aded88d 3,113
+packages/death-by-a-thousand-cuts/package.json
+  s_0203d23bcf7dc1::t_bdc3b99617c5d7 3
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.6",
+  "base_commit_sha": "c79ac6023f30dddf73c69fd6571664eeef7424b9",
+  "prompts": {},
+  "sessions": {
+    "s_0203d23bcf7dc1": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a2b9c4-dc80-7031-84b4-ad12e154a016",
+        "model": "gpt-6.1-terra"
+      },
+      "human_author": "Fernando Camargo <camargodelbuono@gmail.com>"
+    }
+  }
+}

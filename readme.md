@@ -209,7 +209,7 @@ export default defineConfig({
 });
 ```
 
-`framework()` automatically aliases `framework` and its subpaths (`framework/ui`, `framework/session`, `framework/flags`, `framework/testing`, `framework/testing/setup`) and configures `optimizeDeps.exclude`, `optimizeDeps.include` and `ssr.noExternal`. The include list pre-bundles the packages that the runtime imports, so `vite dev` serves no CommonJS file to the browser. Use your chosen package prefix in imports (for example `@everything-dies/dbatc/plugin` or `@everything-dies/dba1000c/plugin`). Runtime entrypoints are built for Vite.
+`framework()` automatically aliases `framework` and its subpaths (`framework/ui`, `framework/session`, `framework/flags`, `framework/testing`, `framework/testing/setup`) and configures `optimizeDeps.exclude`, `optimizeDeps.include` and `ssr.noExternal`. The include list pre-bundles the packages that the framework's runtime imports, so `vite dev` serves none of their CommonJS files to the browser. With `optimizeDeps.noDiscovery: true`, the plugin adds no include list, and the app must list those packages itself. Use your chosen package prefix in imports (for example `@everything-dies/dbatc/plugin` or `@everything-dies/dba1000c/plugin`). Runtime entrypoints are built for Vite.
 
 ### Test recorder bridge
 

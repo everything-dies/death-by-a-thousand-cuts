@@ -3491,12 +3491,57 @@ export const createFrameworkAliases = (
   ];
 };
 
+/** The app's own copies: the framework asks for them as peers. */
+export const FRAMEWORK_OPTIMIZE_PEERS = [
+  "react",
+  "react-dom",
+  "react-dom/client",
+  "react/jsx-runtime",
+];
+
+/** The framework's own dependencies that its browser runtime or the plugin's generated code uses. */
+export const FRAMEWORK_OPTIMIZE_DEPENDENCIES = [
+  "@everything-dies/paso-inferior",
+  "@formatjs/icu-messageformat-parser",
+  "@hookform/resolvers/effect-ts",
+  "@openfeature/react-sdk",
+  "@openfeature/web-sdk",
+  "@reduxjs/toolkit",
+  "@tanstack/query-core",
+  "@tanstack/react-hotkeys",
+  "@tanstack/react-query",
+  "@xstate/react",
+  "effect",
+  "effect/Formatter",
+  "effect/Schema",
+  "react-aria-components",
+  "react-aria/FocusScope",
+  "react-aria/PortalProvider",
+  "react-error-boundary",
+  "react-hook-form",
+  "react-intl",
+  "react-redux",
+  "react-router",
+  "react-router/dom",
+  "redux-persist",
+  "redux-persist/lib/storage/index.js",
+  "rxjs",
+  "xstate",
+];
+
 /**
- * The runtime and a folder's state.ts import XState only from code the plugin reaches (the state
- * layer, a draft), and a folder's forms import React Hook Form and its resolver
- * only from the code the plugin generates, and the failure runtime imports `effect/Predicate`
- * only from code the plugin reaches. Vite's scan reads none of them: pre-bundled at start, a first
- * visit neither bundles them again nor reloads the page.
+ * Vite resolves each name of a nested include from the package before it, so an app needs no hoisted
+ * copy of the dependency. The app may have the framework under a short alias: Vite passes over a
+ * name that it does not find.
+ */
+export const nest = (name: string) =>
+  `@everything-dies/dbatc > @everything-dies/dba1000c > @everything-dies/death-by-a-thousand-cuts > ${name}`;
+
+/**
+ * Vite discovers no dependency of an excluded package in `node_modules`. Without these includes, the
+ * browser gets CommonJS files as they are (React, `redux-persist/lib/storage`, and
+ * `use-sync-external-store` through React Redux and XState) and the page stops. The list names the ES
+ * modules too: an app that imports React Router, for example, must share one copy with the runtime.
  */
 export const preBundle = ({ optimizeDeps }: UserConfig) => ({
   // A host that turns discovery off, such as the transforms check, pre-bundles nothing: it would
@@ -3507,12 +3552,8 @@ export const preBundle = ({ optimizeDeps }: UserConfig) => ({
       ? {}
       : {
           include: [
-            "@everything-dies/paso-inferior",
-            "@hookform/resolvers/effect-ts",
-            "@xstate/react",
-            "effect/Predicate",
-            "react-hook-form",
-            "xstate",
+            ...FRAMEWORK_OPTIMIZE_PEERS,
+            ...FRAMEWORK_OPTIMIZE_DEPENDENCIES.map(nest),
           ],
         }),
   },

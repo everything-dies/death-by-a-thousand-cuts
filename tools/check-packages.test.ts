@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { execFileSync } from "node:child_process";
+import { execFileSync, spawn } from "node:child_process";
 import {
   cpSync,
   existsSync,
@@ -9,12 +9,17 @@ import {
   readFileSync,
   rmSync,
   statSync,
+  symlinkSync,
   writeFileSync,
 } from "node:fs";
+import { createRequire } from "node:module";
 import { tmpdir } from "node:os";
 import path from "node:path";
+import { createInterface } from "node:readline";
+import type { Readable } from "node:stream";
 import { test } from "node:test";
 import { pathToFileURL } from "node:url";
+import { chromium, type Page } from "@playwright/test";
 import ts from "typescript";
 
 import canonical from "../packages/death-by-a-thousand-cuts/package.json" with { type: "json" };
@@ -119,6 +124,83 @@ test("all three packages expose the same entry points and pack cleanly", () => {
   }
 });
 
+const copyMinimal = (target: string) =>
+  cpSync(path.join(root, "examples/minimal"), target, {
+    recursive: true,
+    filter: (source) =>
+      !["node_modules", "dist", ".framework-types", ".cache"].includes(
+        path.basename(source),
+      ),
+  });
+
+/** Only what the app declares resolves from its folder, as a strict package manager installs it. */
+const linkDeclared = (app: string, consumer: string) => {
+  for (const name of [
+    dbatc.name,
+    "@vitejs/plugin-react",
+    "react",
+    "react-dom",
+    "vite",
+  ]) {
+    const link = path.join(app, "node_modules", name);
+    mkdirSync(path.dirname(link), { recursive: true });
+    symlinkSync(path.join(consumer, "node_modules", name), link, "junction");
+  }
+};
+
+const readAddress = async (output: Readable) => {
+  for await (const line of createInterface({ input: output })) {
+    const [address] = /http:\/\/localhost:\d+\//.exec(line) ?? [];
+    if (address) return address;
+  }
+
+  throw new Error("vite dev stopped before it gave its address");
+};
+
+const rethrow = (error: Error) => {
+  throw error;
+};
+
+const countOnce = async (page: Page, address: string) => {
+  await page.goto(address);
+  await page.getByRole("button", { name: "Add one" }).click();
+  await page.getByLabel("Count 1 of 5").waitFor();
+};
+
+/** Starts `vite dev` with a cold cache and counts once in a browser. */
+const countInBrowser = async (app: string) => {
+  const route = path.join(app, "src/components/app/routes/index");
+  mkdirSync(route, { recursive: true });
+  writeFileSync(path.join(route, "render.tsx"), "export default () => null;");
+
+  const vite = createRequire(path.join(app, "package.json")).resolve(
+    "vite/package.json",
+  );
+  const server = spawn(
+    process.execPath,
+    [path.join(path.dirname(vite), "bin/vite.js"), "--port", "0"],
+    {
+      cwd: app,
+      env: { ...process.env, NO_COLOR: "1" },
+      stdio: ["ignore", "pipe", "inherit"],
+    },
+  );
+  const browser = await chromium.launch();
+
+  try {
+    const address = await readAddress(server.stdout);
+    server.stdout.resume();
+    const page = await browser.newPage();
+    await Promise.race([
+      countOnce(page, address),
+      page.waitForEvent("pageerror", { timeout: 0 }).then(rethrow),
+    ]);
+  } finally {
+    await browser.close();
+    server.kill();
+  }
+};
+
 test("installed tarballs work in Node, TypeScript, and minimal apps", async (context) => {
   const cwd = mkdtempSync(path.join(tmpdir(), "dbatc-consumer-"));
   context.after(rmSync.bind(undefined, cwd, { recursive: true, force: true }));
@@ -173,13 +255,7 @@ test("installed tarballs work in Node, TypeScript, and minimal apps", async (con
     "the minimal example passes with the installed tarballs",
     () => {
       const minimal = path.join(cwd, "minimal");
-      cpSync(path.join(root, "examples/minimal"), minimal, {
-        recursive: true,
-        filter: (source) =>
-          !["node_modules", "dist", ".framework-types", ".cache"].includes(
-            path.basename(source),
-          ),
-      });
+      copyMinimal(minimal);
       for (const script of ["typecheck", "test", "build"])
         npm(minimal, "run", script);
       for (const check of [
@@ -192,6 +268,28 @@ test("installed tarballs work in Node, TypeScript, and minimal apps", async (con
           [path.join(cwd, "node_modules/.bin/dbatc"), check],
           { cwd: minimal, encoding: "utf8" },
         );
+    },
+  );
+
+  await context.test(
+    "vite dev serves the installed tarballs to a browser",
+    async () => {
+      const app = path.join(cwd, "development");
+      copyMinimal(app);
+      await countInBrowser(app);
+    },
+  );
+
+  await context.test(
+    "vite dev serves an app that only its declared packages resolve from",
+    async (strict) => {
+      const app = mkdtempSync(path.join(tmpdir(), "dbatc-strict-"));
+      strict.after(
+        rmSync.bind(undefined, app, { recursive: true, force: true }),
+      );
+      copyMinimal(app);
+      linkDeclared(app, cwd);
+      await countInBrowser(app);
     },
   );
 
@@ -710,6 +808,26 @@ test("the core runtime entry points never reach UI widget, workshop, or domain-v
         `${entry} reaches ${file}`,
       );
   }
+});
+
+test("the plugin pre-bundles each package that the browser runtime imports", async () => {
+  const { default: framework } = await import(
+    pathToFileURL(entryOf("./plugin", "default")).href
+  );
+  const included: string[] = framework({ root: "src" }).config({}).optimizeDeps
+    .include;
+  const runtime = path.join(packageRoot, "src/dist/framework/runtime");
+  const imported = readdirSync(runtime)
+    .filter((file) => file.endsWith(".js") && !file.startsWith("testing"))
+    .flatMap((file) => [
+      ...reachable(path.join(runtime, file)).packages.keys(),
+    ]);
+
+  assert.deepEqual(
+    included.map((name) => name.split(" > ").at(-1)).sort(),
+    // The app's forms share React Hook Form with the runtime, which reaches it through its compiler.
+    [...new Set([...imported, "react-hook-form"])].sort(),
+  );
 });
 
 /** Gate D: no visual stylesheet, no consumer design token, and no editorial brand literal ships in framework JS. */

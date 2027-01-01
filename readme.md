@@ -209,7 +209,7 @@ export default defineConfig({
 });
 ```
 
-`framework()` automatically aliases `framework` and its subpaths (`framework/ui`, `framework/session`, `framework/flags`, `framework/testing`, `framework/testing/setup`) and configures `optimizeDeps.exclude` and `ssr.noExternal`. Use your chosen package prefix in imports (for example `@everything-dies/dbatc/plugin` or `@everything-dies/dba1000c/plugin`). Runtime entrypoints are built for Vite.
+`framework()` automatically aliases `framework` and its subpaths (`framework/ui`, `framework/session`, `framework/flags`, `framework/testing`, `framework/testing/setup`) and configures `optimizeDeps.exclude`, `optimizeDeps.include` and `ssr.noExternal`. The include list pre-bundles the packages that the framework's runtime imports, so `vite dev` serves none of their CommonJS files to the browser. With `optimizeDeps.noDiscovery: true`, the plugin adds no include list, and the app must list those packages itself. Use your chosen package prefix in imports (for example `@everything-dies/dbatc/plugin` or `@everything-dies/dba1000c/plugin`). Runtime entrypoints are built for Vite.
 
 ### Test recorder bridge
 
@@ -362,6 +362,7 @@ Reference verified ledger on the Stockroom showcase ([`perf/scorecard.md`](https
 
 ```sh
 npm ci
+npx playwright install --only-shell chromium  # Browser for the package tests (on Linux, add --with-deps)
 npm run typecheck       # Type-check workspace and framework sources
 npm run build:packages  # Compile ESM + .d.ts packages for all three npm names
 npm run test:packages   # Dry-run pack, purity assertions, and consumer tarball smoke test

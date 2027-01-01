@@ -362,6 +362,7 @@ Reference verified ledger on the Stockroom showcase ([`perf/scorecard.md`](https
 
 ```sh
 npm ci
+npx playwright install --only-shell chromium  # Browser for the package tests (on Linux, add --with-deps)
 npm run typecheck       # Type-check workspace and framework sources
 npm run build:packages  # Compile ESM + .d.ts packages for all three npm names
 npm run test:packages   # Dry-run pack, purity assertions, and consumer tarball smoke test

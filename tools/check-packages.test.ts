@@ -176,6 +176,7 @@ const countInBrowser = async (app: string) => {
   const vite = createRequire(path.join(app, "package.json")).resolve(
     "vite/package.json",
   );
+  const browser = await chromium.launch();
   const server = spawn(
     process.execPath,
     [path.join(path.dirname(vite), "bin/vite.js"), "--port", "0"],
@@ -185,7 +186,6 @@ const countInBrowser = async (app: string) => {
       stdio: ["ignore", "pipe", "inherit"],
     },
   );
-  const browser = await chromium.launch();
 
   try {
     const address = await readAddress(server.stdout);
@@ -196,8 +196,8 @@ const countInBrowser = async (app: string) => {
       page.waitForEvent("pageerror", { timeout: 0 }).then(rethrow),
     ]);
   } finally {
-    await browser.close();
     server.kill();
+    await browser.close();
   }
 };
 

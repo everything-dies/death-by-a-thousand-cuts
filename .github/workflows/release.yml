@@ -6,7 +6,6 @@ on:
 
 permissions:
   contents: read
-  id-token: write
 
 jobs:
   check:
@@ -44,6 +43,10 @@ jobs:
   publish:
     needs: [check, framework-tests]
     runs-on: ubuntu-latest
+    # Required by npm trusted publishing. npm matches this workflow by its file name, so a rename breaks the publish.
+    permissions:
+      contents: read
+      id-token: write
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -51,13 +54,6 @@ jobs:
           node-version: 24
           cache: npm
       - run: npm ci && npm run build:packages
-      - name: Configure npm token if provided
-        env:
-          NPM_TOKEN: ${{ secrets.NPM_TOKEN }}
-        run: |
-          if [ -n "$NPM_TOKEN" ]; then
-            echo "//registry.npmjs.org/:_authToken=${NPM_TOKEN}" >> ~/.npmrc
-          fi
       - name: Publish packages
         run: |
           npm publish ./packages/death-by-a-thousand-cuts --provenance --access public

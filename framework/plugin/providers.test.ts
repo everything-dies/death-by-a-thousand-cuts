@@ -5,6 +5,8 @@ import type { TestContext } from "node:test";
 
 import { runInNewContext } from "node:vm";
 import { createElement, isValidElement } from "react";
+import { matchRoutes } from "react-router";
+import type { RouteObject } from "react-router";
 
 import type { Observers } from "#framework/runtime/errors";
 
@@ -254,19 +256,28 @@ export const renderView = () => null;
 
 export const renderLayout = () => null;
 
-export const verifyRouteTree = () => {
-  const code = provide("/framework/runtime/index.ts", "export default View;\n");
+/** The route tree that Root's generated module gives to React Router. */
+export const routesOf = (code: string) => {
   const start = code.indexOf("function createFrameworkRoutes(props)");
   const end = code.indexOf("function createFrameworkRouter(");
 
-  const [route] = runInNewContext(
+  return runInNewContext(
     `${code.slice(start, end)}; createFrameworkRoutes({ label: "Root" });`,
     {
       createFrameworkElement: createElement,
       FrameworkLayout: renderLayout,
+      FrameworkPending: renderLayout,
+      FrameworkPending0: renderLayout,
       FrameworkProviders: renderProviders,
       FrameworkView: renderView,
+      loadFrameworkComponent0: renderLayout,
     },
+  );
+};
+
+export const verifyRouteTree = () => {
+  const [route] = routesOf(
+    provide("/framework/runtime/index.ts", "export default View;\n"),
   );
 
   assert.ok(isValidElement<{ children: unknown }>(route.element));
@@ -278,6 +289,48 @@ export const verifyRouteTree = () => {
 await test(
   "the application route tree renders Root inside the router providers",
   verifyRouteTree,
+);
+
+export const identify = ({ route: { id = "root" } }: { route: RouteObject }) =>
+  id;
+
+export const matchedAt = (
+  context: TestContext,
+  files: Record<string, string>,
+  address: string,
+) =>
+  matchRoutes(
+    routesOf(
+      provide(
+        "/framework/runtime/index.ts",
+        "export default View;\n",
+        [],
+        null,
+        rootOf(context, files),
+      ),
+    ),
+    address,
+  )?.map(identify);
+
+export const verifyAddress = (context: TestContext) => {
+  const app = { "components/app/render.tsx": "export default () => null;" };
+
+  const catchAll = {
+    ...app,
+    "components/app/routes/*/render.tsx": "export default () => null;",
+  };
+
+  assert.deepEqual(matchedAt(context, app, "/"), ["root"]);
+  assert.equal(matchedAt(context, app, "/nowhere"), undefined);
+  assert.deepEqual(matchedAt(context, catchAll, "/"), [
+    "root",
+    "components/app/routes/*",
+  ]);
+};
+
+await test(
+  "an app with no route folders shows Root at its base address, and a catch-all route keeps that address",
+  verifyAddress,
 );
 
 export const verifyNested = (context: TestContext) => {

@@ -414,7 +414,9 @@ export const declare = (
     ...describe(plans),
     ...declarePreload(plans, preloadable),
     "function createFrameworkRoutes(props) {",
-    `  const routes = [{ element: createFrameworkElement(FrameworkView, props), children: [${plans
+    // React Router matches a route with no path only through its children, so Root takes the base
+    // address when the app has no routes. A catch-all route keeps that address in an app that has one.
+    `  const routes = [{ ${plans.length ? "" : 'path: "", '}element: createFrameworkElement(FrameworkView, props), children: [${plans
       .filter(isTop.bind(undefined, plans))
       .map(print.bind(undefined, plans))
       .join(", ")}] }];`,

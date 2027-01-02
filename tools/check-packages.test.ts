@@ -169,10 +169,6 @@ const countOnce = async (page: Page, address: string) => {
 
 /** Starts `vite dev` with a cold cache and counts once in a browser. */
 const countInBrowser = async (app: string) => {
-  const route = path.join(app, "src/components/app/routes/index");
-  mkdirSync(route, { recursive: true });
-  writeFileSync(path.join(route, "render.tsx"), "export default () => null;");
-
   const vite = createRequire(path.join(app, "package.json")).resolve(
     "vite/package.json",
   );
@@ -294,8 +290,8 @@ test("installed tarballs work in Node, TypeScript, and minimal apps", async (con
   );
 
   await context.test(
-    "npx dbatc init scaffolds an app from the packed CLI",
-    () => {
+    "npx dbatc init scaffolds an app from the packed CLI, and its counter counts in a browser",
+    async () => {
       const target = "Packed Counter";
       const output = execFileSync(
         "npx",
@@ -320,6 +316,7 @@ test("installed tarballs work in Node, TypeScript, and minimal apps", async (con
         ).length,
       );
       npm(generated, "run", "typecheck");
+      await countInBrowser(generated);
     },
   );
 
